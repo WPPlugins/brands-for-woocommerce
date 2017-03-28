@@ -4,8 +4,8 @@ Contributors: dholovnia, berocket
 Donate link: http://berocket.com/product/woocommerce-brands
 Tags: product, product brand, brands for product, woocommerce brands, brand page, widget, plugin
 Requires at least: 4.0
-Tested up to: 4.5.3
-Stable tag: 1.0.1
+Tested up to: 4.6.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,6 +35,12 @@ Brands for WooCommerce plugin allows you to create brands for products on your s
 = Paid Plugin Link =
 http://berocket.com/product/woocommerce-brands
 
+= Demo =
+http://woocommerce-brands.berocket.com/shop/
+
+= Demo Description =
+http://woocommerce-brands.berocket.com
+
 
 = How It Works: =
 *check installation*
@@ -43,15 +49,14 @@ http://berocket.com/product/woocommerce-brands
 == Installation ==
 In WordPress:
 
-* Go to Plugins > Add New > search for addtoany
-* Press Install Now for the Brands for WooCommerce plugin
-* Press Activate Plugin
+1. In the admin panel you need to select Plugins-> Add New-> In the upper left corner next to the inscription Add Plugins click Upload Plugin, and then select the downloaded beforehand Fail and click Install Now. / In the admin panel you need to select Plugins-> Add New-> via find the desired plugin and click Install Now.
+2. In the Admin panel, select Plugins and click on the plugin called Activate button.
 
-To install manually instead:
 
-* Upload the add-to-any directory to the /wp-content/plugins/ directory
-* Activate the plugin through the Plugins menu in WordPress
+To install manually:
 
+1. It should be a folder with a plug placed in the directory wp-content-> plugins.
+2. In the admin panel, select Plugins and click under the plug-in name in the Activate button.
 
 
 == Frequently Asked Questions ==
@@ -63,6 +68,9 @@ To install manually instead:
 ---
 
 == Changelog ==
+
+= 1.0.2 =
+* Better support for PHP 5.2
 
 = 1.0.1 =
 * First public version

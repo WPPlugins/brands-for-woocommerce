@@ -1,16 +1,16 @@
 <?php
 /**
  * Plugin Name: Brands for WooCommerce
- * Plugin URI: http://berocket.com/product/woocommerce-brands
- * Description: Create brands for products on your shop.
- * Version: 1.0.1
+ * Plugin URI: https://wordpress.org/plugins/brands-for-woocommerce/
+ * Description: WooCommerce Brand plugin allows you to create brands for products on your shop. Each brands has name, description and image.
+ * Version: 1.0.2
  * Author: BeRocket
  * Requires at least: 4.0
  * Author URI: http://berocket.com
  * Text Domain: BeRocket_product_brand_domain
  * Domain Path: /languages/
  */
-define( "BeRocket_product_brand_version", '1.0.1' );
+define( "BeRocket_product_brand_version", '1.0.2' );
 define( "BeRocket_product_brand_domain", 'BeRocket_product_brand_domain'); 
 define( "product_brand_TEMPLATE_PATH", plugin_dir_path( __FILE__ ) . "templates/" );
 load_plugin_textdomain('BeRocket_product_brand_domain', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/');
@@ -45,13 +45,17 @@ class BeRocket_product_brand {
         'plugin_key'            => '',
     );
     public static $values = array(
-        'settings_name' => 'br-product_brand-options'
+        'settings_name' => 'br-product_brand-options',
+        'option_page'   => 'br-product_brand',
+        'premium_slug'  => 'woocommerce-brands',
     );
     
     function __construct () {
-        register_activation_hook(__FILE__, array( __CLASS__, 'activation' ) );
+        register_activation_hook( __FILE__, array( __CLASS__, 'register_taxonomy' ), 10 );
+        register_activation_hook( __FILE__, 'flush_rewrite_rules', 20 );
         register_uninstall_hook(__FILE__, array( __CLASS__, 'deactivation' ) );
 
+        add_action ( 'init', array( __CLASS__, 'register_taxonomy' ) );
         if ( ( is_plugin_active( 'woocommerce/woocommerce.php' ) || is_plugin_active_for_network( 'woocommerce/woocommerce.php' ) ) && 
             br_get_woocommerce_version() >= 2.1 ) {
             $options = self::get_option();
@@ -59,17 +63,39 @@ class BeRocket_product_brand {
             add_action ( 'init', array( __CLASS__, 'init' ) );
             add_action ( 'wp_head', array( __CLASS__, 'set_styles' ) );
             add_action ( 'admin_init', array( __CLASS__, 'admin_init' ) );
+            add_action ( 'admin_enqueue_scripts', array( __CLASS__, 'admin_enqueue_scripts' ) );
             add_action ( 'admin_menu', array( __CLASS__, 'options' ) );
-            add_action( 'current_screen', array( __CLASS__, 'current_screen' ) );
             add_action( "wp_ajax_br_product_brand_settings_save", array ( __CLASS__, 'save_settings' ) );
             add_action( "woocommerce_archive_description", array ( __CLASS__, 'description' ) );
-            add_action ( "widgets_init", function () {
-                register_widget("berocket_product_brand_widget");
-            });
+            add_action ( "widgets_init", array ( __CLASS__, 'widgets_init' ) );
             add_shortcode( 'brands_products', array( __CLASS__, 'products_shortcode' ) );
             add_shortcode( 'brands_list', array( __CLASS__, 'brands_list_shortcode' ) );
             add_filter( 'template_include', array( __CLASS__, 'template_loader' ) );
+            add_filter( 'plugin_row_meta', array( __CLASS__, 'plugin_row_meta' ), 10, 2 );
+            $plugin_base_slug = plugin_basename( __FILE__ );
+            add_filter( 'plugin_action_links_' . $plugin_base_slug, array( __CLASS__, 'plugin_action_links' ) );
         }
+    }
+    public static function plugin_action_links($links) {
+		$action_links = array(
+			'settings' => '<a href="' . admin_url( 'admin.php?page='.self::$values['option_page'] ) . '" title="' . __( 'View Plugin Settings', 'BeRocket_products_label_domain' ) . '">' . __( 'Settings', 'BeRocket_products_label_domain' ) . '</a>',
+		);
+		return array_merge( $action_links, $links );
+    }
+    public static function plugin_row_meta($links, $file) {
+        $plugin_base_slug = plugin_basename( __FILE__ );
+        if ( $file == $plugin_base_slug ) {
+			$row_meta = array(
+				'docs'    => '<a href="http://berocket.com/docs/plugin/'.self::$values['premium_slug'].'" title="' . __( 'View Plugin Documentation', 'BeRocket_products_label_domain' ) . '" target="_blank">' . __( 'Docs', 'BeRocket_products_label_domain' ) . '</a>',
+				'premium'    => '<a href="http://berocket.com/product/'.self::$values['premium_slug'].'" title="' . __( 'View Premium Version Page', 'BeRocket_products_label_domain' ) . '" target="_blank">' . __( 'Premium Version', 'BeRocket_products_label_domain' ) . '</a>',
+			);
+
+			return array_merge( $links, $row_meta );
+		}
+		return (array) $links;
+    }
+    public static function widgets_init () {
+        register_widget("berocket_product_brand_widget");
     }
     public static function template_loader( $template ) {
 
@@ -192,12 +218,7 @@ class BeRocket_product_brand {
 
 		return '<div class="woocommerce columns-' . $columns . '">' . ob_get_clean() . '</div>';
 	}
-    public static function init () {
-		global $woocommerce;
-
-		add_filter( 'woocommerce_coupon_is_valid', array( __CLASS__, 'validate_coupon' ), null, 2 );
-		add_filter( 'woocommerce_coupon_get_discount_amount', array( __CLASS__, 'apply_discount' ), null, 5 );
-
+    public static function register_taxonomy () {
         $shop_page_id = woocommerce_get_page_id( 'shop' );
 		$base_slug = $shop_page_id > 0 && get_page( $shop_page_id ) ? get_page_uri( $shop_page_id ) : 'shop';
 		$category_base = get_option('woocommerce_prepend_shop_page_to_urls') == "yes" ? trailingslashit( $base_slug ) : '';
@@ -233,9 +254,16 @@ class BeRocket_product_brand {
 					'assign_terms' => 'assign_product_terms'
 				),
 
-				'rewrite' => array( 'slug' => $category_base . 'brands', 'with_front' => false, 'hierarchical' => true )
+				'rewrite' => array( 'slug' => $category_base . 'brands', 'with_front' => true, 'hierarchical' => true )
 			)
 		);
+    }
+    public static function init () {
+		global $woocommerce;
+
+		add_filter( 'woocommerce_coupon_is_valid', array( __CLASS__, 'validate_coupon' ), null, 2 );
+		add_filter( 'woocommerce_coupon_get_discount_amount', array( __CLASS__, 'apply_discount' ), null, 5 );
+
         $options = self::get_option();
         wp_enqueue_script("jquery");
         wp_register_style( 'berocket_product_brand_style', 
@@ -295,7 +323,7 @@ class BeRocket_product_brand {
             }
         }
         if( ! $applicable ) {
-            throw new Exception( $coupon::E_WC_COUPON_NOT_APPLICABLE );
+            return false;
         }
         return $valid;
     }
@@ -357,6 +385,17 @@ class BeRocket_product_brand {
             load_template( $template, false );
         }
     }
+
+    public static function admin_enqueue_scripts() {
+        if ( function_exists( 'wp_enqueue_media' ) ) {
+            wp_enqueue_media();
+        } else {
+            wp_enqueue_style( 'thickbox' );
+            wp_enqueue_script( 'media-upload' );
+            wp_enqueue_script( 'thickbox' );
+        }
+    }
+
     /**
      * Function adding styles/scripts and settings to admin_init WordPress action
      *
@@ -379,13 +418,6 @@ class BeRocket_product_brand {
 		add_action( 'woocommerce_coupon_options_save', array( __CLASS__, 'save_coupon' ) );
     }
     public static function add_field () {
-        if ( function_exists( 'wp_enqueue_media' ) ) {
-            wp_enqueue_media();
-        } else {
-            wp_enqueue_style( 'thickbox' );
-            wp_enqueue_script( 'media-upload' );
-            wp_enqueue_script( 'thickbox' );
-        }
         echo '<table class="form-table">
 		<tbody><tr class="form-field term-name-wrap">
 			<th scope="row"><label for="name">', __( 'Thumbnail', 'BeRocket_product_brand_domain' ), '</label></th>
@@ -394,13 +426,6 @@ class BeRocket_product_brand {
 			</tbody></table>';
     }
     public static function edit_field ( $term, $taxonomy ) {
-        if ( function_exists( 'wp_enqueue_media' ) ) {
-            wp_enqueue_media();
-        } else {
-            wp_enqueue_style( 'thickbox' );
-            wp_enqueue_script( 'media-upload' );
-            wp_enqueue_script( 'thickbox' );
-        }
         $image 	= get_woocommerce_term_meta( $term->term_id, 'brand_image_url', true );
         echo '
         <table class="form-table"><tbody>
@@ -422,7 +447,8 @@ class BeRocket_product_brand {
 		if ( ! get_query_var( 'berocket_brand' ) && ! get_query_var( 'term' ) ) {
 			return;
         }
-        $term_find = ( empty(get_query_var( 'berocket_brand' )) ? get_query_var( 'term' ) : get_query_var( 'berocket_brand' ) );
+        $term_find = get_query_var( 'berocket_brand' );
+        $term_find = ( empty($term_find) ? get_query_var( 'term' ) : $term_find );
         $term = get_term_by( 'slug', $term_find, 'berocket_brand' );
         if( empty($term) ) {
             return;
@@ -444,10 +470,9 @@ class BeRocket_product_brand {
 			'height'    => '',
 		), $atts );
         if( empty($atts['post_id']) ) {
-            if( empty(get_the_ID()) ) {
+            $atts['post_id'] = get_the_ID();
+            if( empty($atts['post_id']) ) {
                 return;
-            } else {
-                $atts['post_id'] = get_the_ID();
             }
         }
         $terms = get_the_terms($atts['post_id'], 'berocket_brand');
@@ -486,6 +511,7 @@ class BeRocket_product_brand {
      * @return void
      */
     public static function option_form() {
+        $plugin_info = get_plugin_data(__FILE__, false, true);
         include product_brand_TEMPLATE_PATH . "settings.php";
     }
 	public static function product_filter( $filters ) {
@@ -564,20 +590,6 @@ class BeRocket_product_brand {
 		update_post_meta( $post_id, 'exclude_berocket_brand', $exclude_berocket_brand );
     }
     /**
-     * Function set default settings to database
-     *
-     * @return void
-     */
-    public static function activation () {
-        $options = self::get_option();
-        foreach ( self::$defaults as $key2 => $val2 ) {
-            if( ! isset($options[ $key2 ]) ) {
-                $options[ $key2 ] = $val2;
-            }
-        }
-        update_option( self::$values['settings_name'], $options );
-    }
-    /**
      * Function remove settings from database
      *
      * @return void
@@ -593,19 +605,6 @@ class BeRocket_product_brand {
             }
         }
         wp_die();
-    }
-
-    public static function current_screen() {
-        $screen = get_current_screen();
-        if($screen->id == 'woocommerce_page_br-product_brand') {
-            if ( function_exists( 'wp_enqueue_media' ) ) {
-                wp_enqueue_media();
-            } else {
-                wp_enqueue_style( 'thickbox' );
-                wp_enqueue_script( 'media-upload' );
-                wp_enqueue_script( 'thickbox' );
-            }
-        }
     }
 
     public static function sanitize_option( $input ) {
