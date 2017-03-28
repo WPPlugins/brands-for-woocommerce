@@ -3,14 +3,14 @@
  * Plugin Name: Brands for WooCommerce
  * Plugin URI: https://wordpress.org/plugins/brands-for-woocommerce/
  * Description: WooCommerce Brand plugin allows you to create brands for products on your shop. Each brands has name, description and image.
- * Version: 1.0.2
+ * Version: 1.0.4
  * Author: BeRocket
  * Requires at least: 4.0
  * Author URI: http://berocket.com
  * Text Domain: BeRocket_product_brand_domain
  * Domain Path: /languages/
  */
-define( "BeRocket_product_brand_version", '1.0.2' );
+define( "BeRocket_product_brand_version", '1.0.4' );
 define( "BeRocket_product_brand_domain", 'BeRocket_product_brand_domain'); 
 define( "product_brand_TEMPLATE_PATH", plugin_dir_path( __FILE__ ) . "templates/" );
 load_plugin_textdomain('BeRocket_product_brand_domain', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/');
@@ -219,7 +219,11 @@ class BeRocket_product_brand {
 		return '<div class="woocommerce columns-' . $columns . '">' . ob_get_clean() . '</div>';
 	}
     public static function register_taxonomy () {
-        $shop_page_id = woocommerce_get_page_id( 'shop' );
+        if( function_exists('wc_get_page_id') ) {
+            $shop_page_id = wc_get_page_id( 'shop' );
+        } else {
+            $shop_page_id = woocommerce_get_page_id( 'shop' );
+        }
 		$base_slug = $shop_page_id > 0 && get_page( $shop_page_id ) ? get_page_uri( $shop_page_id ) : 'shop';
 		$category_base = get_option('woocommerce_prepend_shop_page_to_urls') == "yes" ? trailingslashit( $base_slug ) : '';
 

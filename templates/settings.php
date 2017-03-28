@@ -14,7 +14,6 @@ $dplugin_desc = '';
     <h2 class="nav-tab-wrapper">
         <a href="#general" class="nav-tab nav-tab-active general-tab" data-block="general"><?php _e('General', 'BeRocket_product_brand_domain') ?></a>
         <a href="#css" class="nav-tab css-tab" data-block="css"><?php _e('CSS', 'BeRocket_product_brand_domain') ?></a>
-        <a href="#javascript" class="nav-tab javascript-tab" data-block="javascript"><?php _e('JavaScript', 'BeRocket_product_brand_domain') ?></a>
     </h2>
 
     <form class="product_brand_submit_form" method="post" action="options.php">
@@ -23,7 +22,7 @@ $dplugin_desc = '';
         <div class="nav-block general-block nav-block-active">
             <table class="form-table license">
                 <tr>
-                    <th scope="row"><?php _e('Display thumnail on brand page', 'BeRocket_product_brand_domain') ?></th>
+                    <th scope="row"><?php _e('Display thumbnail on brand page', 'BeRocket_product_brand_domain') ?></th>
                     <td>
                         <input type="checkbox" name="br-product_brand-options[display_thumbnail]" value="1"<?php if( @ $options['display_thumbnail']) echo ' checked'; ?>>
                     </td>

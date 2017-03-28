@@ -26,6 +26,7 @@ class BeRocket_product_brand_Widget extends WP_Widget
     {
         $instance = wp_parse_args( (array) $instance, self::$defaults );
         $options = BeRocket_product_brand::get_option();
+        $instance['title'] = apply_filters( 'widget_title', empty($instance['title']) ? '' : $instance['title'], $instance );
         set_query_var( 'title', apply_filters( 'product_brand_widget_title', $instance['title'] ) );
         set_query_var( 'use_image', apply_filters( 'product_brand_widget_title', $instance['use_image'] ) );
         set_query_var( 'use_name', apply_filters( 'product_brand_widget_title', $instance['use_name'] ) );
