@@ -3,14 +3,14 @@
  * Plugin Name: Brands for WooCommerce
  * Plugin URI: https://wordpress.org/plugins/brands-for-woocommerce/
  * Description: WooCommerce Brand plugin allows you to create brands for products on your shop. Each brands has name, description and image.
- * Version: 1.0.4
+ * Version: 1.0.5
  * Author: BeRocket
  * Requires at least: 4.0
  * Author URI: http://berocket.com
  * Text Domain: BeRocket_product_brand_domain
  * Domain Path: /languages/
  */
-define( "BeRocket_product_brand_version", '1.0.4' );
+define( "BeRocket_product_brand_version", '1.0.5' );
 define( "BeRocket_product_brand_domain", 'BeRocket_product_brand_domain'); 
 define( "product_brand_TEMPLATE_PATH", plugin_dir_path( __FILE__ ) . "templates/" );
 load_plugin_textdomain('BeRocket_product_brand_domain', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/');
@@ -66,7 +66,7 @@ class BeRocket_product_brand {
             add_action ( 'admin_enqueue_scripts', array( __CLASS__, 'admin_enqueue_scripts' ) );
             add_action ( 'admin_menu', array( __CLASS__, 'options' ) );
             add_action( "wp_ajax_br_product_brand_settings_save", array ( __CLASS__, 'save_settings' ) );
-            add_action( "woocommerce_archive_description", array ( __CLASS__, 'description' ) );
+            add_action( "woocommerce_archive_description", array ( __CLASS__, 'description' ), 10 );
             add_action ( "widgets_init", array ( __CLASS__, 'widgets_init' ) );
             add_shortcode( 'brands_products', array( __CLASS__, 'products_shortcode' ) );
             add_shortcode( 'brands_list', array( __CLASS__, 'brands_list_shortcode' ) );
@@ -466,6 +466,8 @@ class BeRocket_product_brand {
         set_query_var( 'brand_term', @ $term );
         set_query_var( 'brand_image', @ $image );
         self::br_get_template_part( 'description' );
+        remove_action('woocommerce_archive_description', 'woocommerce_taxonomy_archive_description', 10);
+        remove_action('woocommerce_archive_description', 'woocommerce_product_archive_description', 10);
     }
     public static function description_post($atts = array()) {
         $atts = shortcode_atts( array(

@@ -1,11 +1,12 @@
 <?php
-$start_time   = 1490705082;//1475272800
-$end_time     = 1493297082;//1475445600
-$price        = '$7.00';
-$discount     = '70%';
-$save_amount  = '$15.00';
-$dplugin_name = 'WooCommerce Min/Max Quantity';
-$dplugin_link = 'http://berocket.com/product/woocommerce-minmax-quantity';
+$start_time        = 1490705082;
+$end_time          = 1496275200;
+$promo_price       = '$7.00';
+$discount          = '70%';
+$save_amount       = '$15.00';
+$promo_plugin_name = 'WooCommerce Min/Max Quantity';
+$promo_plugin_link = 'http://berocket.com/product/woocommerce-minmax-quantity';
+
 if ( time() > $start_time && time() < $end_time ) { ?>
     <div class="discount-block-check"></div>
     <div class="wrap discount-block">
@@ -15,9 +16,9 @@ if ( time() > $start_time && time() < $end_time ) { ?>
             $text = 'Only <strong>%price%</strong> for <strong>Premium</strong> %name% plugin!<br>
         <span>Get your <strong class="red">%disc% discount</strong> and save <strong>%amount%</strong> today</span>
         <a class="buy_button" href="%link%" target="_blank">Buy Now</a>';
-            $text = str_replace('%name%', $dplugin_name, $text);
-            $text = str_replace('%link%', $dplugin_link, $text);
-            $text = str_replace('%price%', $price, $text);
+            $text = str_replace('%name%', $promo_plugin_name, $text);
+            $text = str_replace('%link%', $promo_plugin_link, $text);
+            $text = str_replace('%price%', $promo_price, $text);
             $text = str_replace('%disc%', $discount, $text);
             $text = str_replace('%amount%', $save_amount, $text);
             echo $text;
@@ -58,6 +59,7 @@ if ( time() > $start_time && time() < $end_time ) { ?>
             font-size: 24px;
             border: 2px solid #ef3542;
             line-height: 1.8em;
+            z-index: 1000;
         }
         .discount-block > img{
             float: left;

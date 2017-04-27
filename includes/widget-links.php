@@ -34,9 +34,14 @@ class BeRocket_product_brand_Widget extends WP_Widget
         set_query_var( 'imgh', apply_filters( 'product_brand_widget_title', $instance['imgh'] ) );
         set_query_var( 'orderby', apply_filters( 'product_brand_widget_title', $instance['orderby'] ) );
         set_query_var( 'args', $args );
-        echo $args['before_widget'];
+        ob_start();
         BeRocket_product_brand::br_get_template_part( apply_filters( 'product_brand_widget_template', 'widget' ) );
-        echo $args['after_widget'];
+        $content = ob_get_clean();
+        if( $content ) {
+            echo $args['before_widget'];
+            echo $content;
+            echo $args['after_widget'];
+        }
 	}
     /**
      * Update widget settings
