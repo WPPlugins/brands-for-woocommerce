@@ -5,7 +5,7 @@ Donate link: http://berocket.com/product/woocommerce-brands
 Tags: product, product brand, brands for product, woocommerce brands, brand page, widget, plugin
 Requires at least: 4.0
 Tested up to: 4.7.4
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -70,6 +70,10 @@ To install manually:
 ---
 
 == Changelog ==
+
+= 1.0.6 =
+* Upgrade - Option to subscribe
+* Upgrade - Better advertisement
 
 = 1.0.5 =
 * Fix - Description

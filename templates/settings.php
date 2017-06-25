@@ -1,3 +1,4 @@
+<div class="wrap">
 <?php 
 $dplugin_name = 'WooCommerce Brands';
 $dplugin_link = 'http://berocket.com/product/woocommerce-brands';
@@ -6,7 +7,7 @@ $dplugin_desc = '';
 @ include 'settings_head.php';
 @ include 'discount.php';
 ?>
-<div class="wrap br_settings br_product_brand_settings">
+<div class="wrap br_settings br_product_brand_settings show_premium">
     <div id="icon-themes" class="icon32"></div>
     <h2>Product Brands Settings</h2>
     <?php settings_errors(); ?>
@@ -96,3 +97,4 @@ $feature_list = array(
 );
 @ include 'settings_footer.php';
 ?>
+</div>
