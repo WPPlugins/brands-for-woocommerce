@@ -27,29 +27,30 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
         public static $end_soon_time = '+1 hour';
         public static $subscribed = false;
         public static $jquery_script_exist = false;
-        function __construct($options = array()) {
-            $options = array_merge(
-                array(
-                    'start'         => 0,
-                    'end'           => 0,
-                    'name'          => 'sale',
-                    'html'          => '',
-                    'righthtml'     => '<a class="berocket_no_thanks">No thanks</a>',
-                    'rightwidth'    => 80,
-                    'nothankswidth' => 60,
-                    'contentwidth'  => 400,
-                    'subscribe'     => false,
-                    'closed'        => '0',
-                    'priority'      => 20,
-                    'height'        => 50,
-                    'repeat'        => false,
-                    'repeatcount'   => 1,
-                    'image'         => array(
-                        'global'    => 'http://berocket.com/images/logo-2.png'
-                    ),
+        public static $styles_exist = false;
+        public static $notice_index = 0;
+        public static $default_notice_options = array(
+                'start'         => 0,
+                'end'           => 0,
+                'name'          => 'sale',
+                'html'          => '',
+                'righthtml'     => '<a class="berocket_no_thanks">No thanks</a>',
+                'rightwidth'    => 80,
+                'nothankswidth' => 60,
+                'contentwidth'  => 400,
+                'subscribe'     => false,
+                'closed'        => '0',
+                'priority'      => 20,
+                'height'        => 50,
+                'repeat'        => false,
+                'repeatcount'   => 1,
+                'image'         => array(
+                    'global'    => 'http://berocket.com/images/logo-2.png'
                 ),
-                $options
             );
+        function __construct($options = array()) {
+            if( ! is_admin() ) return;
+            $options = array_merge(self::$default_notice_options, $options);
             self::set_notice_by_path($options);
         }
         public static function sort_notices($notices) {
@@ -117,6 +118,9 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
             }
             return $current_notice;
         }
+        public static function berocket_array_udiff_assoc_notice($a1, $a2) {
+            return json_encode($a1) > json_encode($a2);
+        }
         public static function set_notice_by_path($options, $replace = false, $find_names = false) {
             self::$subscribed = get_option('berocket_email_subscribed');
             if( self::$subscribed && $options['subscribe'] ) {
@@ -142,9 +146,17 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
                 $current_notice = &$new_current_notice;
                 unset($new_current_notice);
             }
+            $array_diff = array_udiff_assoc($options, $current_notice, array(__CLASS__, 'berocket_array_udiff_assoc_notice'));
+            if( isset($array_diff['image']) ) {
+                unset($array_diff['image']);
+            }
+            if( count($array_diff) == 0 ) {
+                return true;
+            }
             if( empty($options['image']) || (empty($options['image']['local']) && empty($options['image']['global'])) ) {
                 $options['image'] = array('width' => 0, 'height' => 0, 'scale' => 0);
             } else {
+                $file_exist = false;
                 if( isset($options['image']['global']) ) {
                     $wp_upload = wp_upload_dir();
                     if( ! isset($options['image']['local']) ) {
@@ -155,22 +167,46 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
                             file_put_contents($img_local, file_get_contents($url_global));
                         }
                         if( file_exists($img_local) ) {
+                            $file_exist = true;
                             $options['image']['local'] = $url_local;
                             $options['image']['pathlocal'] = $img_local;
                         } else {
                             $options['image']['local'] = $url_global;
                         }
                     }
-                }
-                $image_size = @ getimagesize($options['image']['local']);
-                if( ! empty($image_size[0]) && ! empty($image_size[1]) ) {
-                    $options['image']['width'] = $image_size[0];
-                    $options['image']['height'] = $image_size[1];
                 } else {
-                    $options['image']['width'] = $options['height'];
-                    $options['image']['height'] = $options['height'];
+                    if( ! empty($options['image']['local']) ) {
+                        $img_local = $options['image']['local'];
+                        $img_local = str_replace(site_url('/'), '', $img_local);
+                        $img_local = ABSPATH . $img_local;
+                        $file_exist = ( file_exists($img_local) );
+                    } else {
+                        $file_exist = false;
+                    }
                 }
-                $options['image']['scale'] = $options['height'] / $options['image']['height'];
+                if( $file_exist ) {
+                    $check_size = true;
+                    if( isset($current_notice['image']['local']) && $current_notice['image']['local'] == $options['image']['local'] ) {
+                        if( isset($current_notice['image']['width']) && isset($current_notice['image']['height']) ) {
+                            $options['image']['width'] = $current_notice['image']['width'];
+                            $options['image']['height'] = $current_notice['image']['height'];
+                            $check_size = false;
+                        }
+                    }
+                    if( $check_size ) {
+                        $image_size = @ getimagesize($options['image']['local']);
+                        if( ! empty($image_size[0]) && ! empty($image_size[1]) ) {
+                            $options['image']['width'] = $image_size[0];
+                            $options['image']['height'] = $image_size[1];
+                        } else {
+                            $options['image']['width'] = $options['height'];
+                            $options['image']['height'] = $options['height'];
+                        }
+                    }
+                    $options['image']['scale'] = $options['height'] / $options['image']['height'];
+                } else {
+                    $options['image'] = array('width' => 0, 'height' => 0, 'scale' => 0);
+                }
             }
             if( count($current_notice) == 0 ) {
                 $current_notice = $options;
@@ -286,255 +322,281 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
             }
             
             if( $notice !== false ) {
-                $notice_data = array(
-                    'start'     => $notice['start'],
-                    'end'       => $notice['end'],
-                    'name'      => $notice['name'],
-                    'priority'  => $notice['priority'],
-                );
-                if( $notice['end'] < strtotime(self::$end_soon_time) && $notice['end'] != 0 ) {
-                    $time_left = $notice['end'] - time();
-                    $time_left_str = "";
-                    $time = $time_left;
-                    if ( $time >= 3600 ) {
-                        $hours = floor( $time/3600 );
-                        $time  = $time%3600;
-                        $time_left_str .= sprintf("%02d", $hours) . ":";
+                self::echo_notice($notice);
+            }
+            $additional_notice = apply_filters('berocket_display_additional_notices', array());
+            if( is_array($additional_notice) && count($additional_notice) > 0 ) {
+                foreach($additional_notice as $notice) {
+                    if( is_array($notice) ) {
+                        $notice = array_merge(self::$default_notice_options, $notice);
+                        self::echo_notice($notice);
                     }
-                    if ( $time >= 60 || $time_left >= 3600 ) {
-                        $minutes = floor( $time/60 );
-                        $time  = $time%60;
-                        $time_left_str .= sprintf("%02d", $minutes) . ":";
-                    }
-                    
-                    $time_left_str .= sprintf("%02d", $time);
-                    $notice['rightwidth'] += 60;
-                    $notice['righthtml'] .= '<div class="berocket_time_left_block">Left<br><span class="berocket_time_left" data-time="' . $time_left . '">' . $time_left_str . '</span></div>';
                 }
-                if( ! empty($notice['subscribe']) ) {
-                    $user_email = wp_get_current_user();
-                    if( isset($user_email->user_email) ) {
-                        $user_email = $user_email->user_email;
-                    } else {
-                        $user_email = '';
-                    }
-                    $notice['righthtml'] = 
-                    '<form class="berocket_subscribe_form" method="POST" action="' . admin_url( 'admin-ajax.php' ) . '">
-                        <input type="hidden" name="action" value="berocket_subscribe_email">
-                        <input class="berocket_subscribe_email" type="email" name="email" value="' . $user_email . '">
-                        <input type="submit" class="button-primary button berocket_notice_submit" value="Subscribe">
-                    </form>' . $notice['righthtml'];
-                    $notice['rightwidth'] += 300;
+            }
+        }
+        public static function echo_notice($notice) {
+            $settings_page = apply_filters('is_berocket_settings_page', false);
+            self::$notice_index++;
+            $notice_data = array(
+                'start'     => $notice['start'],
+                'end'       => $notice['end'],
+                'name'      => $notice['name'],
+                'priority'  => $notice['priority'],
+            );
+            if( $notice['end'] < strtotime(self::$end_soon_time) && $notice['end'] != 0 ) {
+                $time_left = $notice['end'] - time();
+                $time_left_str = "";
+                $time = $time_left;
+                if ( $time >= 3600 ) {
+                    $hours = floor( $time/3600 );
+                    $time  = $time%3600;
+                    $time_left_str .= sprintf("%02d", $hours) . ":";
                 }
-                echo '
-                    <div class="notice berocket_admin_notice" data-notice=\'', json_encode($notice_data), '\'>',
-                        ( empty($notice['image']['local']) ? '' : '<img class="berocket_notice_img" src="' . $notice['image']['local'] . '">' ),
-                        ( empty($notice['righthtml']) ? '' :
-                        '<div class="berocket_notice_right_content">
-                            <div class="berocket_notice_content">' . $notice['righthtml'] . '</div>
-                            <div class="berocket_notice_after_content"></div>
-                        </div>' ),
-                        '<div class="berocket_notice_content_wrap">
-                            <div class="berocket_notice_content">', $notice['html'], '</div>
-                            <div class="berocket_notice_after_content"></div>
-                        </div></div>';
-                if( $settings_page ) {
-                    $notice['rightwidth'] -= $notice['nothankswidth'];
+                if ( $time >= 60 || $time_left >= 3600 ) {
+                    $minutes = floor( $time/60 );
+                    $time  = $time%60;
+                    $time_left_str .= sprintf("%02d", $minutes) . ":";
                 }
-                echo '<style>
-                    .berocket_admin_notice {
-                        height: ', $notice['height'], 'px;
-                        padding: 0;
-                        min-width: ', max($notice['image']['width'] * $notice['image']['scale'], $notice['rightwidth']), 'px;
-                        border-left: 0 none;
-                        border-radius: 3px;
-                        overflow: hidden;
-                        box-shadow: 0 0 3px 0 rgba(0, 0, 0, 0.2);
+                
+                $time_left_str .= sprintf("%02d", $time);
+                $notice['rightwidth'] += 60;
+                $notice['righthtml'] .= '<div class="berocket_time_left_block">Left<br><span class="berocket_time_left" data-time="' . $time_left . '">' . $time_left_str . '</span></div>';
+            }
+            if( ! empty($notice['subscribe']) ) {
+                $user_email = wp_get_current_user();
+                if( isset($user_email->user_email) ) {
+                    $user_email = $user_email->user_email;
+                } else {
+                    $user_email = '';
+                }
+                $notice['righthtml'] = 
+                '<form class="berocket_subscribe_form" method="POST" action="' . admin_url( 'admin-ajax.php' ) . '">
+                    <input type="hidden" name="action" value="berocket_subscribe_email">
+                    <input class="berocket_subscribe_email" type="email" name="email" value="' . $user_email . '">
+                    <input type="submit" class="button-primary button berocket_notice_submit" value="Subscribe">
+                </form>' . $notice['righthtml'];
+                $notice['rightwidth'] += 300;
+            }
+            echo '
+                <div class="notice berocket_admin_notice berocket_admin_notice_', self::$notice_index, '" data-notice=\'', json_encode($notice_data), '\'>',
+                    ( empty($notice['image']['local']) ? '' : '<img class="berocket_notice_img" src="' . $notice['image']['local'] . '">' ),
+                    ( empty($notice['righthtml']) ? '' :
+                    '<div class="berocket_notice_right_content">
+                        <div class="berocket_notice_content">' . $notice['righthtml'] . '</div>
+                        <div class="berocket_notice_after_content"></div>
+                    </div>' ),
+                    '<div class="berocket_notice_content_wrap">
+                        <div class="berocket_notice_content">', $notice['html'], '</div>
+                        <div class="berocket_notice_after_content"></div>
+                    </div></div>';
+            if( $settings_page ) {
+                $notice['rightwidth'] -= $notice['nothankswidth'];
+            }
+            echo '<style>
+                .berocket_admin_notice.berocket_admin_notice_', self::$notice_index, ' {
+                    height: ', $notice['height'], 'px;
+                    padding: 0;
+                    min-width: ', max($notice['image']['width'] * $notice['image']['scale'], $notice['rightwidth']), 'px;
+                    border-left: 0 none;
+                    border-radius: 3px;
+                    overflow: hidden;
+                    box-shadow: 0 0 3px 0 rgba(0, 0, 0, 0.2);
+                }
+                .berocket_admin_notice.berocket_admin_notice_', self::$notice_index, ' .berocket_notice_img {
+                    height: ', $notice['height'], 'px;
+                    width: ', ($notice['image']['width'] * $notice['image']['scale']), 'px;
+                    float: left;
+                }
+                .berocket_admin_notice .berocket_notice_content_wrap {
+                    margin-left: ', ($notice['image']['width'] * $notice['image']['scale'] + 5), 'px;
+                    margin-right: ', ($notice['rightwidth'] <= 20 ? 0 : $notice['rightwidth'] + 15), 'px;
+                    box-sizing: border-box;
+                    height: ', $notice['height'], 'px;
+                    overflow: auto;
+                    overflow-x: hidden;
+                    overflow-y: auto;
+                }
+                .berocket_admin_notice.berocket_admin_notice_', self::$notice_index, ' .berocket_notice_right_content {',
+                    ( $notice['rightwidth'] <= 20 ? ' display: none' : 
+                    'height: ' . $notice['height'] . 'px;
+                    float: right;
+                    width: ' . $notice['rightwidth'] . 'px;
+                    -webkit-box-shadow: box-shadow: -1px 0 0 0 rgba(0, 0, 0, 0.1);
+                    box-shadow: -1px 0 0 0 rgba(0, 0, 0, 0.1);
+                    padding-left: 10px;' ),
+                '}
+                .berocket_admin_notice.berocket_admin_notice_', self::$notice_index, ' .berocket_no_thanks {',
+                    ( $settings_page ? 'display: none!important;' : 'cursor: pointer;
+                    color: #0073aa;
+                    opacity: 0.5;
+                    display: inline-block;' ),
+                '}
+                ', ( empty($notice['subscribe']) ? '' : '
+                .berocket_admin_notice.berocket_admin_notice_' . self::$notice_index . ' .berocket_subscribe_form {
+                    display: inline-block;
+                    padding-right: 10px;
+                }
+                .berocket_admin_notice.berocket_admin_notice_' . self::$notice_index . ' .berocket_subscribe_form .berocket_subscribe_email {
+                    width: 180px;
+                    margin: 0;
+                    height: 28px
+                    display: inline;
+                }
+                .berocket_admin_notice.berocket_admin_notice_' . self::$notice_index . ' .berocket_subscribe_form .berocket_notice_submit {
+                    margin: 0 0 0 10px;
+                    min-width: 80px;
+                    max-width: 80px;
+                    width: 80px;
+                    padding: 0;
+                    display: inline;
+                    vertical-align: baseline;
+                    color: #fff;
+                    box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.26);
+                    text-shadow: none;
+                    border: 0 none;
+                    -moz-user-select: none;
+                    background: #ff5252 none repeat scroll 0 0;
+                    box-sizing: border-box;
+                    cursor: pointer;
+                    font-size: 14px;
+                    outline: 0 none;
+                    position: relative;
+                    text-align: center;
+                    text-decoration: none;
+                    transition: box-shadow 0.4s cubic-bezier(0.25, 0.8, 0.25, 1) 0s, background-color 0.4s cubic-bezier(0.25, 0.8, 0.25, 1) 0s;
+                    white-space: nowrap;
+                    height: auto;
+                }
+                .berocket_admin_notice.berocket_admin_notice_' . self::$notice_index . ' .berocket_subscribe_form .berocket_notice_submit:hover,
+                .berocket_admin_notice.berocket_admin_notice_' . self::$notice_index . ' .berocket_subscribe_form .berocket_notice_submit:focus,
+                .berocket_admin_notice.berocket_admin_notice_' . self::$notice_index . ' .berocket_subscribe_form .berocket_notice_submit:active{
+                    background: #ff6e68 none repeat scroll 0 0;
+                    color: white;
+                }' ), '
+                @media screen and (max-width: ', ($notice['image']['width'] * $notice['image']['scale'] + $notice['rightwidth'] + $notice['contentwidth'] + 10), 'px) {
+                    div.berocket_admin_notice.berocket_admin_notice_', self::$notice_index, ' .berocket_notice_content_wrap {
+                        margin-left: 0;
+                        margin-right: 0;
+                        clear: both;
+                        height: initial;
                     }
-                    .berocket_admin_notice .berocket_notice_img {
-                        height: ', $notice['height'], 'px;
-                        width: ', ($notice['image']['width'] * $notice['image']['scale']), 'px;
-                        float: left;
+                    div.berocket_admin_notice.berocket_admin_notice_', self::$notice_index, ' .berocket_notice_content {
+                        line-height: 2.5em;
                     }
-                    .berocket_admin_notice .berocket_notice_content_wrap {
-                        margin-left: ', ($notice['image']['width'] * $notice['image']['scale'] + 5), 'px;
-                        margin-right: ', ($notice['rightwidth'] <= 20 ? 0 : $notice['rightwidth'] + 15), 'px;
-                        box-sizing: border-box;
-                        height: ', $notice['height'], 'px;
-                        overflow: auto;
-                        overflow-x: hidden;
-                        overflow-y: auto;
+                    div.berocket_admin_notice.berocket_admin_notice_', self::$notice_index, ' .berocket_notice_content .berocket_button {
+                        line-height: 1em;
                     }
-                    .berocket_admin_notice .berocket_notice_content {
-                        display: inline-block;
-                        vertical-align: middle;
-                        padding: 5px;
-                        max-width: 99%;
-                        box-sizing: border-box;
-                    }
-                    .berocket_admin_notice .berocket_notice_after_content {
-                        display: inline-block;
-                        vertical-align: middle;
-                        height: 100%;
-                        width: 0px;
-                    }
-                    .berocket_admin_notice .berocket_notice_right_content {',
-                        ( $notice['rightwidth'] <= 20 ? ' display: none' : 
-                        'height: ' . $notice['height'] . 'px;
-                        float: right;
-                        width: ' . $notice['rightwidth'] . 'px;
-                        -webkit-box-shadow: box-shadow: -1px 0 0 0 rgba(0, 0, 0, 0.1);
-                        box-shadow: -1px 0 0 0 rgba(0, 0, 0, 0.1);
-                        padding-left: 10px;' ),
-                    '}
-                    .berocket_admin_notice .berocket_no_thanks {',
-                        ( $settings_page ? 'display: none!important;' : 'cursor: pointer;
-                        color: #0073aa;
-                        opacity: 0.5;
-                        display: inline-block;' ),
-                    '}
-                    .berocket_admin_notice .berocket_no_thanks:hover {
-                        opacity: 1;
-                    }
-                    .berocket_admin_notice .berocket_time_left_block {
-                        display: inline-block;
+                    div.berocket_admin_notice.berocket_admin_notice_', self::$notice_index, ' {
+                        height: initial;
                         text-align: center;
-                        vertical-align: middle;
-                        padding: 0 0 0 10px;
                     }
-                    .berocket_notice_content .berocket_button {
-                        margin: 0 0 0 10px;
-                        min-width: 80px;
-                        max-width: 120px;
-                        width: 120px;
-                        padding: 6px;
-                        display: inline;
-                        vertical-align: baseline;
-                        color: #fff;
-                        box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.26);
-                        text-shadow: none;
-                        border: 0 none;
-                        -moz-user-select: none;
-                        background: #ff5252 none repeat scroll 0 0;
-                        box-sizing: border-box;
-                        cursor: pointer;
-                        font-size: 15px;
-                        outline: 0 none;
-                        position: relative;
-                        text-align: center;
-                        text-decoration: none;
-                        transition: box-shadow 0.4s cubic-bezier(0.25, 0.8, 0.25, 1) 0s, background-color 0.4s cubic-bezier(0.25, 0.8, 0.25, 1) 0s;
-                        white-space: nowrap;
-                        height: auto;
+                    .berocket_admin_notice.berocket_admin_notice_', self::$notice_index, ' .berocket_notice_img {
+                        float: none;
                         display: inline-block;
                     }
-                    ', ( empty($notice['subscribe']) ? '' : '
-                    .berocket_admin_notice .berocket_subscribe_form {
-                        display: inline-block;
-                        padding-right: 10px;
+                    div.berocket_admin_notice.berocket_admin_notice_', self::$notice_index, ' .berocket_notice_right_content {
+                        display: block;
+                        float: none;
+                        clear: both;
+                        width: 100%;
+                        -webkit-box-shadow: none;
+                        box-shadow: none;
                     }
-                    .berocket_admin_notice .berocket_subscribe_form .berocket_subscribe_email {
-                        width: 180px;
-                        margin: 0;
-                        height: 28px
-                        display: inline;
-                    }
-                    .berocket_admin_notice .berocket_subscribe_form .berocket_notice_submit {
-                        margin: 0 0 0 10px;
-                        min-width: 80px;
-                        max-width: 80px;
-                        width: 80px;
-                        padding: 0;
-                        display: inline;
-                        vertical-align: baseline;
-                        color: #fff;
-                        box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.26);
-                        text-shadow: none;
-                        border: 0 none;
-                        -moz-user-select: none;
-                        background: #ff5252 none repeat scroll 0 0;
-                        box-sizing: border-box;
-                        cursor: pointer;
-                        font-size: 14px;
-                        outline: 0 none;
-                        position: relative;
-                        text-align: center;
-                        text-decoration: none;
-                        transition: box-shadow 0.4s cubic-bezier(0.25, 0.8, 0.25, 1) 0s, background-color 0.4s cubic-bezier(0.25, 0.8, 0.25, 1) 0s;
-                        white-space: nowrap;
-                        height: auto;
-                    }
-                    .berocket_admin_notice .berocket_subscribe_form .berocket_notice_submit:hover,
-                    .berocket_admin_notice .berocket_subscribe_form .berocket_notice_submit:focus,
-                    .berocket_admin_notice .berocket_subscribe_form .berocket_notice_submit:active{
-                        background: #ff6e68 none repeat scroll 0 0;
-                        color: white;
-                    }' ), '
-                    @media screen and (max-width: ', ($notice['image']['width'] * $notice['image']['scale'] + $notice['rightwidth'] + $notice['contentwidth'] + 10), 'px) {
-                        div.berocket_admin_notice .berocket_notice_content_wrap {
-                            margin-left: 0;
-                            margin-right: 0;
-                            clear: both;
-                            height: initial;
-                        }
-                        div.berocket_admin_notice {
-                            height: initial;
-                            text-align: center;
-                        }
-                        .berocket_admin_notice .berocket_notice_img {
-                            float: none;
-                            display: inline-block;
-                        }
-                        div.berocket_admin_notice .berocket_notice_right_content {
-                            display: block;
-                            float: none;
-                            clear: both;
-                            width: 100%;
-                            -webkit-box-shadow: none;
-                            box-shadow: none;
-                        }
-                    }
-                </style>
-                <script>
-                    jQuery(document).ready(function() {
-                        jQuery(document).on("click", ".berocket_admin_notice .berocket_no_thanks", function(event){
-                            event.preventDefault();
-                            var notice = jQuery(this).parents(".berocket_admin_notice").data("notice");
-                            console.log(notice);
-                            jQuery.post(ajaxurl, {action:"berocket_admin_close_notice", notice:notice}, function(data){console.log(data)});
-                            jQuery(this).parents(".berocket_admin_notice").hide();
-                        });
-                    });';
-                if( $notice['end'] < strtotime(self::$end_soon_time) && $notice['end'] != 0 ) {
-                    echo 'setInterval(function(){
-                        jQuery(".berocket_admin_notice .berocket_time_left").each(function(i, o) {
-                            var left_time = jQuery(o).data("time");
-                            var time = left_time;
-                            if( time <= 0 ) {
-                                jQuery(o).parents(".berocket_admin_notice").hide();
-                            } else {
-                                time--;
-                                jQuery(o).data("time", time);
-                                var str = "";
-                                if ( time >= 3600 ) {
-                                    hours = Math.floor( time/3600 );
-                                    time  = time%3600;
-                                    str += ("0" + hours).slice(-2) + ":";
-                                }
-                                if ( time >= 60 || left_time >= 3600 ) {
-                                    minutes = Math.floor( time/60 );
-                                    time  = time%60;
-                                    str += ("0" + minutes).slice(-2) + ":";
-                                }
-                                seconds = time;
-                                str += ("0" + seconds).slice(-2);
-                                jQuery(o).html(str);
+                }
+            </style>
+            <script>
+                jQuery(document).ready(function() {
+                    jQuery(document).on("click", ".berocket_admin_notice.berocket_admin_notice_', self::$notice_index, ' .berocket_no_thanks", function(event){
+                        event.preventDefault();
+                        var notice = jQuery(this).parents(".berocket_admin_notice.berocket_admin_notice_', self::$notice_index, '").data("notice");
+                        console.log(notice);
+                        jQuery.post(ajaxurl, {action:"berocket_admin_close_notice", notice:notice}, function(data){console.log(data)});
+                        jQuery(this).parents(".berocket_admin_notice.berocket_admin_notice_', self::$notice_index, '").hide();
+                    });
+                });';
+            if( $notice['end'] < strtotime(self::$end_soon_time) && $notice['end'] != 0 ) {
+                echo 'setInterval(function(){
+                    jQuery(".berocket_admin_notice.berocket_admin_notice_', self::$notice_index, ' .berocket_time_left").each(function(i, o) {
+                        var left_time = jQuery(o).data("time");
+                        var time = left_time;
+                        if( time <= 0 ) {
+                            jQuery(o).parents(".berocket_admin_notice.berocket_admin_notice_', self::$notice_index, '").hide();
+                        } else {
+                            time--;
+                            jQuery(o).data("time", time);
+                            var str = "";
+                            if ( time >= 3600 ) {
+                                hours = Math.floor( time/3600 );
+                                time  = time%3600;
+                                str += ("0" + hours).slice(-2) + ":";
                             }
-                        });
-                    }, 1000);';
+                            if ( time >= 60 || left_time >= 3600 ) {
+                                minutes = Math.floor( time/60 );
+                                time  = time%60;
+                                str += ("0" + minutes).slice(-2) + ":";
+                            }
+                            seconds = time;
+                            str += ("0" + seconds).slice(-2);
+                            jQuery(o).html(str);
+                        }
+                    });
+                }, 1000);';
+            }
+            echo '</script>';
+            self::echo_styles();
+            self::echo_jquery_functions();
+        }
+        public static function echo_styles() {
+            if( ! self::$styles_exist ) {
+                self::$styles_exist = true;
+                echo '<style>
+                .berocket_admin_notice .berocket_notice_content {
+                    display: inline-block;
+                    vertical-align: middle;
+                    padding: 5px;
+                    max-width: 99%;
+                    box-sizing: border-box;
                 }
-                echo '</script>';
-                self::echo_jquery_functions();
+                .berocket_admin_notice .berocket_notice_after_content {
+                    display: inline-block;
+                    vertical-align: middle;
+                    height: 100%;
+                    width: 0px;
+                }
+                .berocket_admin_notice .berocket_no_thanks:hover {
+                    opacity: 1;
+                }
+                .berocket_admin_notice .berocket_time_left_block {
+                    display: inline-block;
+                    text-align: center;
+                    vertical-align: middle;
+                    padding: 0 0 0 10px;
+                }
+                .berocket_notice_content .berocket_button {
+                    margin: 0 0 0 10px;
+                    min-width: 80px;
+                    padding: 6px;
+                    display: inline;
+                    vertical-align: baseline;
+                    color: #fff;
+                    box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.26);
+                    text-shadow: none;
+                    border: 0 none;
+                    -moz-user-select: none;
+                    background: #ff5252 none repeat scroll 0 0;
+                    box-sizing: border-box;
+                    cursor: pointer;
+                    font-size: 15px;
+                    outline: 0 none;
+                    position: relative;
+                    text-align: center;
+                    text-decoration: none;
+                    transition: box-shadow 0.4s cubic-bezier(0.25, 0.8, 0.25, 1) 0s, background-color 0.4s cubic-bezier(0.25, 0.8, 0.25, 1) 0s;
+                    white-space: nowrap;
+                    height: auto;
+                    display: inline-block;
+                }
+                </style>';
             }
         }
         public static function echo_jquery_functions() {
@@ -638,7 +700,7 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
                     update_option('berocket_email_subscribed', true);
                     curl_setopt($ch, CURLOPT_URL,"http://berocket.com/main/subscribe");
                     curl_setopt($ch, CURLOPT_POST, 1);
-                    curl_setopt($ch, CURLOPT_POSTFIELDS, "email=" . $_POST['email']);
+                    curl_setopt($ch, CURLOPT_POSTFIELDS, "type_sub=freeplugin&subs_email=" . $_POST['email']);
                     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
                     echo curl_exec ($ch);
                     curl_close ($ch);

@@ -14,6 +14,9 @@
         <div><a class="get_premium_version" href="%link%">PREMIUM VERSION</a></div>
         <p>Support the plugin by purchasing paid version. This will provide faster growth, better support and much more functionality for the plugin</p>';
         $text = str_replace('%feature_list%', $feature_text, $text);
+        $text = str_replace('%link%', $dplugin_link, $text);
+        $text = str_replace('%plugin_name%', @ $plugin_info['Name'], $text);
+        $text = str_replace('%plugin_link%', @ $plugin_info['PluginURI'], $text);
         echo $text;
         ?>
     </div>
@@ -48,8 +51,8 @@
         color: white;
     }
     .berocket_subscribe p {
-        font-size: 16px;
-        text-align: left;
+        font-size: 15px;
+        text-align: center;
     }
     .berocket_subscribe .berocket_subscribe_email {
         background-color: #404c5d;
@@ -59,6 +62,8 @@
         width: 100%;
         line-height: 2em;
         font-size: 16px;
+        padding-left: 15px;
+        padding-right: 15px;
     }
     .berocket_subscribe .berocket_notice_submit,
     .get_premium_version {
@@ -68,7 +73,7 @@
         color: white;
         font-size: 20px;
         height: auto;
-        padding: 10px 41px;
+        padding: 10px 21px;
         margin: 1em 0 1em 0;
         text-decoration: none;
         cursor: pointer;
@@ -79,6 +84,8 @@
         font-weight: 600;
         line-height: 1em;
         border-radius: 0;
+        width: 100%;
+        box-sizing: border-box;
     }
     .berocket_subscribe .berocket_notice_submit:hover,
     .get_premium_version:hover {
@@ -102,7 +109,7 @@
     }
     .show_premium {
         float: left;
-        width: 70%;
+        width: 68%;
         box-sizing: border-box;
     }
     @media screen and (max-width: 900px) {
@@ -132,11 +139,11 @@
         ?>
         <div class="berocket_subscribe">
             <h3>OUR NEWSLETTER</h3>
-            <p>Get awesome content delivered straight to your inbox.</p>
+            <p>Get awesome content delivered straight to your inbox</p>
             <form class="berocket_subscribe_form" method="POST" action="<?php echo admin_url( 'admin-ajax.php' ); ?>">
                 <input type="hidden" name="action" value="berocket_subscribe_email">
                 <input class="berocket_subscribe_email" type="email" name="email" placeholder="Enter your email address" value="<?php echo $user_email; ?>">
-                <input type="submit" class="berocket_notice_submit" value="GET UPDATE">
+                <input type="submit" class="berocket_notice_submit" value="SUBSCRIBE">
             </form>
         </div>
         <?php

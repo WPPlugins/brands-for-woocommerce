@@ -2,10 +2,10 @@
 Plugin Name: Brands for WooCommerce
 Contributors: dholovnia, berocket
 Donate link: http://berocket.com/product/woocommerce-brands
-Tags: product, product brand, brands for product, woocommerce brands, brand page, widget, plugin
+Tags: brands, manufacturer, supplier, product brand, brands for product, woocommerce brands, woocommerce manufaturer, woocommerce supplier, wc brands, wc product brands, wc showcase brands, brand page, widget, plugin, brands plugin, brands widget, brands slider, slider with brands, showcase brands, page for brands, brands page plugin, brands images show, berocket, berocket brands for woocommerce
 Requires at least: 4.0
-Tested up to: 4.7.4
-Stable tag: 1.0.6
+Tested up to: 4.8.2
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,14 +32,10 @@ Brands for WooCommerce plugin allows you to create brands for products on your s
 * Option to display brand image on product pages
 
 
-= Paid Plugin Link =
-http://berocket.com/product/woocommerce-brands
-
-= Demo =
-http://woocommerce-brands.berocket.com/shop/
-
-= Demo Description =
-http://woocommerce-brands.berocket.com
+= Plugin Links: =
+[Paid Plugin](http://berocket.com/product/woocommerce-brands)
+[Demo](http://woocommerce-brands.berocket.com/shop/)
+[Demo Description](http://woocommerce-brands.berocket.com)
 
 
 = How It Works: =
@@ -70,6 +66,10 @@ To install manually:
 ---
 
 == Changelog ==
+
+= 1.0.7 =
+* Upgrade - recent woocommerce version support
+* Upgrade - new Admin notices
 
 = 1.0.6 =
 * Upgrade - Option to subscribe
