@@ -30,24 +30,24 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
         public static $styles_exist = false;
         public static $notice_index = 0;
         public static $default_notice_options = array(
-                'start'         => 0,
-                'end'           => 0,
-                'name'          => 'sale',
-                'html'          => '',
-                'righthtml'     => '<a class="berocket_no_thanks">No thanks</a>',
-                'rightwidth'    => 80,
-                'nothankswidth' => 60,
-                'contentwidth'  => 400,
-                'subscribe'     => false,
-                'closed'        => '0',
-                'priority'      => 20,
-                'height'        => 50,
-                'repeat'        => false,
-                'repeatcount'   => 1,
-                'image'         => array(
-                    'global'    => 'http://berocket.com/images/logo-2.png'
-                ),
-            );
+            'start'         => 0,
+            'end'           => 0,
+            'name'          => 'sale',
+            'html'          => '',
+            'righthtml'     => '<a class="berocket_no_thanks">No thanks</a>',
+            'rightwidth'    => 80,
+            'nothankswidth' => 60,
+            'contentwidth'  => 400,
+            'subscribe'     => false,
+            'closed'        => '0',
+            'priority'      => 20,
+            'height'        => 50,
+            'repeat'        => false,
+            'repeatcount'   => 1,
+            'image'         => array(
+                'global'    => 'http://berocket.com/images/logo-2.png'
+            ),
+        );
         function __construct($options = array()) {
             if( ! is_admin() ) return;
             $options = array_merge(self::$default_notice_options, $options);
@@ -100,22 +100,26 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
             return $array;
         }
         public static function get_notice_by_path($find_names) {
-            $notices = get_option('berocket_admin_notices');
-            if( ! is_array($notices) ) {
+            $notices = get_option( 'berocket_admin_notices' );
+            if ( ! is_array( $notices ) ) {
                 $notices = array();
             }
+
             $current_notice = &$notices;
-            foreach($find_names as $find_name) {
-                if( isset($current_notice[$find_name]) ) {
-                    $new_current_notice = &$current_notice[$find_name];
-                    unset($current_notice);
+            foreach ( $find_names as $find_name ) {
+                if ( isset( $current_notice[ $find_name ] ) ) {
+                    $new_current_notice = &$current_notice[ $find_name ];
+                    unset( $current_notice );
                     $current_notice = &$new_current_notice;
-                    unset($new_current_notice);
+                    unset( $new_current_notice );
                 } else {
-                    unset($current_notice);
+                    unset( $current_notice );
                     break;
                 }
             }
+
+            if ( ! isset( $current_notice ) ) $current_notice = false;
+
             return $current_notice;
         }
         public static function berocket_array_udiff_assoc_notice($a1, $a2) {
@@ -369,8 +373,8 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
                 } else {
                     $user_email = '';
                 }
-                $notice['righthtml'] = 
-                '<form class="berocket_subscribe_form" method="POST" action="' . admin_url( 'admin-ajax.php' ) . '">
+                $notice['righthtml'] =
+                    '<form class="berocket_subscribe_form" method="POST" action="' . admin_url( 'admin-ajax.php' ) . '">
                     <input type="hidden" name="action" value="berocket_subscribe_email">
                     <input class="berocket_subscribe_email" type="email" name="email" value="' . $user_email . '">
                     <input type="submit" class="button-primary button berocket_notice_submit" value="Subscribe">
@@ -379,13 +383,13 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
             }
             echo '
                 <div class="notice berocket_admin_notice berocket_admin_notice_', self::$notice_index, '" data-notice=\'', json_encode($notice_data), '\'>',
-                    ( empty($notice['image']['local']) ? '' : '<img class="berocket_notice_img" src="' . $notice['image']['local'] . '">' ),
-                    ( empty($notice['righthtml']) ? '' :
-                    '<div class="berocket_notice_right_content">
+            ( empty($notice['image']['local']) ? '' : '<img class="berocket_notice_img" src="' . $notice['image']['local'] . '">' ),
+            ( empty($notice['righthtml']) ? '' :
+                '<div class="berocket_notice_right_content">
                         <div class="berocket_notice_content">' . $notice['righthtml'] . '</div>
                         <div class="berocket_notice_after_content"></div>
                     </div>' ),
-                    '<div class="berocket_notice_content_wrap">
+            '<div class="berocket_notice_content_wrap">
                         <div class="berocket_notice_content">', $notice['html'], '</div>
                         <div class="berocket_notice_after_content"></div>
                     </div></div>';
@@ -417,20 +421,20 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
                     overflow-y: auto;
                 }
                 .berocket_admin_notice.berocket_admin_notice_', self::$notice_index, ' .berocket_notice_right_content {',
-                    ( $notice['rightwidth'] <= 20 ? ' display: none' : 
-                    'height: ' . $notice['height'] . 'px;
+            ( $notice['rightwidth'] <= 20 ? ' display: none' :
+                'height: ' . $notice['height'] . 'px;
                     float: right;
                     width: ' . $notice['rightwidth'] . 'px;
                     -webkit-box-shadow: box-shadow: -1px 0 0 0 rgba(0, 0, 0, 0.1);
                     box-shadow: -1px 0 0 0 rgba(0, 0, 0, 0.1);
                     padding-left: 10px;' ),
-                '}
+            '}
                 .berocket_admin_notice.berocket_admin_notice_', self::$notice_index, ' .berocket_no_thanks {',
-                    ( $settings_page ? 'display: none!important;' : 'cursor: pointer;
+            ( $settings_page ? 'display: none!important;' : 'cursor: pointer;
                     color: #0073aa;
                     opacity: 0.5;
                     display: inline-block;' ),
-                '}
+            '}
                 ', ( empty($notice['subscribe']) ? '' : '
                 .berocket_admin_notice.berocket_admin_notice_' . self::$notice_index . ' .berocket_subscribe_form {
                     display: inline-block;
@@ -628,7 +632,11 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
                             if( $this.is("form") ) {
                                 var data = $this.serialize();
                             } else {
-                                var data = {email:email, action: $this.find("[name=\'action\']").val()};
+                                if( jQuery(".berocket_plugin_id_subscribe").length ) {
+                                    var data = {email:email, action: $this.find("[name=\'action\']").val(), plugin:jQuery(".berocket_plugin_id_subscribe").val()};
+                                } else {
+                                    var data = {email:email, action: $this.find("[name=\'action\']").val()};
+                                }
                             }
                             var url = $this.attr("action");
                             $this.trigger("berocket_subscribing");
@@ -697,10 +705,17 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
         public static function subscribe() {
             if( ! empty($_POST['email']) ) {
                 if( $ch = curl_init() ) {
+                    $plugins = array();
+                    if( ! empty($_POST['plugin']) ) {
+                        $plugins[] = $_POST['plugin'];
+                    }
+                    $plugins = apply_filters('berocket_admin_notices_subscribe_plugins', $plugins);
+                    $plugins = array_unique($plugins);
+                    $plugins = implode(',', $plugins);
                     update_option('berocket_email_subscribed', true);
                     curl_setopt($ch, CURLOPT_URL,"http://berocket.com/main/subscribe");
                     curl_setopt($ch, CURLOPT_POST, 1);
-                    curl_setopt($ch, CURLOPT_POSTFIELDS, "type_sub=freeplugin&subs_email=" . $_POST['email']);
+                    curl_setopt($ch, CURLOPT_POSTFIELDS, "type_sub=freeplugin&subs_email=" . $_POST['email'] . "&plugins=" . $plugins);
                     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
                     echo curl_exec ($ch);
                     curl_close ($ch);
