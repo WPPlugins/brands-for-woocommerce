@@ -1,6 +1,6 @@
 <?php
 $start_time        = 1490705082;
-$end_time          = 1496275200;
+$end_time          = 0;
 $promo_price       = '$7.00';
 $discount          = '70%';
 $save_amount       = '$15.00';

@@ -140,6 +140,7 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
             if( ! is_array($notices) ) {
                 $notices = array();
             }
+
             $current_notice = &$notices;
             foreach($find_names as $find_name) {
                 if( ! isset($current_notice[$find_name]) ) {
@@ -154,6 +155,7 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
             if( isset($array_diff['image']) ) {
                 unset($array_diff['image']);
             }
+
             if( count($array_diff) == 0 ) {
                 return true;
             }
@@ -290,8 +292,7 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
             }
             return $notice;
         }
-        public static function get_notices_with_priority($array, $priority = 5, $count = 3) {
-            $notice = false;
+        public static function get_notices_with_priority($array, $priority = 19, $count = 3) {
             if( empty($array) || ! is_array($array) ) {
                 $array = array();
             }
@@ -306,10 +307,13 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
                     $notices = array_merge($notices, $notice);
                 } else {
                     if( ! self::$subscribed || ! $item['subscribe'] ) {
-                        $notices[] = $item;
+                        if( $item['priority'] < 5 || ! $item['closed'] ) {
+                            $notices[] = $item;
+                        }
                     }
                 }
             }
+
             return $notices;
         }
         public static function display_admin_notice() {
@@ -324,7 +328,7 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
                 unset($original_notice['start'], $original_notice['closed'], $original_notice['repeatcount']);
                 $notice = $original_notice;
             }
-            
+
             if( $notice !== false ) {
                 self::echo_notice($notice);
             }
@@ -361,7 +365,7 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
                     $time  = $time%60;
                     $time_left_str .= sprintf("%02d", $minutes) . ":";
                 }
-                
+
                 $time_left_str .= sprintf("%02d", $time);
                 $notice['rightwidth'] += 60;
                 $notice['righthtml'] .= '<div class="berocket_time_left_block">Left<br><span class="berocket_time_left" data-time="' . $time_left . '">' . $time_left_str . '</span></div>';
@@ -393,7 +397,7 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
                         <div class="berocket_notice_content">', $notice['html'], '</div>
                         <div class="berocket_notice_after_content"></div>
                     </div></div>';
-            if( $settings_page ) {
+            if( $settings_page && $notice['priority'] <= 5 ) {
                 $notice['rightwidth'] -= $notice['nothankswidth'];
             }
             echo '<style>
@@ -419,6 +423,9 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
                     overflow: auto;
                     overflow-x: hidden;
                     overflow-y: auto;
+                    font-size: 16px;
+                    line-height: 1em;
+                    text-align: center;
                 }
                 .berocket_admin_notice.berocket_admin_notice_', self::$notice_index, ' .berocket_notice_right_content {',
             ( $notice['rightwidth'] <= 20 ? ' display: none' :
@@ -430,7 +437,7 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
                     padding-left: 10px;' ),
             '}
                 .berocket_admin_notice.berocket_admin_notice_', self::$notice_index, ' .berocket_no_thanks {',
-            ( $settings_page ? 'display: none!important;' : 'cursor: pointer;
+            ( $settings_page && $notice['priority'] <= 5 ? 'display: none!important;' : 'cursor: pointer;
                     color: #0073aa;
                     opacity: 0.5;
                     display: inline-block;' ),
@@ -477,7 +484,15 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
                     background: #ff6e68 none repeat scroll 0 0;
                     color: white;
                 }' ), '
-                @media screen and (max-width: ', ($notice['image']['width'] * $notice['image']['scale'] + $notice['rightwidth'] + $notice['contentwidth'] + 10), 'px) {
+                @media screen and (min-width: 783px) and (max-width: ', round($notice['image']['width'] * $notice['image']['scale'] + $notice['rightwidth'] + $notice['contentwidth'] + 10 + 200), 'px) {
+                    div.berocket_admin_notice.berocket_admin_notice_', self::$notice_index, ' .berocket_notice_content_wrap {
+                        font-size: 14px;
+                    }
+                    div.berocket_admin_notice.berocket_admin_notice_', self::$notice_index, ' .berocket_button {
+                        padding: 4px 15px;
+                    }
+                }
+                @media screen and (max-width: 782px) {
                     div.berocket_admin_notice.berocket_admin_notice_', self::$notice_index, ' .berocket_notice_content_wrap {
                         margin-left: 0;
                         margin-right: 0;
@@ -493,6 +508,7 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
                     div.berocket_admin_notice.berocket_admin_notice_', self::$notice_index, ' {
                         height: initial;
                         text-align: center;
+                        padding: 20px;
                     }
                     .berocket_admin_notice.berocket_admin_notice_', self::$notice_index, ' .berocket_notice_img {
                         float: none;
@@ -505,6 +521,7 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
                         width: 100%;
                         -webkit-box-shadow: none;
                         box-shadow: none;
+                        padding: 0;
                     }
                 }
             </style>
@@ -557,7 +574,7 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
                 .berocket_admin_notice .berocket_notice_content {
                     display: inline-block;
                     vertical-align: middle;
-                    padding: 5px;
+                    padding: 2px 5px;
                     max-width: 99%;
                     box-sizing: border-box;
                 }
@@ -579,8 +596,7 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
                 .berocket_notice_content .berocket_button {
                     margin: 0 0 0 10px;
                     min-width: 80px;
-                    padding: 6px;
-                    display: inline;
+                    padding: 6px 16px;
                     vertical-align: baseline;
                     color: #fff;
                     box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.26);
@@ -599,6 +615,8 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
                     white-space: nowrap;
                     height: auto;
                     display: inline-block;
+                    font-weight: bold;
+                    line-height: 120%;
                 }
                 </style>';
             }
@@ -667,7 +685,7 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
                         event.preventDefault();
                         jQuery(this).parents(".berocket_subscribe_form").trigger("berocket_subscribe_send");
                     });
-                    
+
                 </script>';
             }
         }
@@ -715,7 +733,7 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
                     update_option('berocket_email_subscribed', true);
                     curl_setopt($ch, CURLOPT_URL,"http://berocket.com/main/subscribe");
                     curl_setopt($ch, CURLOPT_POST, 1);
-                    curl_setopt($ch, CURLOPT_POSTFIELDS, "type_sub=freeplugin&subs_email=" . $_POST['email'] . "&plugins=" . $plugins);
+                    curl_setopt($ch, CURLOPT_POSTFIELDS, "email=" . $_POST['email'] . "&plugins=" . $plugins);
                     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
                     echo curl_exec ($ch);
                     curl_close ($ch);
@@ -740,4 +758,30 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
     add_action( 'wp_ajax_berocket_admin_close_notice', array('berocket_admin_notices', 'close_notice') );
     add_action( 'wp_ajax_berocket_subscribe_email', array('berocket_admin_notices', 'subscribe') );
 }
+
+/**
+ * Creating admin notice if it not added already
+ */
+new berocket_admin_notices(array(
+    'start' => 1511281980, // timestamp when notice start
+    'end'   => 1514764803, // timestamp when notice end
+    'name'  => 'SALE_LOAD_MORE2', //notice name must be unique for this time period
+    'html'  => 'Only <strong>$10</strong> for <strong>Premium</strong> WooCommerce Load More Products!
+            <a class="berocket_button" href="http://berocket.com/product/woocommerce-load-more-products" target="_blank">Buy Now</a>
+             &nbsp; <span>Get your <strong class="red">60% discount</strong> and save <strong>$15</strong> today</span>
+            ', //text or html code as content of notice
+    'righthtml'  => '<a class="berocket_no_thanks">No thanks</a>', //content in the right block, this is default value. This html code must be added to all notices
+    'rightwidth'  => 80, //width of right content is static and will be as this value. berocket_no_thanks block is 60px and 20px is additional
+    'nothankswidth'  => 60, //berocket_no_thanks width. set to 0 if block doesn't uses. Or set to any other value if uses other text inside berocket_no_thanks
+    'contentwidth'  => 910, //width that uses for mediaquery is image + contentwidth + rightwidth + 210 other elements
+    'subscribe'  => false, //add subscribe form to the righthtml
+    'priority'  => 7, //priority of notice. 1-5 is main priority and displays on settings page always
+    'height'  => 50, //height of notice. image will be scaled
+    'repeat'  => '+1 week', //repeat notice after some time. time can use any values that accept function strtotime
+    'repeatcount'  => 4, //repeat count. how many times notice will be displayed after close
+    'image'  => array(
+        'local' => plugin_dir_url( __FILE__ ) . '../images/60p_sale.jpg', //notice will be used this image directly
+    ),
+));
+
 ?>

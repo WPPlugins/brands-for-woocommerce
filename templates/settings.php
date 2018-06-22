@@ -3,6 +3,7 @@
 $dplugin_name = 'WooCommerce Brands';
 $dplugin_link = 'http://berocket.com/product/woocommerce-brands';
 $dplugin_price = 20;
+$dplugin_lic   = 39;
 $dplugin_desc = '';
 @ include 'settings_head.php';
 @ include 'discount.php';
