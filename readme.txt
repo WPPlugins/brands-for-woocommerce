@@ -5,7 +5,7 @@ Donate link: http://berocket.com/product/woocommerce-brands
 Tags: brands, manufacturer, supplier, product brand, brands for product, woocommerce brands, woocommerce manufaturer, woocommerce supplier, wc brands, wc product brands, wc showcase brands, brand page, widget, plugin, brands plugin, brands widget, brands slider, slider with brands, showcase brands, page for brands, brands page plugin, brands images show, berocket, berocket brands for woocommerce
 Requires at least: 4.0
 Tested up to: 4.9.5
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,12 +16,6 @@ Brands for WooCommerce plugin allows you to create brands for products on your s
 Brands for WooCommerce plugin allows you to create brands for products on your shop. Each brands has name, description and image.
 
 = &#128226; BeRocket Promotions - Summer Sale &#127774; : =
-*21/06 - 30/06*
-&#127775; [Premium WooCommerce Advanced Product Labels – Save $20](https://berocket.com/product/woocommerce-advanced-product-labels)
-
-*1/07 - 10/07*
-&#128181; [Premium WooCommerce Min/Max Quantity – Save $20](https://berocket.com/product/woocommerce-minmax-quantity)
-
 *11/07 - 20/07*
 &#128181; [Premium WooCommerce Load More Products – Save $20](https://berocket.com/product/woocommerce-load-more-products)
 
@@ -111,6 +105,9 @@ You can try this plugin's admin side [here](http://berocket.com/product/woocomme
 ---
 
 == Changelog ==
+
+= 1.0.10 =
+* Upgrade - better plugin menu items location
 
 = 1.0.9 =
 * Upgrade - WordPress 4.9 compatibility

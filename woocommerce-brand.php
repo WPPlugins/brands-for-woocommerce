@@ -3,14 +3,15 @@
  * Plugin Name: Brands for WooCommerce
  * Plugin URI: https://wordpress.org/plugins/brands-for-woocommerce/
  * Description: WooCommerce Brand plugin allows you to create brands for products on your shop. Each brands has name, description and image.
- * Version: 1.0.9
+ * Version: 1.0.10
  * Author: BeRocket
  * Requires at least: 4.0
  * Author URI: http://berocket.com
  * Text Domain: BeRocket_product_brand_domain
  * Domain Path: /languages/
+ * WC tested up to: 3.4.3
  */
-define( "BeRocket_product_brand_version", '1.0.9' );
+define( "BeRocket_product_brand_version", '1.0.10' );
 define( "BeRocket_product_brand_domain", 'BeRocket_product_brand_domain'); 
 define( "product_brand_TEMPLATE_PATH", plugin_dir_path( __FILE__ ) . "templates/" );
 load_plugin_textdomain('BeRocket_product_brand_domain', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/');
@@ -55,6 +56,7 @@ class BeRocket_product_brand {
         register_activation_hook( __FILE__, array( __CLASS__, 'register_taxonomy' ), 10 );
         register_activation_hook( __FILE__, 'flush_rewrite_rules', 20 );
         register_uninstall_hook(__FILE__, array( __CLASS__, 'deactivation' ) );
+        add_filter( 'BeRocket_updater_add_plugin', array( __CLASS__, 'updater_info' ) );
 
         add_action ( 'init', array( __CLASS__, 'register_taxonomy' ) );
         if ( ( is_plugin_active( 'woocommerce/woocommerce.php' ) || is_plugin_active_for_network( 'woocommerce/woocommerce.php' ) ) && 
@@ -78,6 +80,16 @@ class BeRocket_product_brand {
             add_filter( 'is_berocket_settings_page', array( __CLASS__, 'is_settings_page' ) );
         }
         add_filter('berocket_admin_notices_subscribe_plugins', array(__CLASS__, 'admin_notices_subscribe_plugins'));
+    }
+
+    public static function updater_info ( $plugins ) {
+        self::$info['slug'] = basename( __DIR__ );
+        self::$info['plugin'] = plugin_basename( __FILE__ );
+        self::$info = self::$info;
+        $info = get_plugin_data( __FILE__ );
+        self::$info['name'] = $info['Name'];
+        $plugins[] = self::$info;
+        return $plugins;
     }
     public static function admin_notices_subscribe_plugins($plugins) {
         $plugins[] = self::$info['id'];
@@ -678,24 +690,56 @@ berocket_admin_notices::generate_subscribe_notice();
 /**
  * Creating admin notice if it not added already
  */
-new berocket_admin_notices(array(
-    'start' => 1505100638, // timestamp when notice start
-    'end'   => 1506816001, // timestamp when notice end
-    'name'  => 'SALE_LABELS', //notice name must be unique for this time period
-    'html'  => 'Only <strong>$9.6</strong> for <strong>Premium</strong> WooCommerce Advanced Product Labels!
-            <a class="berocket_button" href="http://berocket.com/product/woocommerce-advanced-product-labels" target="_blank">Buy Now</a>
-             &nbsp; <span>Get your <strong class="red">60% discount</strong> and save <strong>$14.4</strong> today</span>
-            ', //text or html code as content of notice
-    'righthtml'  => '<a class="berocket_no_thanks">No thanks</a>', //content in the right block, this is default value. This html code must be added to all notices
-    'rightwidth'  => 80, //width of right content is static and will be as this value. berocket_no_thanks block is 60px and 20px is additional
-    'nothankswidth'  => 60, //berocket_no_thanks width. set to 0 if block doesn't uses. Or set to any other value if uses other text inside berocket_no_thanks
-    'contentwidth'  => 910, //width that uses for mediaquery is image + contentwidth + rightwidth + 210 other elements
-    'subscribe'  => false, //add subscribe form to the righthtml
-    'priority'  => 7, //priority of notice. 1-5 is main priority and displays on settings page always
-    'height'  => 50, //height of notice. image will be scaled
-    'repeat'  => '+2 week', //repeat notice after some time. time can use any values that accept function strtotime
-    'repeatcount'  => 2, //repeat count. how many times notice will be displayed after close
-    'image'  => array(
-        'local' => plugin_dir_url( __FILE__ ) . 'images/ad_white_on_orange.png', //notice will be used this image directly
-    ),
-));
+if( ! function_exists('BeRocket_generate_sales_2018') ) {
+    function BeRocket_generate_sales_2018($data = array()) {
+        if( time() < strtotime('-7 days', $data['end']) ) {
+            $close_text = 'hide this for 7 days';
+            $nothankswidth = 115;
+        } else {
+            $close_text = 'not interested';
+            $nothankswidth = 90;
+        }
+        $data = array_merge(array(
+            'righthtml'  => '<a class="berocket_no_thanks">'.$close_text.'</a>',
+            'rightwidth'  => ($nothankswidth+20),
+            'nothankswidth'  => $nothankswidth,
+            'contentwidth'  => 400,
+            'subscribe'  => false,
+            'priority'  => 15,
+            'height'  => 50,
+            'repeat'  => '+7 days',
+            'repeatcount'  => 3,
+            'image'  => array(
+                'local' => plugin_dir_url( __FILE__ ) . 'images/44p_sale.jpg',
+            ),
+        ), $data);
+        new berocket_admin_notices($data);
+    }
+    BeRocket_generate_sales_2018(array(
+        'start'         => 1529532000,
+        'end'           => 1530392400,
+        'name'          => 'SALE_LABELS_2018',
+        'for_plugin'    => array('id' => 18, 'version' => '2.0', 'onlyfree' => true),
+        'html'          => 'Save <strong>$20</strong> with <strong>Premium Product Labels</strong> today!
+     &nbsp; <span>Get your <strong class="red">44% discount</strong> now!</span>
+     <a class="berocket_button" href="https://berocket.com/product/woocommerce-advanced-product-labels" target="_blank">Save $20</a>',
+    ));
+    BeRocket_generate_sales_2018(array(
+        'start'         => 1530396000,
+        'end'           => 1531256400,
+        'name'          => 'SALE_MIN_MAX_2018',
+        'for_plugin'    => array('id' => 9, 'version' => '2.0', 'onlyfree' => true),
+        'html'          => 'Save <strong>$20</strong> with <strong>Premium Min/Max Quantity</strong> today!
+     &nbsp; <span>Get your <strong class="red">44% discount</strong> now!</span>
+     <a class="berocket_button" href="https://berocket.com/product/woocommerce-minmax-quantity" target="_blank">Save $20</a>',
+    ));
+    BeRocket_generate_sales_2018(array(
+        'start'         => 1531260000,
+        'end'           => 1532120400,
+        'name'          => 'SALE_LOAD_MORE_2018',
+        'for_plugin'    => array('id' => 3, 'version' => '2.0', 'onlyfree' => true),
+        'html'          => 'Save <strong>$20</strong> with <strong>Premium Load More Products</strong> today!
+     &nbsp; <span>Get your <strong class="red">44% discount</strong> now!</span>
+     <a class="berocket_button" href="https://berocket.com/product/woocommerce-load-more-products" target="_blank">Save $20</a>',
+    ));
+}
