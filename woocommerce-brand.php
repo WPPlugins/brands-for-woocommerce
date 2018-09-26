@@ -3,7 +3,7 @@
  * Plugin Name: Brands for WooCommerce
  * Plugin URI: https://wordpress.org/plugins/brands-for-woocommerce/
  * Description: WooCommerce Brand plugin allows you to create brands for products on your shop. Each brands has name, description and image.
- * Version: 1.0.11
+ * Version: 1.0.11.1
  * Author: BeRocket
  * Requires at least: 4.0
  * Author URI: http://berocket.com
@@ -11,7 +11,7 @@
  * Domain Path: /languages/
  * WC tested up to: 3.4.5
  */
-define( "BeRocket_product_brand_version", '1.0.11' );
+define( "BeRocket_product_brand_version", '1.0.11.1' );
 define( "BeRocket_product_brand_domain", 'BeRocket_product_brand_domain'); 
 define( "product_brand_TEMPLATE_PATH", plugin_dir_path( __FILE__ ) . "templates/" );
 load_plugin_textdomain('BeRocket_product_brand_domain', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/');
