@@ -1,4 +1,5 @@
-<?php if ( ! empty($feature_list) && count($feature_list) > 0 ) { ?>
+<?php if ( ! empty($feature_list) && count($feature_list) > 0 ) {
+    echo apply_filters('berocket_rate_plugin_window', '', $paid_plugin_info['id']); ?>
     <div class="paid_features">
         <?php
         $feature_text = '';
@@ -18,8 +19,8 @@
             <a class="buy_premium_version" href="http://berocket.com/checkout/%licence%/promo/SAVE15" target="_blank">BUY NOW</a>
             <span>and get <b>%discount% discount</b></span>
         </div>
-        <p>Support the plugin by purchasing paid version. This will provide faster growth,
-        better support and much more functionality for the plugin</p>';
+        <p>Support the plugin by purchasing paid version<br>
+            This will help us release next version</p>';
 
         $dpdiscount = '15%';
         if ( isset( $start_time ) and isset( $end_time ) and isset( $discount ) and time() > $start_time && time() < $end_time and (int) $discount > 15 ) {
@@ -242,6 +243,7 @@
         }
     </style>
     <?php
+    echo apply_filters('berocket_feature_request_window', '', $paid_plugin_info['id']);
     $subscribed = get_option('berocket_email_subscribed');
     if ( ! $subscribed ) {
         $user_email = wp_get_current_user();

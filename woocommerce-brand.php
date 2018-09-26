@@ -3,15 +3,15 @@
  * Plugin Name: Brands for WooCommerce
  * Plugin URI: https://wordpress.org/plugins/brands-for-woocommerce/
  * Description: WooCommerce Brand plugin allows you to create brands for products on your shop. Each brands has name, description and image.
- * Version: 1.0.10
+ * Version: 1.0.11
  * Author: BeRocket
  * Requires at least: 4.0
  * Author URI: http://berocket.com
  * Text Domain: BeRocket_product_brand_domain
  * Domain Path: /languages/
- * WC tested up to: 3.4.3
+ * WC tested up to: 3.4.5
  */
-define( "BeRocket_product_brand_version", '1.0.10' );
+define( "BeRocket_product_brand_version", '1.0.11' );
 define( "BeRocket_product_brand_domain", 'BeRocket_product_brand_domain'); 
 define( "product_brand_TEMPLATE_PATH", plugin_dir_path( __FILE__ ) . "templates/" );
 load_plugin_textdomain('BeRocket_product_brand_domain', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/');
@@ -50,6 +50,7 @@ class BeRocket_product_brand {
         'settings_name' => 'br-product_brand-options',
         'option_page'   => 'br-product_brand',
         'premium_slug'  => 'woocommerce-brands',
+        'free_slug'     => 'brands-for-woocommerce',
     );
     
     function __construct () {
@@ -57,6 +58,7 @@ class BeRocket_product_brand {
         register_activation_hook( __FILE__, 'flush_rewrite_rules', 20 );
         register_uninstall_hook(__FILE__, array( __CLASS__, 'deactivation' ) );
         add_filter( 'BeRocket_updater_add_plugin', array( __CLASS__, 'updater_info' ) );
+        add_filter( 'berocket_admin_notices_rate_stars_plugins', array( __CLASS__, 'rate_stars_plugins' ) );
 
         add_action ( 'init', array( __CLASS__, 'register_taxonomy' ) );
         if ( ( is_plugin_active( 'woocommerce/woocommerce.php' ) || is_plugin_active_for_network( 'woocommerce/woocommerce.php' ) ) && 
@@ -80,6 +82,18 @@ class BeRocket_product_brand {
             add_filter( 'is_berocket_settings_page', array( __CLASS__, 'is_settings_page' ) );
         }
         add_filter('berocket_admin_notices_subscribe_plugins', array(__CLASS__, 'admin_notices_subscribe_plugins'));
+    }
+
+    public static function rate_stars_plugins($plugins) {
+        $info = get_plugin_data( __FILE__ );
+        self::$info['name'] = $info['Name'];
+        $plugin = array(
+            'id'            => self::$info['id'],
+            'name'          => self::$info['name'],
+            'free_slug'     => self::$values['free_slug'],
+        );
+        $plugins[self::$info['id']] = $plugin;
+        return $plugins;
     }
 
     public static function updater_info ( $plugins ) {

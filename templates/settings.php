@@ -94,7 +94,6 @@ $feature_list = array(
     'Shotcode to display brand image on product page',
     'Shortcode and widget to display brand information',
     'Option to display brand image on product pages',
-    'Option to display brand image on product pages',
 );
 @ include 'settings_footer.php';
 ?>
