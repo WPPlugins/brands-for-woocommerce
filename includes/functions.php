@@ -19,6 +19,25 @@ if( ! function_exists( 'br_get_woocommerce_version' ) ){
         }
     }
 }
+if( ! function_exists( 'br_get_value_from_array' ) ){
+    function br_get_value_from_array(&$arr, $index, $default = '') {
+        if( ! isset($arr) || ! is_array($arr) ) {
+            return $default;
+        }
+        $array = $arr;
+        if( ! is_array($index) ) {
+            $index = array($index);
+        }
+        foreach($index as $i) {
+            if( ! isset($array[$i]) ) {
+                return $default;
+            } else {
+                $array = $array[$i];
+            }
+        }
+        return $array;
+    }
+}
 if( ! function_exists( 'br_is_plugin_active' ) ) {
     function br_is_plugin_active( $plugin_name, $version = '1.0.0.0', $version_end = '9.9.9.9' ) { 
         switch ( $plugin_name ) {

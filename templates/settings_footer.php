@@ -259,6 +259,7 @@
             <form class="berocket_subscribe_form" method="POST" action="<?php echo admin_url( 'admin-ajax.php' ); ?>">
                 <input type="hidden" name="plugin" value="<?php echo $paid_plugin_info['id']; ?>" class="berocket_plugin_id_subscribe">
                 <input type="hidden" name="action" value="berocket_subscribe_email">
+                <input type="hidden" name="berocket_action" value="berocket_subscribe_email">
                 <input class="berocket_subscribe_email" type="email" name="email" placeholder="Enter your email address" value="<?php echo $user_email; ?>">
                 <input type="submit" class="berocket_notice_submit" value="SUBSCRIBE">
             </form>
