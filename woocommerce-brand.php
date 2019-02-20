@@ -3,15 +3,15 @@
  * Plugin Name: Brands for WooCommerce
  * Plugin URI: https://wordpress.org/plugins/brands-for-woocommerce/
  * Description: WooCommerce Brand plugin allows you to create brands for products on your shop. Each brands has name, description and image.
- * Version: 1.0.12
+ * Version: 1.0.12.1
  * Author: BeRocket
  * Requires at least: 4.0
  * Author URI: http://berocket.com
  * Text Domain: BeRocket_product_brand_domain
  * Domain Path: /languages/
- * WC tested up to: 3.4.6
+ * WC tested up to: 3.5.4
  */
-define( "BeRocket_product_brand_version", '1.0.12' );
+define( "BeRocket_product_brand_version", '1.0.12.1' );
 define( "BeRocket_product_brand_domain", 'BeRocket_product_brand_domain'); 
 define( "product_brand_TEMPLATE_PATH", plugin_dir_path( __FILE__ ) . "templates/" );
 load_plugin_textdomain('BeRocket_product_brand_domain', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/');
@@ -80,6 +80,7 @@ class BeRocket_product_brand {
             $plugin_base_slug = plugin_basename( __FILE__ );
             add_filter( 'plugin_action_links_' . $plugin_base_slug, array( __CLASS__, 'plugin_action_links' ) );
             add_filter( 'is_berocket_settings_page', array( __CLASS__, 'is_settings_page' ) );
+            add_filter( 'berocket_filter_filter_type_array', array( __CLASS__, 'filter_type_array' ) );
         }
         add_filter('berocket_admin_notices_subscribe_plugins', array(__CLASS__, 'admin_notices_subscribe_plugins'));
     }
@@ -695,6 +696,14 @@ class BeRocket_product_brand {
         }
         return $options;
     }
+    public static function filter_type_array($filter_type_array) {
+        $filter_type_array['berocket_brand'] = array(
+            'name' => __('Brands', 'BeRocket_AJAX_domain'),
+            'sameas' => 'custom_taxonomy',
+            'attribute' => 'berocket_brand',
+        );
+        return $filter_type_array;
+    }
 }
 
 new BeRocket_product_brand;
@@ -704,7 +713,7 @@ berocket_admin_notices::generate_subscribe_notice();
 /**
  * Creating admin notice if it not added already
  */
-if( ! function_exists('BeRocket_generate_sales_2018') ) {
+/*if( ! function_exists('BeRocket_generate_sales_2018') ) {
     function BeRocket_generate_sales_2018($data = array()) {
         if( time() < strtotime('-7 days', $data['end']) ) {
             $close_text = 'hide this for 7 days';
@@ -756,4 +765,4 @@ if( ! function_exists('BeRocket_generate_sales_2018') ) {
      &nbsp; <span>Get your <strong class="red">44% discount</strong> now!</span>
      <a class="berocket_button" href="https://berocket.com/product/woocommerce-load-more-products" target="_blank">Save $20</a>',
     ));
-}
+}*/
