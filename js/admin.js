@@ -16,58 +16,6 @@ function brand_widget_init() {
 (function ($){
     $(document).ready( function () {
         brand_widget_init();
-        $('.product_brand_submit_form').submit( function(event) {
-            event.preventDefault();
-            if( !br_savin_ajax ) {
-                br_savin_ajax = true;
-                var form_data = $(this).serialize();
-                form_data = 'action=br_product_brand_settings_save&'+form_data;
-                var url = ajaxurl;
-                clearTimeout(br_saved_timeout);
-                destroy_br_saved();
-                $('body').append('<span class="br_saved br_saving"><i class="fa fa-refresh fa-spin"></i></span>');
-                $.post(url, form_data, function (data) {
-                    if($('.br_saved').length > 0) {
-                        $('.br_saved').removeClass('br_saving').find('.fa').removeClass('fa-spin').removeClass('fa-refresh').addClass('fa-check');
-                    } else {
-                        $('body').append('<span class="br_saved"><i class="fa fa-check"></i></span>');
-                    }
-                    br_saved_timeout = setTimeout( function(){destroy_br_saved();}, 5000 );
-                    br_savin_ajax = false;
-                }, 'json').fail(function() {
-                    if($('.br_saved').length > 0) {
-                        $('.br_saved').removeClass('br_saving').addClass('br_not_saved').find('.fa').removeClass('fa-spin').removeClass('fa-refresh').addClass('fa-times');
-                    } else {
-                        $('body').append('<span class="br_saved br_not_saved"><i class="fa fa-times"></i></span>');
-                    }
-                    br_saved_timeout = setTimeout( function(){destroy_br_saved();}, 5000 );
-                    $('.br_save_error').html(data.responseText);
-                    br_savin_ajax = false;
-                });
-            }
-        });
-        function destroy_br_saved() {
-            $('.br_saved').addClass('br_saved_remove');
-            var $get = $('.br_saved');
-            setTimeout( function(){$get.remove();}, 200 );
-        }
-        $('.br_settings .nav-tab').click(function(event) {
-            event.preventDefault();
-            $('.nav-tab-active').removeClass('nav-tab-active');
-            $('.nav-block-active').removeClass('nav-block-active');
-            $(this).addClass('nav-tab-active');
-            $('.'+$(this).data('block')+'-block').addClass('nav-block-active');
-        });
-        $(window).on('keydown', function(event) {
-            if (event.ctrlKey || event.metaKey) {
-                switch (String.fromCharCode(event.which).toLowerCase()) {
-                case 's':
-                    event.preventDefault();
-                    $('.product_brand_submit_form').submit();
-                    break;
-                }
-            }
-        });
         
         $(document).on('click', '.br_brands_image .berocket_aapf_upload_icon', function(e) {
             e.preventDefault();
@@ -95,5 +43,33 @@ function brand_widget_init() {
             $(this).prev().prev().css('backgroundColor', '#000000').colpickSetColor('#000000');
             $(this).prev().val('');
         });
+        $(document).on('change', '.br_brandw_perrow, .br_brandw_count', function() {
+            var $parent = $(this).parents('.br_brandw_js');
+            if( $parent.find('.br_brandw_count').val() && $parent.find('.br_brandw_perrow').val() ) {
+                var count = parseInt($parent.find('.br_brandw_count').val());
+                var perrow = parseInt($parent.find('.br_brandw_perrow').val());
+                if( perrow > count ) {
+                    $parent.find('.br_brandw_perrow').val(count);
+                }
+            }
+        });
+        function shop_display_brand() {
+            if( $('.shop_display_brand').prop('checked') ) {
+                $('.shop_display_brand_enabled').show();
+            } else {
+                $('.shop_display_brand_enabled').hide();
+            }
+        }
+        $(document).on('change', '.shop_display_brand', shop_display_brand);
+        shop_display_brand();
+        function product_display_brand() {
+            if( $('.product_display_brand').prop('checked') ) {
+                $('.product_display_brand_enabled').show();
+            } else {
+                $('.product_display_brand_enabled').hide();
+            }
+        }
+        $(document).on('change', '.product_display_brand', product_display_brand);
+        product_display_brand();
     });
 })(jQuery);
