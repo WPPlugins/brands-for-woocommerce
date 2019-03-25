@@ -873,7 +873,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
          *
          * @return mixed
          */
-        public function recursive_array_set( $default, $options ) {
+        public static function recursive_array_set( $default, $options ) {
             $result = array();
 
             foreach ( $default as $key => $value ) {

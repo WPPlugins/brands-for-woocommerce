@@ -235,8 +235,7 @@ if ( ! class_exists('BeRocket_custom_post_class') ) {
                         <div id="delete-action">
                             <?php
                             global $pagenow;
-                            if( in_array( $pagenow, array( 'post-new.php' ) ) ) {
-                            } else {
+                            if( ! in_array( $pagenow, array( 'post-new.php' ) ) ) {
                                 if ( current_user_can( "delete_post", $post->ID ) ) {
                                     if ( ! EMPTY_TRASH_DAYS )
                                         $delete_text = __( 'Delete Permanently', 'BeRocket_domain' );
@@ -297,7 +296,7 @@ if ( ! class_exists('BeRocket_custom_post_class') ) {
                 $post_data = berocket_sanitize_array($_POST[$this->post_name]);
 
                 if( is_array($post_data) ) {
-                    $settings = array_merge($this->default_settings, $post_data);
+                    $settings = BeRocket_Framework::recursive_array_set($this->default_settings, $post_data);
                 } else {
                     $settings = $post_data;
                 }

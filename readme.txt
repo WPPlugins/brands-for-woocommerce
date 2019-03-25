@@ -4,8 +4,8 @@ Contributors: dholovnia, berocket
 Donate link: http://berocket.com/product/woocommerce-brands
 Tags: brands, manufacturer, supplier, product brand, brands for product, woocommerce brands, woocommerce manufaturer, woocommerce supplier, wc brands, wc product brands, wc showcase brands, brand page, widget, plugin, brands plugin, brands widget, brands slider, slider with brands, showcase brands, page for brands, brands page plugin, brands images show, berocket, berocket brands for woocommerce
 Requires at least: 4.0
-Tested up to: 5.1
-Stable tag: 1.1
+Tested up to: 5.1.1
+Stable tag: 1.1.0.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -100,6 +100,10 @@ You can try this plugin's admin side [here](http://berocket.com/product/woocomme
 ---
 
 == Changelog ==
+
+= 1.1.0.1 =
+* Enhancement - Brands in navigation menu
+* Fix - Prepare for WooCommerce 3.6.0
 
 = 1.1 =
 * Enhancement - New settings design

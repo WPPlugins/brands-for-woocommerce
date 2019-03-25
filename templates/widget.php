@@ -59,7 +59,7 @@ if( ! empty($terms) && is_array($terms) && count($terms) > 0 ) {
         foreach($terms as $term) {
             echo '<div class="br_widget_brand_element_slider">';
             if( $use_image ) {
-                $image 	= get_woocommerce_term_meta( $term->term_id, 'brand_image_url', true );
+                $image 	= get_term_meta( $term->term_id, 'brand_image_url', true );
                 if( ! empty($image) ) {
                     echo '<div class="brand_slider_image"><a href="', get_term_link( $term->slug, 'berocket_brand' ), '"><img src="', $image, '" alt="', $term->name, '"></a></div>';
                 }
@@ -93,7 +93,7 @@ if( ! empty($terms) && is_array($terms) && count($terms) > 0 ) {
         foreach($terms as $term) {
             echo '<div class="br_widget_brand_element" style="width:', ($width - 1), '%;float:left;margin-right: 1%;">';
             if( $use_image ) {
-                $image 	= get_woocommerce_term_meta( $term->term_id, 'brand_image_url', true );
+                $image 	= get_term_meta( $term->term_id, 'brand_image_url', true );
                 if( ! empty($image) ) {
                     echo '<a class="brand_image_link" href="', get_term_link( $term->slug, 'berocket_brand' ), '"><img src="', $image, '" alt="', $term->name, '"', ( empty($imgh) ? '' : ' style="max-height:'.$imgh.'px;"' ), '></a>';
                 }

@@ -39,7 +39,7 @@ if( !empty($terms) && is_array($terms) && count($terms) > 0 ) {
             <a href="', get_term_link( $term->slug, 'berocket_brand' ), '">';
         $img_html = '';
         if( @ $atts['image'] ) {
-            $image 	= get_woocommerce_term_meta( $term->term_id, 'brand_image_url', true );
+            $image 	= get_term_meta( $term->term_id, 'brand_image_url', true );
             if( ! empty($image) ) {
                 $img_html = '<img src="' . $image . '" alt="' . $term->name . '" style="' . ( empty($atts['imgw']) ? '' : 'width:'.$atts['imgw'].';' ) . ( empty($atts['imgh']) ? '' : 'height:'.$atts['imgh'].';' ) . '">';
             }

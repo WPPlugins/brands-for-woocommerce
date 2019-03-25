@@ -97,25 +97,24 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
             if( empty($submenu[ 'berocket_account' ]) || ! is_array($submenu[ 'berocket_account' ]) || count($submenu[ 'berocket_account' ]) == 0 ) {
                 return $menu_ord;
             }
-
             $new_order_temp = array();
             $new_sub_order  = array();
             $new_order_sort = array();
 
             $compatibility_hack = apply_filters('BeRocket_updater_menu_order_custom_post', array());
 
+            $BeRocket_item = false;
+            $account_keys_item = false;
             foreach ( $submenu[ 'berocket_account' ] as $item ) {
                 if ( $item[ 0 ] == 'BeRocket' ) {
-                    $new_order_temp[] = $item;
-                    $new_order_sort[] = "AAA";
+                    $BeRocket_item = $item;
                     continue;
                 } elseif ( $item[ 0 ] == 'Account Keys' ) {
-                    $new_order_temp[] = $item;
-                    $new_order_sort[] = "ZZZ";
+                    $account_keys_item = $item;
                     continue;
                 }
 
-                if ( false !== strpos( $item[ 2 ], 'edit.php' ) && ! empty($compatibility_hack[ str_replace( "edit.php?post_type=", "", $item[ 2 ] ) ]) ) {
+                if ( ! empty($compatibility_hack[ str_replace( "edit.php?post_type=", "", $item[ 2 ] ) ]) ) {
                     $item[ 0 ] = "<span class='berocket_admin_menu_custom_post_submenu'>" . $item[ 0 ] . "</span>";
                     $new_sub_order[ $compatibility_hack[ str_replace( "edit.php?post_type=", "", $item[ 2 ] ) ] ][] = $item;
                 } else {
@@ -128,6 +127,9 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
             array_multisort( $new_order_sort, $new_order_temp );
 
             $new_order = array();
+            if( $BeRocket_item !== false ) {
+                $new_order[] = $BeRocket_item;
+            }
             foreach ( $new_order_temp as $item ) {
                 $new_order[] = $item;
 
@@ -136,6 +138,9 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
                         $new_order[] = $sub_item;
                     }
                 }
+            }
+            if( $account_keys_item !== false ) {
+                $new_order[] = $account_keys_item;
             }
 
             $submenu[ 'berocket_account' ] = $new_order;
@@ -215,11 +220,11 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
                                 'start'         => 0,
                                 'end'           => 0,
                                 'name'          => $plugin[ 'name' ],
-                                'html'          => '<strong>Please
-                                    <a class="berocket_button" href="' . ( is_network_admin() ? admin_url( 'network/admin.php?page=berocket_account' ) : admin_url( 'admin.php?page=berocket_account' ) ) . '">activate plugin</a> ' . $plugin[ 'name' ] . ' with help of Plugin/Account Key from
-                                    <a class="berocket_button" href="' . BeRocket_update_path . 'user" target="_blank">BeRocket account</a></strong>.
-                                    You can activate plugin in 
-                                    <a class="berocket_button" href="' . ( is_network_admin() ? admin_url( 'network/admin.php?page=berocket_account' ) : admin_url( 'admin.php?page=berocket_account' ) ) . '">BeRocket Account settings</a>
+                                'html'          => '<strong>'.__('Please', 'BeRocket_domain'). '
+                                    <a class="berocket_button" href="' . ( is_network_admin() ? admin_url( 'network/admin.php?page=berocket_account' ) : admin_url( 'admin.php?page=berocket_account' ) ) . '">' . __('activate plugin', 'BeRocket_domain') . '</a> ' . $plugin[ 'name' ] . ' ' . __('with help of Plugin/Account Key from', 'BeRocket_domain') . '
+                                    <a class="berocket_button" href="' . BeRocket_update_path . 'user" target="_blank">' . __('BeRocket account', 'BeRocket_domain') . '</a></strong>.
+                                    ' . __('You can activate plugin in', 'BeRocket_domain') . ' 
+                                    <a class="berocket_button" href="' . ( is_network_admin() ? admin_url( 'network/admin.php?page=berocket_account' ) : admin_url( 'admin.php?page=berocket_account' ) ) . '">' . __('BeRocket Account settings', 'BeRocket_domain') . '</a>
                                     ',
                                 'righthtml'     => '',
                                 'rightwidth'    => 0,
@@ -227,7 +232,7 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
                                 'contentwidth'  => 1600,
                                 'subscribe'     => false,
                                 'priority'      => 10,
-                                'height'        => 50,
+                                'height'        => 70,
                                 'repeat'        => false,
                                 'repeatcount'   => 1,
                                 'image'         => array(

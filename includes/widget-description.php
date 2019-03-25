@@ -26,7 +26,7 @@ class BeRocket_product_brand_description_Widget extends WP_Widget
         }
         $instance = wp_parse_args( (array) $instance, self::$defaults );
         $term = get_term_by( 'slug', get_query_var( 'term' ), 'berocket_brand' );
-        $image 	= get_woocommerce_term_meta( $term->term_id, 'brand_image_url', true );
+        $image 	= get_term_meta( $term->term_id, 'brand_image_url', true );
         set_query_var( 'display_thumbnail', @ $instance['display_thumbnail'] );
         set_query_var( 'display_description', @ $instance['display_description'] );
         set_query_var( 'width', @ $instance['width'] );

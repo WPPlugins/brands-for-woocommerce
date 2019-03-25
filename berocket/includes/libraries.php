@@ -2,11 +2,12 @@
 if( ! class_exists('BeRocket_framework_libraries') ) {
     class BeRocket_framework_libraries {
         public $libraries_name = array(
-            'addons' => 'addons/addons.php',
-            'templates' => 'templates/templates.php',
-            'popup'  => 'popup.php',
-            'tooltip'  => 'tippy.php',
-            'tippy'  => 'tippy.php',
+            'addons'        => 'addons/addons.php',
+            'templates'     => 'templates/templates.php',
+            'popup'         => 'popup.php',
+            'tooltip'       => 'tippy.php',
+            'tippy'         => 'tippy.php',
+            'feature'       => 'feature_tab.php',
         );
         public $info, $values, $options;
         public $libraries_class = array();
@@ -29,6 +30,9 @@ if( ! class_exists('BeRocket_framework_libraries') ) {
         }
         function templates() {
             return new BeRocket_framework_templates($this->info, $this->values, $this->options);
+        }
+        function feature() {
+            return new BeRocket_framework_feature_tab($this->info, $this->values, $this->options);
         }
     }
 }

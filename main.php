@@ -192,7 +192,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
         }
         ob_start();
         do_action('brands_info_before', $term, $atts);
-        $image 	= get_woocommerce_term_meta( $term->term_id, 'brand_image_url', true );
+        $image 	= get_term_meta( $term->term_id, 'brand_image_url', true );
         foreach($values as $value) {
             if( $value == 'name' ) {
                 echo '', $term->name, '';
@@ -236,7 +236,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
         $term = $terms[0];
         ob_start();
         do_action('brands_info_before', $term, $atts);
-        $image 	= get_woocommerce_term_meta( $term->term_id, 'brand_image_url', true );
+        $image 	= get_term_meta( $term->term_id, 'brand_image_url', true );
         foreach($values as $value) {
             if( $value == 'name' ) {
                 echo '', $term->name, '';
@@ -385,7 +385,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
 				'show_ui'               => true,
                 'show_in_menu'          => true,
 				'show_admin_column'     => true,
-				'show_in_nav_menus'     => false,
+				'show_in_nav_menus'     => true,
 				'show_in_quick_edit'    => true,
 				'meta_box_cb'           => 'post_categories_meta_box',
 				'capabilities'          => array(
@@ -565,7 +565,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
 			</tbody></table>';
     }
     public function edit_field ( $term, $taxonomy ) {
-        $image 	= get_woocommerce_term_meta( $term->term_id, 'brand_image_url', true );
+        $image 	= get_term_meta( $term->term_id, 'brand_image_url', true );
         echo '
         <table class="form-table"><tbody>
             <tr class="form-field term-name-wrap">
@@ -576,7 +576,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
     }
     public function field_save ( $term_id, $tt_id, $taxonomy ) {
         if ( isset( $_POST['br_brand_image'] ) ) {
-			update_woocommerce_term_meta( $term_id, 'brand_image_url', $_POST['br_brand_image'] );
+			update_term_meta( $term_id, 'brand_image_url', $_POST['br_brand_image'] );
 		}
     }
     public function description() {
@@ -592,7 +592,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
         if( empty($term) ) {
             return;
         }
-        $image 	= get_woocommerce_term_meta( $term->term_id, 'brand_image_url', true );
+        $image 	= get_term_meta( $term->term_id, 'brand_image_url', true );
         $options = $this->get_option();
         set_query_var( 'display_thumbnail', @ $options['display_thumbnail'] );
         set_query_var( 'width', @ $options['thumbnail_width'] );
@@ -623,7 +623,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
         }
         if( ! empty($terms) && is_array($terms) ) {
             foreach($terms as $term) {
-                $image 	= get_woocommerce_term_meta( $term->term_id, 'brand_image_url', true );
+                $image 	= get_term_meta( $term->term_id, 'brand_image_url', true );
                 if( ! empty($image) ) {
                     echo '<img class="berocket_brand_post_image" src="', $image, '" alt="', $term->name, '" style="',
                     (empty($atts['width']) ? '' : 'width:'.$atts['width'].';'),
@@ -961,6 +961,11 @@ class BeRocket_product_brand extends BeRocket_Framework {
             return 'edit-tags.php?taxonomy=berocket_brand&post_type=product&menu=berocket_account';
         }
         return $submenu_file;
+    }
+    function activation() {
+        parent::activation();
+        $this->register_taxonomy();
+        flush_rewrite_rules();
     }
 }
 
