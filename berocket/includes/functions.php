@@ -134,8 +134,8 @@ if( ! function_exists( 'br_color_picker' ) ) {
         $default_button = ( isset($additional['default_button']) ? $additional['default_button'] : true );
         $class = ( ( isset($additional['class']) && trim( $additional['class'] ) ) ? ' ' . trim( $additional['class'] ) : '' );
         $extra = ( ( isset($additional['extra']) && trim( $additional['extra'] ) ) ? ' ' . trim( $additional['extra'] ) : '' );
-        $value = ( empty($value) ? '#000000' : ( $value[0] == '#' ? $value : '#' . $value ) );
         $default = ( isset($default) && strlen($default) > 1 ? ( $default == -1 ? '' : ( $default[0] == '#' ? $default : '#' . $default ) ) : '#000000' );
+        $value = ( empty($value) ? $default : ( $value[0] == '#' ? $value : '#' . $value ) );
         $return = '';
         $return .= '<div class="berocket_color"><div class="br_colorpicker" data-default="' . $default . '" data-color="' . $value . '" style="background-color:' . $value . ';"></div>
             <input class="br_colorpicker_value' . $class . '" type="hidden" value="' . $value . '" name="' . $name . '"' . $extra . '/>';

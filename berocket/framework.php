@@ -421,9 +421,8 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
             add_filter('option_page_capability_'.$this->cc->values[ 'option_page' ], array($this, 'option_page_capability'));
         }
 
-        public function option_page_capability($capability) {
-            $capability = 'manage_woocommerce';
-            return $capability;
+        public function option_page_capability($capability = '') {
+            return 'manage_woocommerce';
         }
 
         /**
@@ -441,7 +440,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
                     'berocket_account',
                     $this->cc->info[ 'norm_name' ] . ' ' . __( 'Settings', 'BeRocket_domain' ),
                     $this->cc->info[ 'norm_name' ],
-                    'manage_woocommerce',
+                    $this->option_page_capability(),
                     $this->cc->values[ 'option_page' ],
                     array(
                         $this->cc,
@@ -480,8 +479,10 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
         public function display_admin_settings( $tabs_info = array(), $data = array(), $setup_style = array() ) {
             $plugin_info = get_plugin_data( $this->cc->info[ 'plugin_file' ] );
             global $wp;
+            $settings_url = add_query_arg( NULL, NULL );
+            $settings_url = esc_url_raw($settings_url);
             $def_setup_style = array(
-                'settings_url'    => add_query_arg( NULL, NULL ),
+                'settings_url'    => $settings_url,
                 'use_filters_hook' => true,
                 'hide_header' => false,
                 'hide_header_links' => false,

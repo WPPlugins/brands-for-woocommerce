@@ -173,6 +173,8 @@ if ( ! class_exists('BeRocket_custom_post_class') ) {
                     echo 'ID:' . $post->ID . ' <strong>' . $title . '</strong>';
 
                     break;
+                default:
+                    break;
             }
             do_action( 'berocket_custom_post_'.$this->post_name.'_columns_replace', $column, $this->post_type_parameters);
         }
@@ -358,8 +360,14 @@ if ( ! class_exists('BeRocket_custom_post_class') ) {
             }
         }
         public function sortable_change() {
-            if( ! empty($_POST['BRsortable_id']) && isset($_POST['BRorder']) && current_user_can('edit_post', $_POST['BRsortable_id']) ) {
-                update_post_meta($_POST['BRsortable_id'], 'berocket_post_order', $_POST['BRorder']);
+            if( ! empty($_POST['BRsortable_id']) && isset($_POST['BRorder']) ) {
+                $BRsortable_id = sanitize_key($_POST['BRsortable_id']);
+                $BRorder = sanitize_key($_POST['BRorder']);
+                $BRsortable_id = intval($BRsortable_id);
+                $BRorder = intval($BRorder);
+                if( current_user_can('edit_post', $BRsortable_id) ) {
+                    update_post_meta($BRsortable_id, 'berocket_post_order', $BRorder);
+                }
             }
         }
         public function sortable_get_posts( $query ){
@@ -380,16 +388,19 @@ if ( ! class_exists('BeRocket_custom_post_class') ) {
         }
         public function sortable_wc_save_product_before( $post_id, $post ) {
             $order_position = get_post_meta( $post_id, 'berocket_post_order', true );
-            $order_position = (int)$order_position;
+            $order_position = intval($order_position);
             update_post_meta( $post_id, 'berocket_post_order', $order_position );
         }
         public function sortable_columns_replace($column) {
             global $post;
             $post_id = $post->ID;
             $order_position = get_post_meta( $post_id, 'berocket_post_order', true );
+            $order_position = intval($order_position);
             switch ( $column ) {
                 case "berocket_sortable":
                     echo $this->sortable_html_position($post_id, $order_position);
+                    break;
+                default:
                     break;
             }
         }

@@ -743,22 +743,30 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
         }
         public static function subscribe() {
             if( ! empty($_POST['email']) ) {
-                if( $ch = curl_init() ) {
-                    $plugins = array();
-                    if( ! empty($_POST['plugin']) ) {
-                        $plugins[] = sanitize_textarea_field($_POST['plugin']);
-                    }
-                    $plugins = apply_filters('berocket_admin_notices_subscribe_plugins', $plugins);
-                    $plugins = array_unique($plugins);
-                    $plugins = implode(',', $plugins);
-                    update_option('berocket_email_subscribed', true);
-                    curl_setopt($ch, CURLOPT_URL,"https://berocket.com/main/subscribe");
-                    curl_setopt($ch, CURLOPT_POST, 1);
-                    curl_setopt($ch, CURLOPT_POSTFIELDS, "subs_email=" . sanitize_email($_POST['email']) . "&plugins=" . $plugins);
-                    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-                    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-                    echo curl_exec ($ch);
-                    curl_close ($ch);
+                $plugins = array();
+                if( ! empty($_POST['plugin']) ) {
+                    $plugins[] = sanitize_textarea_field($_POST['plugin']);
+                }
+                $plugins = apply_filters('berocket_admin_notices_subscribe_plugins', $plugins);
+                $plugins = array_unique($plugins);
+                $plugins = implode(',', $plugins);
+                $email = sanitize_email($_POST['email']);
+                update_option('berocket_email_subscribed', true);
+                
+                $response = wp_remote_post('https://berocket.com/main/subscribe', array(
+                    'body' => array(
+                        'subs_email' => $email,
+                        'plugins'    => $plugins
+                    ),
+                    'method' => 'POST',
+                    'timeout' => 15,
+                    'redirection' => 5,
+                    'blocking' => true,
+                    'sslverify' => false
+                ));
+                if( ! is_wp_error($response) ) {
+                    $out = wp_remote_retrieve_body($response);
+                    echo $out;
                 }
             }
             wp_die();

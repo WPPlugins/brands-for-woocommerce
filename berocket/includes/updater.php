@@ -441,7 +441,7 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
         }
 
         public static function main_menu_item() {
-            add_menu_page( 'BeRocket Account', 'BeRocket', 'manage_woocommerce', 'berocket_account', array(
+            add_menu_page( 'BeRocket Account', 'BeRocket', 'manage_options', 'berocket_account', array(
                     __CLASS__,
                     'account_form'
                 ), plugin_dir_url( __FILE__ ) . 'ico.png', '55.55' );

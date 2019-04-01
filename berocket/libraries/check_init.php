@@ -77,7 +77,7 @@ if( ! class_exists('BeRocket_framework_check_init_lib') ) {
                 $this->notices[] = array(
                     'start'         => 0,
                     'end'           => 0,
-                    'name'          => 'framework_init_check_'.md5($data['notice']),
+                    'name'          => 'framework_init_check',
                     'html'          => '<strong>'.$data['notice'].'</strong>',
                     'righthtml'     => '',
                     'rightwidth'    => 0,
