@@ -14,6 +14,8 @@ class BeRocket_product_brand extends BeRocket_Framework {
     public $info, $defaults, $values;
 
     function __construct () {
+        global $berocket_unique_value;
+        $berocket_unique_value = 1;
         $this->info = array(
             'id'          => 19,
             'version'     => BeRocket_product_brand_version,
@@ -115,14 +117,11 @@ class BeRocket_product_brand extends BeRocket_Framework {
             $version_index = 2;
         }
 
-        switch ( $version_index ) {
-            case 1:
-                if( ! empty($options['product_thumbnail']) ) {
-                    $options['product_display_brand'] = '1';
-                    $options['product_display_position'] = 'after_title';
-                    $options['product_what_to_display_image'] = '1';
-                    $options['product_display_image_width'] = '35%';
-                }
+        if( $version_index == 1 && ! empty($options['product_thumbnail']) ) {
+            $options['product_display_brand'] = '1';
+            $options['product_display_position'] = 'after_title';
+            $options['product_what_to_display_image'] = '1';
+            $options['product_display_image_width'] = '35%';
         }
         update_option( $this->values['settings_name'], $options );
     }

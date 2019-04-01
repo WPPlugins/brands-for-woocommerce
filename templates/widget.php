@@ -13,9 +13,10 @@ if( ! empty( $orderby ) ) {
 $terms = get_terms( 'berocket_brand', $args );
 if( ! empty($terms) && is_array($terms) && count($terms) > 0 ) {
     $width = 100 / (int)$per_row;
-    $slider_rand = rand();
-    if( @ $slider ) {
-        
+    global $berocket_unique_value;
+    $berocket_unique_value++;
+    $slider_rand = $berocket_unique_value;
+    if( ! empty($slider) ) {
         wp_enqueue_style( 'berocket_slick_slider' );
     ?>
     <script>

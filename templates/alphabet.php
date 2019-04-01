@@ -16,7 +16,9 @@ $terms = get_terms( 'berocket_brand', $args );
 $alphabet = array();
 if( !empty($terms) && is_array($terms) && count($terms) > 0 ) {
     ob_start();
-    $random_class = rand();
+    global $berocket_unique_value;
+    $berocket_unique_value++;
+    $random_class = $berocket_unique_value;
     $random_class = 'berocket_letter_block_'.$random_class;
     echo '<div class="berocket_letter_blocks ', $random_class, '">';
     $additional_class = ' '.$atts['style'] . ' pos_' . $atts['position'].' ';
