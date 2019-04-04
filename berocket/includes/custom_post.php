@@ -354,6 +354,7 @@ if ( ! class_exists('BeRocket_custom_post_class') ) {
         }
         //SORTABLE CUSTOM POST
         public function sortable_admin_init() {
+            $this->get_custom_posts();
             add_action( 'pre_get_posts', array($this, 'sortable_get_posts') );
             if( ! empty($_POST['braction']) && $_POST['braction'] == 'berocket_custom_post_sortable' ) {
                 $this->sortable_change();
@@ -379,11 +380,23 @@ if ( ! class_exists('BeRocket_custom_post_class') ) {
             }
         }
         public function sortable_get_custom_post($args) {
+            if( is_admin() ) {
+                $posts_not_ordered = new WP_Query($args);
+                $posts_not_ordered = $posts_not_ordered->posts;
+            }
             $args = array_merge($args, array(
                 'meta_key'         => 'berocket_post_order',
                 'orderby'          => 'meta_value_num',
                 'order'            => 'ASC',
             ));
+            if( is_admin() ) {
+                $posts_ordered = new WP_Query($args);
+                $posts_ordered = $posts_ordered->posts;
+                $posts_fix = array_diff($posts_not_ordered, $posts_ordered);
+                foreach($posts_fix as $post_fix_id) {
+                    add_post_meta( $post_fix_id, 'berocket_post_order', '0', true );
+                }
+            }
             return $args;
         }
         public function sortable_wc_save_product_before( $post_id, $post ) {

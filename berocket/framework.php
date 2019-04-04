@@ -34,7 +34,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
     include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
     load_plugin_textdomain('BeRocket_domain', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/');
     class BeRocket_Framework {
-        public static $framework_version = '2.1';
+        public static $framework_version = '2.2';
         public static $settings_name = '';
         public $addons;
         public $libraries;
@@ -104,9 +104,6 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
             }
             do_action($this->info[ 'plugin_name' ].'_framework_construct', $this->cc);
             add_filter('brfr_get_plugin_version_capability_'.$this->cc->info['plugin_name'], array($this, 'get_plugin_version_capability'));
-            if( is_admin() ) {
-                $this->plugin_version_check();
-            }
         }
         public function include_once_files() {
             foreach (glob($this->info['plugin_dir'] . "/includes/*.php") as $filename)
@@ -349,6 +346,9 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
          * @return void
          */
         public function admin_init() {
+            if( is_admin() ) {
+                $this->plugin_version_check();
+            }
             if( isset($this->plugin_version_capability) && $this->plugin_version_capability <= 5 ) {
                 berocket_admin_notices::generate_subscribe_notice();
                 if( empty($this->feature_list) || ! is_array($this->feature_list) || ! count($this->feature_list) ) {
