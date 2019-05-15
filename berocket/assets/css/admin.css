@@ -271,8 +271,9 @@
 }
 
 .br_framework_settings .body .content .title:after {
-    content: "\f105";
-    font-family: FontAwesome;
+    content: "\f054";
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
     left: 20px;
     position: absolute;
 }
@@ -1045,15 +1046,40 @@
     position: relative;
     display: inline-block;
     font-size: 6px;
+    width: 250px;
+}
+.berocket_addons_list.col8-addons .berocket_addon_label {
+    width: 12.4%;
+}
+.berocket_addons_list.col7-addons .berocket_addon_label {
+    width: 14.2%;
+}
+.berocket_addons_list.col6-addons .berocket_addon_label {
+    width: 16.6%;
+}
+.berocket_addons_list.col5-addons .berocket_addon_label {
+    width: 19.9%;
+}
+.berocket_addons_list.col4-addons .berocket_addon_label {
+    width: 24.9%;
+}
+.berocket_addons_list.col3-addons .berocket_addon_label {
+    width: 33%;
+}
+.berocket_addons_list.col2-addons .berocket_addon_label {
+    width: 49.9%;
+}
+.berocket_addons_list.col-addons .berocket_addon_label {
+    width: 100%;
 }
 .berocket_addons_list .berocket_addon_block {
     display: inline-block;
     position: relative;
     padding: 15px;
-    width: 200px;
+    padding-bottom: 70px;
+    width: 100%;
     text-align: center;
     box-sizing: border-box;
-    height: 260px;
 }
 .berocket_addons_list .berocket_addon_block .berocket_addon_active {
     position: absolute;
@@ -1080,9 +1106,8 @@
 }
 .berocket_addons_list .berocket_addon_block img {
     display: block;
-    max-width: 100%;
+    width: 100%;
     opacity: 0.7;
-    max-height: 200px;
 }
 .berocket_addons_list .berocket_addon_block .berocket_addon_name {
     font-size: 24px;

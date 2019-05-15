@@ -12,8 +12,16 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
         public static $debug_mode  = false;
 
         public static function init() {
+            add_action( 'admin_init', array(__CLASS__, 'admin_init') );
             $options          = self::get_options();
             self::$debug_mode = ! empty( $options[ 'debug_mode' ] );
+        }
+
+        public static function admin_init() {
+            add_filter('woocommerce_addons_sections', array(__CLASS__, 'woocommerce_addons_sections'));
+            if( isset($_GET['page']) && isset($_GET['section']) && $_GET['page'] == 'wc-addons' && $_GET['section'] == 'berocket' ) {
+                add_action('admin_footer', array(__CLASS__, 'woocommerce_addons_berocket'));
+            }
         }
 
         public static function run() {
@@ -80,12 +88,24 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
                 self::$error_log                          = apply_filters( 'BeRocket_updater_error_log', self::$error_log );
                 self::$error_log[ 'real_memory_usage' ]   = memory_get_peak_usage( true );
                 self::$error_log[ 'script_memory_usage' ] = memory_get_peak_usage( false );
+                self::$error_log[ 'plugins' ]             = self::$plugin_info;
                 self::$error_log[ 'memory_limit' ]        = ini_get( 'memory_limit' );
                 self::$error_log[ 'WP_DEBUG' ]            = 'WP_DEBUG:' . ( defined( 'WP_DEBUG' ) ? ( WP_DEBUG ? 'true' : 'false' ) : 'false' ) . '; WP_DEBUG_DISPLAY:' . ( defined( 'WP_DEBUG_DISPLAY' ) ? ( WP_DEBUG_DISPLAY ? 'true' : 'false' ) : 'false' );
 
                 ?>
                 <script>
                     console.log(<?php echo json_encode( self::$error_log ); ?>);
+                </script>
+                <?php
+            }
+            if( ! empty($_GET['BRvercheck']) ) {
+                $plugin_versions = array();
+                foreach($plugin_info as $plugin_i) {
+                    $plugin_versions = array('name' => $plugin_i['name'], 'version' => $plugin_i['version']);
+                }
+                ?>
+                <script>
+                    console.log(<?php echo json_encode( $plugin_versions ); ?>);
                 </script>
                 <?php
             }
@@ -434,21 +454,21 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
         }
 
         public static function network_account_page() {
-            add_menu_page( 'BeRocket Account Settings', 'BeRocket Account', 'manage_options', 'berocket_account', array(
+            add_menu_page( 'BeRocket Account Settings', 'BeRocket Account', 'manage_berocket', 'berocket_account', array(
                     __CLASS__,
                     'account_form_network'
                 ), plugin_dir_url( __FILE__ ) . 'ico.png', '55.55' );
         }
 
         public static function main_menu_item() {
-            add_menu_page( 'BeRocket Account', 'BeRocket', 'manage_options', 'berocket_account', array(
+            add_menu_page( 'BeRocket Account', 'BeRocket', 'manage_berocket', 'berocket_account', array(
                     __CLASS__,
                     'account_form'
                 ), plugin_dir_url( __FILE__ ) . 'ico.png', '55.55' );
         }
 
         public static function account_page() {
-            add_submenu_page( 'berocket_account', 'BeRocket Account Settings', 'Account Keys', 'manage_options', 'berocket_account', array(
+            add_submenu_page( 'berocket_account', 'BeRocket Account Settings', 'Account Keys', 'manage_berocket_account', 'berocket_account', array(
                     __CLASS__,
                     'account_form'
                 ) );
@@ -796,6 +816,67 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
                 }
             }
             return $display_notice;
+        }
+
+        public static function woocommerce_addons_sections($sections) {
+            $sections[] = (object)array(
+                'slug' => 'berocket',
+                'label' => 'BeRocket'
+            );
+            return $sections;
+        }
+        public static function woocommerce_addons_berocket() {
+            if ( false === ( $addons = get_transient( 'wc_addons_berocket' ) ) ) {
+                $addons = array();
+                $response = wp_remote_post( BeRocket_update_path . 'api/data/get_product_data/public', array(
+                    'method'      => 'GET',
+                    'timeout'     => 30,
+                    'redirection' => 5,
+                    'blocking'    => true,
+                    'sslverify'   => false
+                ) );
+
+                if ( ! is_wp_error( $response ) ) {
+                    $products  = wp_remote_retrieve_body( $response );
+                    $products = json_decode($products);
+                    foreach($products as $product) {
+                        $addons[] = (object)array(
+                            'title' => $product->name,
+                            'image' => '',
+                            'excerpt' => $product->about,
+                            'link'      => $product->plugin_url,
+                            'price'     => '$'.$product->price,
+                            'hash'      => '',
+                            'slug'      => $product->slug
+                        );
+                    }
+
+                    set_transient( 'wc_addons_berocket', $addons, WEEK_IN_SECONDS );
+                }
+                
+            }
+            ?>
+            <ul class="products berocket_section_wc_addons">
+            <?php foreach ( $addons as $addon ) : ?>
+                <li class="product">
+                    <a href="<?php echo esc_attr( $addon->link ); ?>">
+                        <?php if ( ! empty( $addon->image ) ) : ?>
+                            <span class="product-img-wrap"><img src="<?php echo esc_url( $addon->image ); ?>"/></span>
+                        <?php else : ?>
+                            <h2><?php echo esc_html( $addon->title ); ?></h2>
+                        <?php endif; ?>
+                        <span class="price"><?php echo wp_kses_post( $addon->price ); ?></span>
+                        <p><?php echo wp_kses_post( $addon->excerpt ); ?></p>
+                    </a>
+                </li>
+            <?php endforeach; ?>
+            </ul>
+            <script>
+                if( jQuery('.berocket_section_wc_addons').length && jQuery('.wc_addons_wrap .search-form').length ) {
+                    jQuery('.wc_addons_wrap .search-form').after(jQuery('.berocket_section_wc_addons'));
+                }
+            </script>
+            <?php
         }
     }
 

@@ -34,7 +34,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
     include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
     load_plugin_textdomain('BeRocket_domain', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/');
     class BeRocket_Framework {
-        public static $framework_version = '2.2';
+        public static $framework_version = '2.3';
         public static $settings_name = '';
         public $addons;
         public $libraries;
@@ -101,6 +101,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
                     add_filter('berocket_admin_notices_subscribe_plugins', array($this, 'admin_notices_subscribe_plugins'));
                 }
                 $this->libraries = new BeRocket_framework_libraries($this->active_libraries, $this->info, $this->values, $this->get_option());
+                add_filter('BeRocket_admin_init_user_capabilities', array($this, 'init_user_capabilities'));
             }
             do_action($this->info[ 'plugin_name' ].'_framework_construct', $this->cc);
             add_filter('brfr_get_plugin_version_capability_'.$this->cc->info['plugin_name'], array($this, 'get_plugin_version_capability'));
@@ -180,7 +181,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
          * @return void
          */
         public function activation() {
-            add_option( $this->cc->values[ 'settings_name' ], self::sanitize_option( $this->cc->defaults ) );
+            add_option( $this->cc->values[ 'settings_name' ], $this->sanitize_option( $this->cc->defaults ) );
             do_action('brfr_activate_' . $this->cc->info[ 'plugin_name' ]);
         }
 
@@ -278,8 +279,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
             $global_option = $this->get_global_option();
             wp_enqueue_script( "jquery" );
             if( is_admin() ) {
-                self::register_font_awesome();
-                wp_enqueue_style( 'font-awesome' );
+                $this->register_font_awesome('fa5live');
             } elseif( ! empty($this->framework_data['fontawesome_frontend']) ) {
                 $this->enqueue_fontawesome();
             }
@@ -314,15 +314,15 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
             $global_option = $this->get_global_option();
             if( empty($global_option['fontawesome_frontend_disable']) ) {
                 if( br_get_value_from_array($global_option, 'fontawesome_frontend_version') == 'fontawesome5' ) {
-                    self::register_font_awesome('fa5');
+                    $this->register_font_awesome('fa5');
                     wp_enqueue_style( 'font-awesome-5' );
                 } else {
-                    self::register_font_awesome('fa4');
+                    $this->register_font_awesome('fa4');
                     wp_enqueue_style( 'font-awesome' );
                 }
             } else {
                 if( br_get_value_from_array($global_option, 'fontawesome_frontend_version') == 'fontawesome5' ) {
-                    self::register_font_awesome('fa5c');
+                    $this->register_font_awesome('fa5c');
                     wp_enqueue_style( 'font-awesome-5-compat' );
                 }
             }
@@ -422,7 +422,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
         }
 
         public function option_page_capability($capability = '') {
-            return 'manage_woocommerce';
+            return 'manage_berocket';
         }
 
         /**
@@ -824,7 +824,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
         }
         public function save_settings_callback($settings) {
             if ( isset( $settings ) ) {
-                $settings = self::sanitize_option( $settings );
+                $settings = $this->sanitize_option( $settings );
                 if( count($this->global_settings) ) {
                     $global_options = $this->get_global_option();
                     foreach($this->global_settings as $global_setting) {
@@ -862,7 +862,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
          * @return mixed
          */
         public function sanitize_option( $input ) {
-            $new_input = self::recursive_array_set( $this->cc->defaults, $input );
+            $new_input = $this->recursive_array_set( $this->cc->defaults, $input );
             return apply_filters('brfr_sanitize_option_' . $this->cc->info[ 'plugin_name' ], $new_input, $input, $this->cc->defaults);
         }
 
@@ -969,6 +969,14 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
             if( $type == 'all' || $type == 'fa5c' ) {
                 wp_register_style( 'font-awesome-5-compat', plugins_url( 'assets/css/fontawesome4-compat.min.css', __FILE__ ) );
             }
+            if( $type == 'fa5live' ) {
+                add_action('admin_footer', array(__CLASS__, 'fa5live'));
+                add_action('wp_footer', array(__CLASS__, 'fa5live'));
+                wp_enqueue_style( 'font-awesome-5-compat', plugins_url( 'assets/css/fontawesome4-compat.min.css', __FILE__ ) );
+            }
+        }
+        public static function fa5live() {
+            echo '<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.1/css/all.css" integrity="sha384-50oBUHEmvpQ+1lW4y57PTFmhCaXp0ML5d60M1M7uH2+nqUivzIebhndOJK28anvf" crossorigin="anonymous">';
         }
         public function plugin_version_check() {
             $plugins = get_option('BeRocket_Framework_plugins_version_check');
@@ -986,6 +994,24 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
         }
         public function update_version($previous, $current) {
             
+        }
+        public function init_user_capabilities($user_caps) {
+            $user_caps[] = $this->option_page_capability();
+            return $user_caps;
+        }
+    }
+    add_action('admin_init', 'BeRocket_admin_init_user_capabilities');
+    function BeRocket_admin_init_user_capabilities() {
+        global $wp_roles;
+        $role_names = $wp_roles->get_names();
+        $berocket_roles = apply_filters('BeRocket_admin_init_user_capabilities', array('manage_berocket', 'manage_berocket_account'));
+        foreach($role_names as $role_name => $role_text) {
+            $role_object = get_role( $role_name );
+            if( $role_object->has_cap( 'manage_options' ) ) {
+                foreach($berocket_roles as $berocket_role) {
+                    $role_object->add_cap( $berocket_role );
+                }
+            }
         }
     }
 }

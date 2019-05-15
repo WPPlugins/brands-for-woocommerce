@@ -1,11 +1,11 @@
 === Brands for WooCommerce ===
 Plugin Name: Brands for WooCommerce
 Contributors: dholovnia, berocket
-Donate link: http://berocket.com/product/woocommerce-brands
+Donate link: http://berocket.com/
 Tags: brands, manufacturer, supplier, product brand, brands for product, woocommerce brands, woocommerce manufaturer, woocommerce supplier, wc brands, wc product brands, wc showcase brands, brand page, widget, plugin, brands plugin, brands widget, brands slider, slider with brands, showcase brands, page for brands, brands page plugin, brands images show, berocket, berocket brands for woocommerce
 Requires at least: 4.0
-Tested up to: 5.1.1
-Stable tag: 1.1.0.4
+Tested up to: 5.2
+Stable tag: 1.1.0.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,28 +22,12 @@ Brands for WooCommerce plugin allows you to create brands for products on your s
 &#9989; Widget with links for brand pages
 &#9989; Display brand description and image on brand pages
 
-
-= Additional Features in Paid Plugin: =
-&#9989; Slider for brand links
-&#9989; Additional customization
-&#9989; Widget and shortcode for product brands list by name
-&#9989; Shotcode to display brand image on product page
-&#9989; Shortcode and widget to display brand information
-&#9989; Option to display brand image on product pages
-
-
 = Plugin Links: =
-[Paid Plugin](http://berocket.com/product/woocommerce-brands)
 [Demo](http://woocommerce-brands.berocket.com/shop/)
 [Demo Description](http://woocommerce-brands.berocket.com)
 
-
-= &#127852; Wanna try admin side? =
-[Admin Demo](http://berocket.com/product/woocommerce-brands#try-admin) - Get access to this plugin's admin and try it from inside. Change things and watch how they work.
-
 = Premium plugin video =
 [youtube https://youtu.be/lATsHNMWpgM]
-*we don't have video with free plugin right now but we are working on it*
 
 = Compatibility with WooCommerce plugins =
 Brands for WooCommerce has been tested and compatibility is certain with the following WooCommerce plugins that you can add to your site:
@@ -83,14 +67,6 @@ If you have problems with our plugins or something is not working as it should, 
 
 If none of the previous listed actions helps you solve the problem, then, submit a ticket in the forum and describe your problem accurately, specify WordPress and WooCommerce versions you are using and any other information that might help us solve your problem as quickly as possible. Thanks!
 
-
-= How can I get more features for my WooCommerce plugin? =
-You can get more features with the premium version of Brands for WooCommerce, available on [BeRocket page](http://berocket.com/product/woocommerce-brands). Here you can read more about the premium features of the plugin and make it give it its best shot!
-
-
-= How can I try the full-featured plugin? =
-You can try this plugin's admin side [here](http://berocket.com/product/woocommerce-brands#try-admin). Configure plugin the way you need to check the results.
-
 ---
 
 == Screenshots ==
@@ -100,6 +76,9 @@ You can try this plugin's admin side [here](http://berocket.com/product/woocomme
 ---
 
 == Changelog ==
+
+= 1.1.0.5 =
+* Fix - Remove some links
 
 = 1.1.0.4 =
 * Enhancement - Compatibility with other BeRocket plugins

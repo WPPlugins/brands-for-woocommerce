@@ -27,7 +27,7 @@ if( ! class_exists('BeRocket_framework_feature_tab') ) {
                     'berocket_account',
                     $this->info[ 'norm_name' ] . ' ' . __( 'Features', 'BeRocket_domain' ),
                     __( 'Features', 'BeRocket_domain' ),
-                    'manage_woocommerce',
+                    'manage_berocket',
                     $this->values[ 'option_page' ].'_features',
                     array( $this, 'option_form' )
                 );

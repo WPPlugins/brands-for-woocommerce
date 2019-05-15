@@ -105,6 +105,22 @@ class BeRocket_product_brand extends BeRocket_Framework {
         add_filter('parent_file', array($this, 'select_menu'));
         add_filter('submenu_file', array($this, 'select_submenu'));
     }
+    public function plugin_row_meta( $links, $file ) {
+        $plugin_base_slug = plugin_basename( $this->info[ 'plugin_file' ] );
+        if ( $file == $plugin_base_slug ) {
+            $row_meta = array(
+                'docs'    => '<a href="https://berocket.com/docs/plugin/' .
+                             $this->values[ 'premium_slug' ] . '" title="' .
+                             __( 'View Plugin Documentation', 'BeRocket_domain' ) .
+                             '" target="_blank">' . __( 'Docs', 'BeRocket_domain' ) . '</a>',
+            );
+
+            $links = array_merge( $links, $row_meta );
+            $links = apply_filters('brfr_plugin_row_meta_' . $this->info[ 'plugin_name' ], $links, $file, $this);
+        }
+
+        return $links;
+    }
     function init_validation() {
         return ( ( is_plugin_active( 'woocommerce/woocommerce.php' ) || is_plugin_active_for_network( 'woocommerce/woocommerce.php' ) ) && 
             br_get_woocommerce_version() >= 2.1 );

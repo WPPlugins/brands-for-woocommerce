@@ -65,6 +65,9 @@ if ( ! class_exists('BeRocket_custom_post_class') ) {
                 }
                 add_filter('berocket_custom_post_'.$this->post_name.'_get_custom_posts_args_default', array($this, 'sortable_get_custom_post'));
             }
+            if( ! empty($this->post_settings['capability_type']) && $this->post_settings['capability_type'] != 'product' ) {
+                add_filter('BeRocket_admin_init_user_capabilities', array($this, 'init_user_capabilities'));
+            }
         }
 
         function init() {
@@ -429,6 +432,19 @@ if ( ! class_exists('BeRocket_custom_post_class') ) {
         public function sortable_manage_edit_columns($columns) {
             $columns["berocket_sortable"] = __( "Order", 'BeRocket_domain' );
             return $columns;
+        }
+        public function init_user_capabilities($user_caps) {
+            $cap_settings = $this->post_settings;
+            $cap_settings['capabilities'] = array();
+            if( ! isset($cap_settings['map_meta_cap']) ) {
+                $cap_settings['map_meta_cap'] = true;
+            }
+            $post_caps = get_post_type_capabilities((object)$cap_settings);
+            $post_caps = (array)$post_caps;
+            foreach($post_caps as $post_cap) {
+                $user_caps[] = $post_cap;
+            }
+            return $user_caps;
         }
     }
 }

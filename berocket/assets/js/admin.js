@@ -561,7 +561,49 @@ jQuery(document).on('click', function() {
 })(jQuery);
 //ADDONS RELOAD
 (function ($){
+    function berocket_addon_list_resize(element) {
+        var addclass = false;
+        var width = $(element).width();
+        if( width > 1600 ) {
+            addclass = 'col8-addons';
+        } else if( width > 1400 ) {
+            addclass = 'col7-addons';
+        } else if( width > 1200 ) {
+            addclass = 'col6-addons';
+        } else if( width > 1000 ) {
+            addclass = 'col5-addons';
+        } else if( width > 800 ) {
+            addclass = 'col4-addons';
+        } else if( width > 600 ) {
+            addclass = 'col3-addons';
+        } else if( width > 400 ) {
+            addclass = 'col2-addons';
+        } else if( width > 100 ) {
+            addclass = 'col-addons';
+        } else {
+            addclass = 'col7-addons';
+        }
+        $(element)
+            .removeClass('col8-addons')
+            .removeClass('col7-addons')
+            .removeClass('col6-addons')
+            .removeClass('col5-addons')
+            .removeClass('col4-addons')
+            .removeClass('col3-addons')
+            .removeClass('col2-addons')
+            .removeClass('col-addons');
+        if( addclass ) {
+            $(element).addClass(addclass);
+        }
+    }
+    function berocket_addon_list_resize_all() {
+        $('.berocket_addons_list').each(function() {
+            berocket_addon_list_resize($(this));
+        });
+    }
+    $(window).on('resize', berocket_addon_list_resize_all);
     $(document).ready( function () {
+        berocket_addon_list_resize_all();
         $(document).on('change', '.berocket_addons_list input', function() {
             $(this).parents('.br_framework_submit_form').addClass('br_reload_form');
         });
