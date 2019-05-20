@@ -55,32 +55,32 @@ class BeRocket_alphabet_brand_Widget extends WP_Widget
         $instance = wp_parse_args( (array) $instance, self::$defaults );
 		?>
         <p>
-            <label><input type="checkbox" value="1" name="<?php echo $this->get_field_name('image'); ?>"<?php if(@ $instance['image']) echo ' checked'; ?>><?php _e( 'Display image', 'BeRocket_product_brand_domain' ); ?></label>
+            <label><input type="checkbox" value="1" name="<?php echo $this->get_field_name('image'); ?>"<?php if(@ $instance['image']) echo ' checked'; ?>><?php _e( 'Display image', 'brands-for-woocommerce' ); ?></label>
         </p>
         <p>
-            <label><?php _e( 'Maximum image height', 'BeRocket_product_brand_domain' ); ?></label>
+            <label><?php _e( 'Maximum image height', 'brands-for-woocommerce' ); ?></label>
             <input type="text" value="<?php echo $instance['imgh']; ?>" name="<?php echo $this->get_field_name('imgh'); ?>">
         </p>
         <p>
-            <label><?php _e( 'Maximum image width', 'BeRocket_product_brand_domain' ); ?></label>
+            <label><?php _e( 'Maximum image width', 'brands-for-woocommerce' ); ?></label>
             <input type="text" value="<?php echo $instance['imgw']; ?>" name="<?php echo $this->get_field_name('imgw'); ?>">
         </p>
         <p>
-            <label><input type="checkbox" value="1" name="<?php echo $this->get_field_name('text'); ?>"<?php if(@ $instance['text']) echo ' checked'; ?>><?php _e( 'Display name', 'BeRocket_product_brand_domain' ); ?></label>
+            <label><input type="checkbox" value="1" name="<?php echo $this->get_field_name('text'); ?>"<?php if(@ $instance['text']) echo ' checked'; ?>><?php _e( 'Display name', 'brands-for-woocommerce' ); ?></label>
         </p>
         <p>
-            <label><?php _e( 'Columns', 'BeRocket_product_brand_domain' ); ?></label>
+            <label><?php _e( 'Columns', 'brands-for-woocommerce' ); ?></label>
             <input type="number" value="<?php echo $instance['column']; ?>" name="<?php echo $this->get_field_name('column'); ?>">
         </p>
         <p>
-            <label><?php _e( 'Position', 'BeRocket_product_brand_domain' ); ?></label>
+            <label><?php _e( 'Position', 'brands-for-woocommerce' ); ?></label>
             <select name="<?php echo $this->get_field_name('position'); ?>">
                 <?php
                 $orderby = array(
-                    '1' => __( 'Name after image', 'BeRocket_product_brand_domain' ),
-                    '2' => __( 'Name before image', 'BeRocket_product_brand_domain' ),
-                    '3' => __( 'Name under image', 'BeRocket_product_brand_domain' ),
-                    '4' => __( 'Show only on letter click', 'BeRocket_product_brand_domain' ),
+                    '1' => __( 'Name after image', 'brands-for-woocommerce' ),
+                    '2' => __( 'Name before image', 'brands-for-woocommerce' ),
+                    '3' => __( 'Name under image', 'brands-for-woocommerce' ),
+                    '4' => __( 'Show only on letter click', 'brands-for-woocommerce' ),
                 );
                 foreach($orderby as $orderby_id => $ordeby_name) {
                     echo '<option value="', $orderby_id, '"', ($orderby_id == $instance['position'] ? 'selected' : ''), '>', $ordeby_name, '</option>';
@@ -89,12 +89,12 @@ class BeRocket_alphabet_brand_Widget extends WP_Widget
             </select>
         </p>
         <p>
-            <label><?php _e( 'Style', 'BeRocket_product_brand_domain' ); ?></label>
+            <label><?php _e( 'Style', 'brands-for-woocommerce' ); ?></label>
             <select name="<?php echo $this->get_field_name('style'); ?>">
                 <?php
                 $orderby = array(
-                    'vertical' => __( 'Vertical', 'BeRocket_product_brand_domain' ),
-                    'horizontal' => __( 'Horizontal', 'BeRocket_product_brand_domain' ),
+                    'vertical' => __( 'Vertical', 'brands-for-woocommerce' ),
+                    'horizontal' => __( 'Horizontal', 'brands-for-woocommerce' ),
                 );
                 foreach($orderby as $orderby_id => $ordeby_name) {
                     echo '<option value="', $orderby_id, '"', ($orderby_id == $instance['style'] ? 'selected' : ''), '>', $ordeby_name, '</option>';

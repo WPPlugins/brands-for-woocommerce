@@ -66,26 +66,26 @@ class BeRocket_product_brand_description_Widget extends WP_Widget
         $instance = wp_parse_args( (array) $instance, self::$defaults );
 		?>
         <p>
-            <label><input type="checkbox" value="1" name="<?php echo $this->get_field_name('display_title'); ?>"<?php if(@ $instance['display_title']) echo ' checked'; ?>><?php _e( 'Display title', 'BeRocket_product_brand_domain' ); ?></label>
+            <label><input type="checkbox" value="1" name="<?php echo $this->get_field_name('display_title'); ?>"<?php if(@ $instance['display_title']) echo ' checked'; ?>><?php _e( 'Display title', 'brands-for-woocommerce' ); ?></label>
         </p>
         <p>
-            <label><input type="checkbox" value="1" name="<?php echo $this->get_field_name('display_thumbnail'); ?>"<?php if(@ $instance['display_thumbnail']) echo ' checked'; ?>><?php _e( 'Display thumbnails', 'BeRocket_product_brand_domain' ); ?></label>
+            <label><input type="checkbox" value="1" name="<?php echo $this->get_field_name('display_thumbnail'); ?>"<?php if(@ $instance['display_thumbnail']) echo ' checked'; ?>><?php _e( 'Display thumbnails', 'brands-for-woocommerce' ); ?></label>
         </p>
         <p>
-            <label><input type="checkbox" value="1" name="<?php echo $this->get_field_name('display_description'); ?>"<?php if(@ $instance['display_description']) echo ' checked'; ?>><?php _e( 'Display description', 'BeRocket_product_brand_domain' ); ?></label>
+            <label><input type="checkbox" value="1" name="<?php echo $this->get_field_name('display_description'); ?>"<?php if(@ $instance['display_description']) echo ' checked'; ?>><?php _e( 'Display description', 'brands-for-woocommerce' ); ?></label>
         </p>
         <p>
-            <label><?php _e( 'Image width', 'BeRocket_product_brand_domain' ); ?></label>
+            <label><?php _e( 'Image width', 'brands-for-woocommerce' ); ?></label>
             <input type="text" value="<?php echo $instance['width']; ?>" name="<?php echo $this->get_field_name('width'); ?>">
         </p>
         <p>
-            <label><?php _e( 'Image align', 'BeRocket_product_brand_domain' ); ?></label>
+            <label><?php _e( 'Image align', 'brands-for-woocommerce' ); ?></label>
             <select name="<?php echo $this->get_field_name('align'); ?>">
                 <?php
                 $align = array(
-                    'none' => __( 'none', 'BeRocket_product_brand_domain' ),
-                    'left' => __( 'Left', 'BeRocket_product_brand_domain' ),
-                    'right' => __( 'Right', 'BeRocket_product_brand_domain' ),
+                    'none' => __( 'none', 'brands-for-woocommerce' ),
+                    'left' => __( 'Left', 'brands-for-woocommerce' ),
+                    'right' => __( 'Right', 'brands-for-woocommerce' ),
                 );
                 foreach($align as $align_id => $align_name) {
                     echo '<option value="', $align_id, '"', ($align_id == $instance['align'] ? 'selected' : ''), '>', $align_name, '</option>';

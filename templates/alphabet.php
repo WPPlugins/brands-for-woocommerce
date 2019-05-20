@@ -91,7 +91,7 @@ if( !empty($terms) && is_array($terms) && count($terms) > 0 ) {
     $brands_by_name = ob_get_clean();
     echo '<div class="berocket_brand_name_letters', $additional_class, '">';
     if( $atts['position'] == 4 ) {
-        echo '<a href="#all" class="button">', __('All', 'BeRocket_product_brand_domain'), '</a>';
+        echo '<a href="#all" class="button">', __('All', 'brands-for-woocommerce'), '</a>';
     }
     foreach($alphabet as $letter) {
         echo '<a href="#', $random_class, '_', $letter, '" class="button">', $letter, '</a>';

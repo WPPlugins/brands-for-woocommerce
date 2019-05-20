@@ -7,8 +7,7 @@ class BeRocket_brands_show_brands_addon extends BeRocket_framework_addon_lib {
         $data = parent::get_addon_data();
         return array_merge($data, array(
             'addon_name'    => 'Show Brands',
-            'tooltip'       => 'Display brands text and image on shop page and product page',
-            'paid'          => true
+            'tooltip'       => 'Display brands text and image on shop page and product page'
         ));
     }
 }

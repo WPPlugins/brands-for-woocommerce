@@ -3,7 +3,7 @@ function berocket_apl_et_builder_ready() {
     if( class_exists('ET_Builder_Module') ) {
         class ET_Builder_Module_brands_by_name extends ET_Builder_Module {
             function init() {
-                $this->name       = __( 'Brands by Name', 'BeRocket_product_brand_domain' );
+                $this->name       = __( 'Brands by Name', 'brands-for-woocommerce' );
                 $this->slug       = 'et_pb_brands_by_name';
 
                 $this->whitelisted_fields = array(
@@ -29,7 +29,7 @@ function berocket_apl_et_builder_ready() {
             function get_fields() {
                 $fields = array(
                     'image' => array(
-                        'label'             => esc_html__( 'Display image', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'Display image', 'brands-for-woocommerce' ),
                         'type'              => 'yes_no_button',
                         'options'           => array(
                             'off' => esc_html__( "No", 'et_builder' ),
@@ -37,15 +37,15 @@ function berocket_apl_et_builder_ready() {
                         ),
                     ),
                     'imgh' => array(
-                        'label'             => esc_html__( 'Maximum image height', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'Maximum image height', 'brands-for-woocommerce' ),
                         'type'              => 'text',
                     ),
                     'imgw' => array(
-                        'label'             => esc_html__( 'Maximum image width', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'Maximum image width', 'brands-for-woocommerce' ),
                         'type'              => 'text',
                     ),
                     'text' => array(
-                        'label'             => esc_html__( 'Display name', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'Display name', 'brands-for-woocommerce' ),
                         'type'              => 'yes_no_button',
                         'options'           => array(
                             'off' => esc_html__( "No", 'et_builder' ),
@@ -53,33 +53,33 @@ function berocket_apl_et_builder_ready() {
                         ),
                     ),
                     'column' => array(
-                        'label'             => esc_html__( 'Columns', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'Columns', 'brands-for-woocommerce' ),
                         'type'              => 'number',
                     ),
                     'position' => array(
-                        'label'           => esc_html__( 'Position', 'BeRocket_product_brand_domain' ),
+                        'label'           => esc_html__( 'Position', 'brands-for-woocommerce' ),
                         'type'            => 'select',
                         'options'         => array(
-                            '1' => esc_html__( 'Name after image', 'BeRocket_product_brand_domain' ),
-                            '2'  => esc_html__( 'Name before image', 'BeRocket_product_brand_domain' ),
-                            '3'  => esc_html__( 'Name under image', 'BeRocket_product_brand_domain' ),
-                            '4'  => esc_html__( 'Show only on letter click', 'BeRocket_product_brand_domain' ),
+                            '1' => esc_html__( 'Name after image', 'brands-for-woocommerce' ),
+                            '2'  => esc_html__( 'Name before image', 'brands-for-woocommerce' ),
+                            '3'  => esc_html__( 'Name under image', 'brands-for-woocommerce' ),
+                            '4'  => esc_html__( 'Show only on letter click', 'brands-for-woocommerce' ),
                         ),
                     ),
                     'style' => array(
-                        'label'           => esc_html__( 'Style', 'BeRocket_product_brand_domain' ),
+                        'label'           => esc_html__( 'Style', 'brands-for-woocommerce' ),
                         'type'            => 'select',
                         'options'         => array(
-                            'vertical' => esc_html__( 'Vertical', 'BeRocket_product_brand_domain' ),
-                            'horizontal'  => esc_html__( 'Horizontal', 'BeRocket_product_brand_domain' ),
+                            'vertical' => esc_html__( 'Vertical', 'brands-for-woocommerce' ),
+                            'horizontal'  => esc_html__( 'Horizontal', 'brands-for-woocommerce' ),
                         ),
                     ),
                     'color' => array(
-                        'label'           => esc_html__( 'Color', 'BeRocket_product_brand_domain' ),
+                        'label'           => esc_html__( 'Color', 'brands-for-woocommerce' ),
                         'type'            => 'color',
                         'options'         => array(
-                            'vertical' => esc_html__( 'Vertical', 'BeRocket_product_brand_domain' ),
-                            'horizontal'  => esc_html__( 'Horizontal', 'BeRocket_product_brand_domain' ),
+                            'vertical' => esc_html__( 'Vertical', 'brands-for-woocommerce' ),
+                            'horizontal'  => esc_html__( 'Horizontal', 'brands-for-woocommerce' ),
                         ),
                     ),
                 );
@@ -111,7 +111,7 @@ function berocket_apl_et_builder_ready() {
         new ET_Builder_Module_brands_by_name;
         class ET_Builder_Module_brands_list extends ET_Builder_Module {
             function init() {
-                $this->name       = __( 'Brands List', 'BeRocket_product_brand_domain' );
+                $this->name       = __( 'Brands List', 'brands-for-woocommerce' );
                 $this->slug       = 'et_pb_brands_list';
 
                 $this->whitelisted_fields = array(
@@ -146,11 +146,11 @@ function berocket_apl_et_builder_ready() {
             function get_fields() {
                 $fields = array(
                     'title' => array(
-                        'label'             => esc_html__( 'Title', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'Title', 'brands-for-woocommerce' ),
                         'type'              => 'text',
                     ),
                     'use_image' => array(
-                        'label'             => esc_html__( 'Display image', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'Display image', 'brands-for-woocommerce' ),
                         'type'              => 'yes_no_button',
                         'options'           => array(
                             'off' => esc_html__( "No", 'et_builder' ),
@@ -158,11 +158,11 @@ function berocket_apl_et_builder_ready() {
                         ),
                     ),
                     'imgh' => array(
-                        'label'             => esc_html__( 'Image height', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'Image height', 'brands-for-woocommerce' ),
                         'type'              => 'text',
                     ),
                     'use_name' => array(
-                        'label'             => esc_html__( 'Display name', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'Display name', 'brands-for-woocommerce' ),
                         'type'              => 'yes_no_button',
                         'options'           => array(
                             'off' => esc_html__( "No", 'et_builder' ),
@@ -170,7 +170,7 @@ function berocket_apl_et_builder_ready() {
                         ),
                     ),
                     'hide_empty' => array(
-                        'label'             => esc_html__( 'Hide brands without products', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'Hide brands without products', 'brands-for-woocommerce' ),
                         'type'              => 'yes_no_button',
                         'options'           => array(
                             'off' => esc_html__( "No", 'et_builder' ),
@@ -178,7 +178,7 @@ function berocket_apl_et_builder_ready() {
                         ),
                     ),
                     'slider' => array(
-                        'label'             => esc_html__( 'Display as slider', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'Display as slider', 'brands-for-woocommerce' ),
                         'type'              => 'yes_no_button',
                         'options'           => array(
                             'off' => esc_html__( "No", 'et_builder' ),
@@ -186,31 +186,31 @@ function berocket_apl_et_builder_ready() {
                         ),
                     ),
                     'per_row' => array(
-                        'label'             => esc_html__( 'Brands per row', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'Brands per row', 'brands-for-woocommerce' ),
                         'type'              => 'number',
                     ),
                     'count' => array(
-                        'label'             => esc_html__( 'Number of brands', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'Number of brands', 'brands-for-woocommerce' ),
                         'type'              => 'number',
                     ),
                     'orderby' => array(
-                        'label'           => esc_html__( 'Order By', 'BeRocket_product_brand_domain' ),
+                        'label'           => esc_html__( 'Order By', 'brands-for-woocommerce' ),
                         'type'            => 'select',
                         'options'         => array(
-                            'name' => esc_html__( 'Brand name', 'BeRocket_product_brand_domain' ),
-                            'count'  => esc_html__( 'Count of products', 'BeRocket_product_brand_domain' ),
+                            'name' => esc_html__( 'Brand name', 'brands-for-woocommerce' ),
+                            'count'  => esc_html__( 'Count of products', 'brands-for-woocommerce' ),
                         ),
                     ),
                     'padding' => array(
-                        'label'             => esc_html__( 'Padding around brands', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'Padding around brands', 'brands-for-woocommerce' ),
                         'type'              => 'text',
                     ),
                     'border_color' => array(
-                        'label'           => esc_html__( 'Border color', 'BeRocket_product_brand_domain' ),
+                        'label'           => esc_html__( 'Border color', 'brands-for-woocommerce' ),
                         'type'            => 'color',
                     ),
                     'border_width' => array(
-                        'label'             => esc_html__( 'Border width', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'Border width', 'brands-for-woocommerce' ),
                         'type'              => 'text',
                     ),
                 );
@@ -235,7 +235,7 @@ function berocket_apl_et_builder_ready() {
         new ET_Builder_Module_brands_list;
         class ET_Builder_Module_brands_products extends ET_Builder_Module {
             function init() {
-                $this->name       = __( 'Brands Products', 'BeRocket_product_brand_domain' );
+                $this->name       = __( 'Brands Products', 'brands-for-woocommerce' );
                 $this->slug       = 'et_pb_brands_products';
 
                 $this->whitelisted_fields = array(
@@ -258,34 +258,34 @@ function berocket_apl_et_builder_ready() {
             function get_fields() {
                 $fields = array(
                     'brand_id' => array(
-                        'label'             => esc_html__( 'brand ID(s)', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'brand ID(s)', 'brands-for-woocommerce' ),
                         'type'              => 'text',
                     ),
                     'brand_slug' => array(
-                        'label'             => esc_html__( 'brand slug(s)', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'brand slug(s)', 'brands-for-woocommerce' ),
                         'type'              => 'text',
                     ),
                     'columns' => array(
-                        'label'             => esc_html__( 'count of columns for product list', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'count of columns for product list', 'brands-for-woocommerce' ),
                         'type'              => 'number',
                     ),
                     'orderby' => array(
-                        'label'           => esc_html__( 'Order By', 'BeRocket_product_brand_domain' ),
+                        'label'           => esc_html__( 'Order By', 'brands-for-woocommerce' ),
                         'type'            => 'select',
                         'options'         => array(
-                            'title' => esc_html__( 'Order by title', 'BeRocket_product_brand_domain' ),
-                            'name' => esc_html__( 'Order by post name (post slug)', 'BeRocket_product_brand_domain' ),
-                            'date' => esc_html__( 'Order by date', 'BeRocket_product_brand_domain' ),
-                            'modified' => esc_html__( 'Order by last modified date', 'BeRocket_product_brand_domain' ),
-                            'rand' => esc_html__( 'Random order', 'BeRocket_product_brand_domain' ),
+                            'title' => esc_html__( 'Order by title', 'brands-for-woocommerce' ),
+                            'name' => esc_html__( 'Order by post name (post slug)', 'brands-for-woocommerce' ),
+                            'date' => esc_html__( 'Order by date', 'brands-for-woocommerce' ),
+                            'modified' => esc_html__( 'Order by last modified date', 'brands-for-woocommerce' ),
+                            'rand' => esc_html__( 'Random order', 'brands-for-woocommerce' ),
                         ),
                     ),
                     'order' => array(
-                        'label'           => esc_html__( 'Order Type', 'BeRocket_product_brand_domain' ),
+                        'label'           => esc_html__( 'Order Type', 'brands-for-woocommerce' ),
                         'type'            => 'select',
                         'options'         => array(
-                            'asc' => esc_html__( 'ascending', 'BeRocket_product_brand_domain' ),
-                            'desc'  => esc_html__( 'descending', 'BeRocket_product_brand_domain' ),
+                            'asc' => esc_html__( 'ascending', 'brands-for-woocommerce' ),
+                            'desc'  => esc_html__( 'descending', 'brands-for-woocommerce' ),
                         ),
                     ),
                 );
@@ -306,7 +306,7 @@ function berocket_apl_et_builder_ready() {
         new ET_Builder_Module_brands_products;
         class ET_Builder_Module_product_brands_info extends ET_Builder_Module {
             function init() {
-                $this->name       = __( 'Brand info for product page', 'BeRocket_product_brand_domain' );
+                $this->name       = __( 'Brand info for product page', 'brands-for-woocommerce' );
                 $this->slug       = 'et_pb_product_brands_info';
 
                 $this->whitelisted_fields = array(
@@ -323,11 +323,11 @@ function berocket_apl_et_builder_ready() {
             function get_fields() {
                 $fields = array(
                     'type' => array(
-                        'label'             => esc_html__( 'Data type', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'Data type', 'brands-for-woocommerce' ),
                         'type'              => 'text',
                     ),
                     'product_id' => array(
-                        'label'             => esc_html__( 'Product ID', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'Product ID', 'brands-for-woocommerce' ),
                         'type'              => 'number',
                     ),
                 );
@@ -347,7 +347,7 @@ function berocket_apl_et_builder_ready() {
         new ET_Builder_Module_product_brands_info;
         class ET_Builder_Module_brands_info extends ET_Builder_Module {
             function init() {
-                $this->name       = __( 'Brand info', 'BeRocket_product_brand_domain' );
+                $this->name       = __( 'Brand info', 'brands-for-woocommerce' );
                 $this->slug       = 'et_pb_brands_info';
 
                 $this->whitelisted_fields = array(
@@ -364,11 +364,11 @@ function berocket_apl_et_builder_ready() {
             function get_fields() {
                 $fields = array(
                     'type' => array(
-                        'label'             => esc_html__( 'Data type', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'Data type', 'brands-for-woocommerce' ),
                         'type'              => 'text',
                     ),
                     'id' => array(
-                        'label'             => esc_html__( 'Brand ID', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'Brand ID', 'brands-for-woocommerce' ),
                         'type'              => 'number',
                     ),
                 );
@@ -388,7 +388,7 @@ function berocket_apl_et_builder_ready() {
         new ET_Builder_Module_brands_info;
         class ET_Builder_Module_brands_product_thumbnail extends ET_Builder_Module {
             function init() {
-                $this->name       = __( 'Brand thumbnail', 'BeRocket_product_brand_domain' );
+                $this->name       = __( 'Brand thumbnail', 'brands-for-woocommerce' );
                 $this->slug       = 'et_pb_brands_product_thumbnail';
                 $this->fb_support = true;
 
@@ -410,24 +410,24 @@ function berocket_apl_et_builder_ready() {
             function get_fields() {
                 $fields = array(
                     'post_id' => array(
-                        'label'             => esc_html__( 'Product ID', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'Product ID', 'brands-for-woocommerce' ),
                         'type'              => 'number',
                     ),
                     'width' => array(
-                        'label'             => esc_html__( 'Data type', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'Data type', 'brands-for-woocommerce' ),
                         'type'              => 'text',
                     ),
                     'height' => array(
-                        'label'             => esc_html__( 'Data type', 'BeRocket_product_brand_domain' ),
+                        'label'             => esc_html__( 'Data type', 'brands-for-woocommerce' ),
                         'type'              => 'text',
                     ),
                     'position' => array(
-                        'label'           => esc_html__( 'Position', 'BeRocket_product_brand_domain' ),
+                        'label'           => esc_html__( 'Position', 'brands-for-woocommerce' ),
                         'type'            => 'select',
                         'options'         => array(
-                            'none' => esc_html__( 'none', 'BeRocket_product_brand_domain' ),
-                            'left' => esc_html__( 'left', 'BeRocket_product_brand_domain' ),
-                            'right' => esc_html__( 'right', 'BeRocket_product_brand_domain' ),
+                            'none' => esc_html__( 'none', 'brands-for-woocommerce' ),
+                            'left' => esc_html__( 'left', 'brands-for-woocommerce' ),
+                            'right' => esc_html__( 'right', 'brands-for-woocommerce' ),
                         ),
                     ),
                 );

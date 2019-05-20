@@ -1,7 +1,7 @@
 <?php
-define( "BeRocket_product_brand_domain", 'BeRocket_product_brand_domain'); 
+define( "BeRocket_product_brand_domain", 'brands-for-woocommerce'); 
 define( "product_brand_TEMPLATE_PATH", plugin_dir_path( __FILE__ ) . "templates/" );
-load_plugin_textdomain('BeRocket_product_brand_domain', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/');
+load_plugin_textdomain('brands-for-woocommerce', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/');
 require_once(plugin_dir_path( __FILE__ ).'berocket/framework.php');
 foreach (glob(__DIR__ . "/includes/*.php") as $filename)
 {
@@ -11,6 +11,7 @@ foreach (glob(__DIR__ . "/includes/*.php") as $filename)
 class BeRocket_product_brand extends BeRocket_Framework {
     public static $settings_name = 'br-product_brand-options';
     protected static $instance;
+    protected $plugin_version_capability = 15;
     public $info, $defaults, $values;
 
     function __construct () {
@@ -24,10 +25,10 @@ class BeRocket_product_brand extends BeRocket_Framework {
             'key'         => '',
             'name'        => '',
             'plugin_name' => 'product_brand',
-            'full_name'   => 'WooCommerce Product Brands',
-            'norm_name'   => 'Product Brands',
+            'full_name'   => 'Brands for WooCommerce',
+            'norm_name'   => 'Brands',
             'price'       => '24',
-            'domain'      => 'BeRocket_product_brand_domain',
+            'domain'      => 'brands-for-woocommerce',
             'templates'   => product_brand_TEMPLATE_PATH,
             'plugin_file' => BeRocket_product_brand_file,
             'plugin_dir'  => __DIR__,
@@ -104,22 +105,6 @@ class BeRocket_product_brand extends BeRocket_Framework {
         }
         add_filter('parent_file', array($this, 'select_menu'));
         add_filter('submenu_file', array($this, 'select_submenu'));
-    }
-    public function plugin_row_meta( $links, $file ) {
-        $plugin_base_slug = plugin_basename( $this->info[ 'plugin_file' ] );
-        if ( $file == $plugin_base_slug ) {
-            $row_meta = array(
-                'docs'    => '<a href="https://berocket.com/docs/plugin/' .
-                             $this->values[ 'premium_slug' ] . '" title="' .
-                             __( 'View Plugin Documentation', 'BeRocket_domain' ) .
-                             '" target="_blank">' . __( 'Docs', 'BeRocket_domain' ) . '</a>',
-            );
-
-            $links = array_merge( $links, $row_meta );
-            $links = apply_filters('brfr_plugin_row_meta_' . $this->info[ 'plugin_name' ], $links, $file, $this);
-        }
-
-        return $links;
     }
     function init_validation() {
         return ( ( is_plugin_active( 'woocommerce/woocommerce.php' ) || is_plugin_active_for_network( 'woocommerce/woocommerce.php' ) ) && 
@@ -384,18 +369,18 @@ class BeRocket_product_brand extends BeRocket_Framework {
 			array(
 				'hierarchical'          => true,
 				'update_count_callback' => '_update_post_term_count',
-				'label'                 => __( 'Brands', 'BeRocket_product_brand_domain'),
+				'label'                 => __( 'Brands', 'brands-for-woocommerce'),
 				'labels'                => array(
-                    'name'                  => __( 'Brands', 'BeRocket_product_brand_domain' ),
-                    'singular_name'         => __( 'Brand', 'BeRocket_product_brand_domain' ),
-                    'search_items'          => __( 'Search Brands', 'BeRocket_product_brand_domain' ),
-                    'all_items'             => __( 'All Brands', 'BeRocket_product_brand_domain' ),
-                    'parent_item'           => __( 'Parent Brand', 'BeRocket_product_brand_domain' ),
-                    'parent_item_colon'     => __( 'Parent Brand:', 'BeRocket_product_brand_domain' ),
-                    'edit_item'             => __( 'Edit Brand', 'BeRocket_product_brand_domain' ),
-                    'update_item'           => __( 'Update Brand', 'BeRocket_product_brand_domain' ),
-                    'add_new_item'          => __( 'Add New Brand', 'BeRocket_product_brand_domain' ),
-                    'new_item_name'         => __( 'New Brand Name', 'BeRocket_product_brand_domain' )
+                    'name'                  => __( 'Brands', 'brands-for-woocommerce' ),
+                    'singular_name'         => __( 'Brand', 'brands-for-woocommerce' ),
+                    'search_items'          => __( 'Search Brands', 'brands-for-woocommerce' ),
+                    'all_items'             => __( 'All Brands', 'brands-for-woocommerce' ),
+                    'parent_item'           => __( 'Parent Brand', 'brands-for-woocommerce' ),
+                    'parent_item_colon'     => __( 'Parent Brand:', 'brands-for-woocommerce' ),
+                    'edit_item'             => __( 'Edit Brand', 'brands-for-woocommerce' ),
+                    'update_item'           => __( 'Update Brand', 'brands-for-woocommerce' ),
+                    'add_new_item'          => __( 'Add New Brand', 'brands-for-woocommerce' ),
+                    'new_item_name'         => __( 'New Brand Name', 'brands-for-woocommerce' )
 				),
 				'show_ui'               => true,
                 'show_in_menu'          => true,
@@ -411,7 +396,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
 				),
 
 				'rewrite' => array( 
-                    'slug' => $category_base . ( empty($permalink_option) ? __( 'brands', 'BeRocket_product_brand_domain' ) : $permalink_option ), 
+                    'slug' => $category_base . ( empty($permalink_option) ? __( 'brands', 'brands-for-woocommerce' ) : $permalink_option ), 
                     'with_front' => true, 
                     'hierarchical' => true 
                 )
@@ -574,7 +559,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
     public function add_field () {
         echo '<table class="form-table">
 		<tbody><tr class="form-field term-name-wrap">
-			<th scope="row"><label for="name">', __( 'Thumbnail', 'BeRocket_product_brand_domain' ), '</label></th>
+			<th scope="row"><label for="name">', __( 'Thumbnail', 'brands-for-woocommerce' ), '</label></th>
 			<td><div class="br_brands_image">', berocket_font_select_upload('', 'br_brand_options_ajax_load_icon', 'br_brand_image', '', false), '</div></td>
 		</tr>
 			</tbody></table>';
@@ -584,7 +569,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
         echo '
         <table class="form-table"><tbody>
             <tr class="form-field term-name-wrap">
-                <th scope="row"><label for="name">', __( 'Thumbnail', 'BeRocket_product_brand_domain' ), '</label></th>
+                <th scope="row"><label for="name">', __( 'Thumbnail', 'brands-for-woocommerce' ), '</label></th>
                 <td><div class="br_brands_image">', berocket_font_select_upload('', 'br_brand_options_ajax_load_icon', 'br_brand_image', @ $image, false), '</div></td>
             </tr>
         </tbody></table>';
@@ -677,7 +662,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
 
 		$filters = $filters . PHP_EOL;
 		$filters .= "<select name='berocket_brand' class='dropdown_berocket_brand'>";
-		$filters .= '<option value="" ' .  selected( $current_product_brand, '', false ) . '>' . __( 'Select a brand', 'BeRocket_product_brand_domain' ) . '</option>';
+		$filters .= '<option value="" ' .  selected( $current_product_brand, '', false ) . '>' . __( 'Select a brand', 'brands-for-woocommerce' ) . '</option>';
 		$filters .= wc_walk_category_dropdown_tree( $terms, 0, $args );
 		$filters .= "</select>";
 
@@ -689,8 +674,8 @@ class BeRocket_product_brand extends BeRocket_Framework {
 		?>
         <div class="options_group">
 		<p class="form-field">
-            <label for="berocket_brand"><?php _e( 'Product brands', 'BeRocket_product_brand_domain' ); ?></label>
-            <select id="berocked_brand" name="berocket_brand[]" style="width: 50%;"  class="wc-enhanced-select" multiple="multiple" data-placeholder="<?php _e( 'Any brand', 'BeRocket_product_brand_domain' ); ?>">
+            <label for="berocket_brand"><?php _e( 'Product brands', 'brands-for-woocommerce' ); ?></label>
+            <select id="berocked_brand" name="berocket_brand[]" style="width: 50%;"  class="wc-enhanced-select" multiple="multiple" data-placeholder="<?php _e( 'Any brand', 'brands-for-woocommerce' ); ?>">
                 <?php
                     $category_ids = (array) get_post_meta( $post->ID, 'berocket_brand', true );
                     if ( $categories && is_array($categories) ) foreach ( $categories as $cat ) {
@@ -700,12 +685,12 @@ class BeRocket_product_brand extends BeRocket_Framework {
             </select>
             <?php 
             if( function_exists('wc_help_tip') ) {
-                echo wc_help_tip( __( 'Products with these brands will be discounted', 'BeRocket_product_brand_domain' ) );
+                echo wc_help_tip( __( 'Products with these brands will be discounted', 'brands-for-woocommerce' ) );
             } ?>
         </p>
 		<p class="form-field">
-            <label for="exclude_berocket_brand"><?php _e( 'Exclude brands', 'BeRocket_product_brand_domain' ); ?></label>
-            <select id="exclude_berocked_brand" name="exclude_berocket_brand[]" style="width: 50%;"  class="wc-enhanced-select" multiple="multiple" data-placeholder="<?php _e( 'No brands', 'BeRocket_product_brand_domain' ); ?>">
+            <label for="exclude_berocket_brand"><?php _e( 'Exclude brands', 'brands-for-woocommerce' ); ?></label>
+            <select id="exclude_berocked_brand" name="exclude_berocket_brand[]" style="width: 50%;"  class="wc-enhanced-select" multiple="multiple" data-placeholder="<?php _e( 'No brands', 'brands-for-woocommerce' ); ?>">
                 <?php
                     $category_ids = (array) get_post_meta( $post->ID, 'exclude_berocket_brand', true );
 
@@ -716,7 +701,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
             </select>
             <?php 
             if( function_exists('wc_help_tip') ) {
-                echo wc_help_tip( __( 'Products with these brands will not be discounted', 'BeRocket_product_brand_domain' ) );
+                echo wc_help_tip( __( 'Products with these brands will not be discounted', 'brands-for-woocommerce' ) );
             } ?>
         </p>
         </div>
@@ -769,30 +754,30 @@ class BeRocket_product_brand extends BeRocket_Framework {
             'General' => array(
                 'display_thumbnail' => array(
                     "type"     => "checkbox",
-                    "label"    => __('Display thumnail on brand page', 'BeRocket_product_brand_domain'),
+                    "label"    => __('Display thumnail on brand page', 'brands-for-woocommerce'),
                     "name"     => "display_thumbnail",
                     "value"    => "1",
                 ),
                 'thumbnail_width' => array(
                     "type"     => "text",
-                    "label"    => __('Thumbnail width', 'BeRocket_product_brand_domain'),
+                    "label"    => __('Thumbnail width', 'brands-for-woocommerce'),
                     "name"     => "thumbnail_width",
                     "value"    => "",
                 ),
                 'thumbnail_align' => array(
                     "type"     => "selectbox",
-                    "label"    => __('Thumbnail align', 'BeRocket_product_brand_domain'),
+                    "label"    => __('Thumbnail align', 'brands-for-woocommerce'),
                     "name"     => "thumbnail_align",
                     "value"    => "",
                     "options"  => array(
-                        array("value" => "none", "text" => __( 'none', 'BeRocket_product_brand_domain' )),
-                        array("value" => "left", "text" => __( 'Left', 'BeRocket_product_brand_domain' )),
-                        array("value" => "right", "text" => __( 'Right', 'BeRocket_product_brand_domain' )),
+                        array("value" => "none", "text" => __( 'none', 'brands-for-woocommerce' )),
+                        array("value" => "left", "text" => __( 'Left', 'brands-for-woocommerce' )),
+                        array("value" => "right", "text" => __( 'Right', 'brands-for-woocommerce' )),
                     )
                 ),
                 'display_description' => array(
                     "type"     => "checkbox",
-                    "label"    => __('Display description on brand page', 'BeRocket_product_brand_domain'),
+                    "label"    => __('Display description on brand page', 'brands-for-woocommerce'),
                     "name"     => "display_description",
                     "value"    => "1",
                 ),
@@ -803,63 +788,63 @@ class BeRocket_product_brand extends BeRocket_Framework {
             'Slider' => array(
                 'slider_autoplay' => array(
                     "type"     => "checkbox",
-                    "label"    => __('Autoplay', 'BeRocket_product_brand_domain'),
+                    "label"    => __('Autoplay', 'brands-for-woocommerce'),
                     "name"     => "slider_autoplay",
                     "value"    => "1",
                 ),
                 'slider_autoplay_speed' => array(
                     "type"     => "number",
-                    "label"    => __('Autoplay Speed', 'BeRocket_product_brand_domain'),
+                    "label"    => __('Autoplay Speed', 'brands-for-woocommerce'),
                     "name"     => "slider_autoplay_speed",
                     "value"    => "",
                 ),
                 'slider_infinite' => array(
                     "type"     => "checkbox",
-                    "label"    => __('Infinite', 'BeRocket_product_brand_domain'),
+                    "label"    => __('Infinite', 'brands-for-woocommerce'),
                     "name"     => "slider_infinite",
                     "value"    => "1",
                 ),
                 'slider_arrows' => array(
                     "type"     => "checkbox",
-                    "label"    => __('Display Arrows', 'BeRocket_product_brand_domain'),
+                    "label"    => __('Display Arrows', 'brands-for-woocommerce'),
                     "name"     => "slider_arrows",
                     "value"    => "1",
                 ),
                 'slider_slides_scroll' => array(
                     "type"     => "number",
-                    "label"    => __('Brands to Scroll', 'BeRocket_product_brand_domain'),
+                    "label"    => __('Brands to Scroll', 'brands-for-woocommerce'),
                     "name"     => "slider_slides_scroll",
                     "value"    => "",
                 ),
                 'slider_stop_focus' => array(
                     "type"     => "checkbox",
-                    "label"    => __('Stop Autoscroll on Focus', 'BeRocket_product_brand_domain'),
+                    "label"    => __('Stop Autoscroll on Focus', 'brands-for-woocommerce'),
                     "name"     => "slider_stop_focus",
                     "value"    => "1",
                 ),
             ),
             'CSS'     => array(
                 'global_font_awesome_disable' => array(
-                    "label"     => __( 'Disable Font Awesome', "BeRocket_AJAX_domain" ),
+                    "label"     => __( 'Disable Font Awesome', "brands-for-woocommerce" ),
                     "type"      => "checkbox",
                     "name"      => "fontawesome_frontend_disable",
                     "value"     => '1',
-                    'label_for' => __('Don\'t loading css file for Font Awesome on site front end. Use it only if you doesn\'t uses Font Awesome icons in widgets or you have Font Awesome in your theme.', 'BeRocket_AJAX_domain'),
+                    'label_for' => __('Don\'t loading css file for Font Awesome on site front end. Use it only if you doesn\'t uses Font Awesome icons in widgets or you have Font Awesome in your theme.', 'brands-for-woocommerce'),
                 ),
                 'global_fontawesome_version' => array(
-                    "label"    => __( 'Font Awesome Version', "BeRocket_AJAX_domain" ),
+                    "label"    => __( 'Font Awesome Version', "brands-for-woocommerce" ),
                     "name"     => "fontawesome_frontend_version",
                     "type"     => "selectbox",
                     "options"  => array(
-                        array('value' => '', 'text' => __('Font Awesome 4', 'BeRocket_AJAX_domain')),
-                        array('value' => 'fontawesome5', 'text' => __('Font Awesome 5', 'BeRocket_AJAX_domain')),
+                        array('value' => '', 'text' => __('Font Awesome 4', 'brands-for-woocommerce')),
+                        array('value' => 'fontawesome5', 'text' => __('Font Awesome 5', 'brands-for-woocommerce')),
                     ),
                     "value"    => '',
-                    "label_for" => __('Version of Font Awesome that will be used on front end. Please select version that you have in your theme', 'BeRocket_AJAX_domain'),
+                    "label_for" => __('Version of Font Awesome that will be used on front end. Please select version that you have in your theme', 'brands-for-woocommerce'),
                 ),
                 array(
                     "type"  => "textarea",
-                    "label" => __('Custom CSS', 'BeRocket_product_brand_domain'),
+                    "label" => __('Custom CSS', 'brands-for-woocommerce'),
                     "name"  => "custom_css",
                 ),
             ),
@@ -872,7 +857,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
         ) );
     }
     public function section_shortcodes_explanation() {
-        $html = '<th scope="row">' . __('Shortcodes', 'BeRocket_product_brand_domain') . '</th>
+        $html = '<th scope="row">' . __('Shortcodes', 'brands-for-woocommerce') . '</th>
             <td>
                 <ul class="br_shortcode_info">
                     <li>
@@ -949,7 +934,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
     }
     public function filter_type_array($filter_type_array) {
         $filter_type_array['berocket_brand'] = array(
-            'name' => __('Brands', 'BeRocket_AJAX_domain'),
+            'name' => __('Brands', 'brands-for-woocommerce'),
             'sameas' => 'custom_taxonomy',
             'attribute' => 'berocket_brand',
         );
@@ -957,7 +942,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
     }
     public function menu_order_sub_order($new_sub_order) {
         $new_sub_order[ 'br-product_brand' ][] = array(
-            "<span class='berocket_admin_menu_custom_post_submenu'>" . __( 'All Brands', 'BeRocket_product_brand_domain' ) . "</span>",
+            "<span class='berocket_admin_menu_custom_post_submenu'>" . __( 'All Brands', 'brands-for-woocommerce' ) . "</span>",
             'edit_posts',
             'edit-tags.php?taxonomy=berocket_brand&post_type=product&menu=berocket_account',
             'Brands',

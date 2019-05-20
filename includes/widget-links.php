@@ -79,38 +79,38 @@ class BeRocket_product_brand_Widget extends WP_Widget
 		?>
 		<p><label for="<?php echo $this->get_field_id('title'); ?>"><?php _e('Title:'); ?></label> <input class="widefat" id="<?php echo $this->get_field_id('title'); ?>" name="<?php echo $this->get_field_name('title'); ?>" type="text" value="<?php echo esc_attr( $title ); ?>" /></p>
         <p>
-            <label><input type="checkbox" value="1" name="<?php echo $this->get_field_name('use_image'); ?>"<?php if(@ $instance['use_image']) echo ' checked'; ?>><?php _e( 'Display image', 'BeRocket_product_brand_domain' ); ?></label>
+            <label><input type="checkbox" value="1" name="<?php echo $this->get_field_name('use_image'); ?>"<?php if(@ $instance['use_image']) echo ' checked'; ?>><?php _e( 'Display image', 'brands-for-woocommerce' ); ?></label>
         </p>
         <p>
-            <label><?php _e( 'Maximum image height', 'BeRocket_product_brand_domain' ); ?></label>
+            <label><?php _e( 'Maximum image height', 'brands-for-woocommerce' ); ?></label>
             <input type="number" value="<?php echo $instance['imgh']; ?>" name="<?php echo $this->get_field_name('imgh'); ?>">
         </p>
         <p>
-            <label><input type="checkbox" value="1" name="<?php echo $this->get_field_name('use_name'); ?>"<?php if(@ $instance['use_name']) echo ' checked'; ?>><?php _e( 'Display name', 'BeRocket_product_brand_domain' ); ?></label>
+            <label><input type="checkbox" value="1" name="<?php echo $this->get_field_name('use_name'); ?>"<?php if(@ $instance['use_name']) echo ' checked'; ?>><?php _e( 'Display name', 'brands-for-woocommerce' ); ?></label>
         </p>
         <p>
-            <label><input type="checkbox" value="1" name="<?php echo $this->get_field_name('hide_empty'); ?>"<?php if(@ $instance['hide_empty']) echo ' checked'; ?>><?php _e( 'Hide empty', 'BeRocket_product_brand_domain' ); ?></label>
+            <label><input type="checkbox" value="1" name="<?php echo $this->get_field_name('hide_empty'); ?>"<?php if(@ $instance['hide_empty']) echo ' checked'; ?>><?php _e( 'Hide empty', 'brands-for-woocommerce' ); ?></label>
         </p>
         <p>
-            <label><input type="checkbox" value="1" name="<?php echo $this->get_field_name('slider'); ?>"<?php if(@ $instance['slider']) echo ' checked'; ?>><?php _e( 'Slider', 'BeRocket_product_brand_domain' ); ?></label>
+            <label><input type="checkbox" value="1" name="<?php echo $this->get_field_name('slider'); ?>"<?php if(@ $instance['slider']) echo ' checked'; ?>><?php _e( 'Slider', 'brands-for-woocommerce' ); ?></label>
         </p>
         <div class="br_brandw_js">
         <p>
-            <label><?php _e( 'Brands per row', 'BeRocket_product_brand_domain' ); ?></label>
+            <label><?php _e( 'Brands per row', 'brands-for-woocommerce' ); ?></label>
             <input class="br_brandw_perrow" type="number" value="<?php echo $instance['per_row']; ?>" name="<?php echo $this->get_field_name('per_row'); ?>">
         </p>
         <p>
-            <label><?php _e( 'Number of brands', 'BeRocket_product_brand_domain' ); ?></label>
-            <input class="br_brandw_count" placeholder="<?php _e( 'All brands', 'BeRocket_product_brand_domain' ); ?>" type="number" value="<?php echo $instance['count']; ?>" name="<?php echo $this->get_field_name('count'); ?>">
+            <label><?php _e( 'Number of brands', 'brands-for-woocommerce' ); ?></label>
+            <input class="br_brandw_count" placeholder="<?php _e( 'All brands', 'brands-for-woocommerce' ); ?>" type="number" value="<?php echo $instance['count']; ?>" name="<?php echo $this->get_field_name('count'); ?>">
         </p>
         </div>
         <p>
-            <label><?php _e( 'Order brands by', 'BeRocket_product_brand_domain' ); ?></label>
+            <label><?php _e( 'Order brands by', 'brands-for-woocommerce' ); ?></label>
             <select name="<?php echo $this->get_field_name('orderby'); ?>">
                 <?php
                 $orderby = array(
-                    'name' => __( 'Brand name', 'BeRocket_product_brand_domain' ),
-                    'count' => __( 'Count of products', 'BeRocket_product_brand_domain' ),
+                    'name' => __( 'Brand name', 'brands-for-woocommerce' ),
+                    'count' => __( 'Count of products', 'brands-for-woocommerce' ),
                 );
                 foreach($orderby as $orderby_id => $ordeby_name) {
                     echo '<option value="', $orderby_id, '"', ($orderby_id == $instance['orderby'] ? 'selected' : ''), '>', $ordeby_name, '</option>';
@@ -119,17 +119,17 @@ class BeRocket_product_brand_Widget extends WP_Widget
             </select>
         </p>
         <p>
-            <label><?php _e( 'Padding around brands', 'BeRocket_product_brand_domain' ); ?></label>
+            <label><?php _e( 'Padding around brands', 'brands-for-woocommerce' ); ?></label>
             <input type="text" value="<?php echo $instance['padding']; ?>" name="<?php echo $this->get_field_name('padding'); ?>">
         </p>
         <div class="br_brand_widget_color">
-            <div class="brand_label"><?php _e( 'Border color', 'BeRocket_product_brand_domain' ); ?></div>
+            <div class="brand_label"><?php _e( 'Border color', 'brands-for-woocommerce' ); ?></div>
             <div class="colorpicker_field_brand" data-color="<?php echo ( @ $instance['border_color'] ) ? $instance['border_color'] : '000000' ?>"></div>
             <input class="br_border_color_set" type="hidden" value="<?php echo ( @ $instance['border_color'] ) ? $instance['border_color'] : '' ?>" name="<?php echo $this->get_field_name('border_color'); ?>" />
-            <input type="button" value="<?php _e('Default', 'BeRocket_AJAX_domain') ?>" class="theme_default button">
+            <input type="button" value="<?php _e('Default', 'brands-for-woocommerce') ?>" class="theme_default button">
         </div>
         <p>
-            <label><?php _e( 'Border width', 'BeRocket_product_brand_domain' ); ?></label>
+            <label><?php _e( 'Border width', 'brands-for-woocommerce' ); ?></label>
             <input type="number" value="<?php echo $instance['border_width']; ?>" name="<?php echo $this->get_field_name('border_width'); ?>">
         </p>
         <script>
