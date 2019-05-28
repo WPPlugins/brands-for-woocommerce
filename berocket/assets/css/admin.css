@@ -1429,6 +1429,7 @@
     position: absolute;
     top: -30px;
     font-size: 30px;
+    line-height: 18px;
 }
 .br_conditions .br_html_condition:first-child:before {
     display: none;
@@ -1446,6 +1447,7 @@
     position: absolute;
     top: -30px;
     font-size: 30px;
+    line-height: 18px;
 }
 .br_html_condition .br_cond_select:first-child:before {
     display: none;

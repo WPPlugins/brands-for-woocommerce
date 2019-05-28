@@ -64,6 +64,7 @@ if ( ! class_exists('BeRocket_custom_post_class') ) {
                     add_filter('berocket_custom_post_'.$this->post_name.'_manage_edit_columns', array($this, 'sortable_manage_edit_columns'));
                 }
                 add_filter('berocket_custom_post_'.$this->post_name.'_get_custom_posts_args_default', array($this, 'sortable_get_custom_post'));
+                add_action('berocket_custom_post_'.$this->post_name.'_admin_init_only', array($this, 'jquery_sortable_for_posts'));
             }
             if( ! empty($this->post_settings['capability_type']) && $this->post_settings['capability_type'] != 'product' ) {
                 add_filter('BeRocket_admin_init_user_capabilities', array($this, 'init_user_capabilities'));
@@ -110,6 +111,7 @@ if ( ! class_exists('BeRocket_custom_post_class') ) {
             if( 'edit.php' == $pagenow && isset( $_GET['post_type'] ) && $_GET['post_type'] == $this->post_name ){
                 wp_enqueue_script( 'berocket_framework_admin' );
                 wp_enqueue_style( 'berocket_framework_admin_style' );
+                do_action('berocket_custom_post_'.$this->post_name.'_admin_init_only', $this->post_type_parameters);
             }
             add_filter( 'bulk_actions-edit-'.$this->post_name, array( $this, 'bulk_actions_edit' ) );
             add_filter( 'views_edit-'.$this->post_name, array( $this, 'views_edit' ) );
@@ -373,6 +375,21 @@ if ( ! class_exists('BeRocket_custom_post_class') ) {
                     update_post_meta($BRsortable_id, 'berocket_post_order', $BRorder);
                 }
             }
+            if( ! empty($_POST['BRsortable']) ) {
+                $BRsortable = $_POST['BRsortable'];
+                if( ! is_array($BRsortable) ) {
+                    $BRsortable = array();
+                }
+                foreach($BRsortable as $BRsortable_post) {
+                    $BRsortable_id = sanitize_key($BRsortable_post['id']);
+                    $BRorder = sanitize_key($BRsortable_post['order']);
+                    $BRsortable_id = intval($BRsortable_id);
+                    $BRorder = intval($BRorder);
+                    if( current_user_can('edit_post', $BRsortable_id) ) {
+                        update_post_meta($BRsortable_id, 'berocket_post_order', $BRorder);
+                    }
+                }
+            }
         }
         public function sortable_get_posts( $query ){
             global $pagenow;
@@ -432,6 +449,46 @@ if ( ! class_exists('BeRocket_custom_post_class') ) {
         public function sortable_manage_edit_columns($columns) {
             $columns["berocket_sortable"] = __( "Order", 'BeRocket_domain' );
             return $columns;
+        }
+        public function jquery_sortable_for_posts() {
+            wp_enqueue_script('jquery-ui-sortable');
+            add_action('in_admin_footer', array($this, 'sortable_in_admin_footer'));
+        }
+        public function sortable_in_admin_footer() {
+            global $wp_query;
+            if( $wp_query->is_main_query() && $wp_query->max_num_pages == 1 ) {
+                ?>
+                <script>
+                    jQuery(document).ready(function() {
+                        var BRsortable_jquery_ui = function() {
+                            if( ! jQuery("#the-list").is(".ui-sortable") ) {
+                                jQuery("#the-list .column-name").prepend(jQuery("<i class='fa fa-bars'></i>"));
+                                jQuery("#the-list").sortable({
+                                    handle:".fa-bars",
+                                    stop: function() {
+                                        jQuery("#the-list .berocket_post_set_new_sortable_input input").each(function(i, o) {
+                                            jQuery(o).val(i);
+                                        });
+                                        var BRsortable = [];
+                                        jQuery("#the-list .berocket_post_set_new_sortable_input").each(function() {
+                                            BRsortable.push({id:jQuery(this).find(".berocket_post_set_new_sortable_set").data('post_id'), order:jQuery(this).find("input").val()});
+                                        });
+                                        jQuery.post(location.href, {braction:'berocket_custom_post_sortable', BRsortable:BRsortable}, function(html) {
+                                            var $html = jQuery(html);
+                                            var $tbody = $html.find('.berocket_post_set_new_sortable').first().parents('tbody').first();
+                                            jQuery('.berocket_post_set_new_sortable').first().parents('tbody').first().replaceWith($tbody);
+                                            jQuery(document).trigger('BRsortable_loaded_html');
+                                        });
+                                    }
+                                });
+                            }
+                        }
+                        BRsortable_jquery_ui();
+                        jQuery(document).on("BRsortable_loaded_html", BRsortable_jquery_ui);
+                    });
+                </script>
+                <?php
+            }
         }
         public function init_user_capabilities($user_caps) {
             $cap_settings = $this->post_settings;

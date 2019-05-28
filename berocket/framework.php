@@ -34,7 +34,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
     include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
     load_plugin_textdomain('BeRocket_domain', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/');
     class BeRocket_Framework {
-        public static $framework_version = '2.3';
+        public static $framework_version = '2.5';
         public static $settings_name = '';
         public $addons;
         public $libraries;
@@ -70,6 +70,22 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
             $this->cc = $child; // Child Class object
             do_action('BeRocket_framework_init_plugin', $this->cc->info);
             $this->plugin_version_capability = apply_filters('brfr_plugin_version_capability_'.$this->cc->info['plugin_name'], $this->plugin_version_capability, $this);
+            if( $this->plugin_version_capability == 15 ) {
+                $is_active_plugin = get_transient( 'berocket_framework_plugin_is_active_'.$this->info['id'] );
+                if( $is_active_plugin === false || is_admin() ) {
+                    $active_plugin      = get_option( 'berocket_key_activated_plugins' );
+                    $active_site_plugin = get_site_option( 'berocket_key_activated_plugins' );
+                    if ( ! is_array( $active_plugin ) ) {
+                        $active_plugin = array();
+                    }
+                    if ( ! is_array( $active_site_plugin ) ) {
+                        $active_site_plugin = array();
+                    }
+                    $is_active_plugin = ( empty( $active_plugin[ $this->info['id'] ] ) && empty( $active_site_plugin[ $this->info['id'] ] ) ) ? 0 : 20;
+                    set_transient( 'berocket_framework_plugin_is_active_'.$this->info['id'], $is_active_plugin, 7200 );
+                }
+                $this->plugin_version_capability = $is_active_plugin;
+            }
             $this->defaults = apply_filters('brfr_plugin_defaults_value_'.$this->cc->info['plugin_name'], $this->defaults, $this);
             
             register_activation_hook( $this->cc->info[ 'plugin_file' ], array( $this->cc, 'activation' ) );
@@ -173,6 +189,10 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
                 }
             }
             return $products;
+        }
+
+        public function clear_product_data_transient() {
+            delete_transient($this->info[ 'plugin_name' ] . '_paid_info');
         }
 
         /**
@@ -346,6 +366,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
          * @return void
          */
         public function admin_init() {
+            add_action('upgrader_process_complete', array($this, 'clear_product_data_transient'));
             if( is_admin() ) {
                 $this->plugin_version_check();
             }
@@ -516,6 +537,11 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
                 }
 
                 foreach ( $tabs_info as $tab_name => $tab_info ) {
+                    if( isset($tab_info['name']) ) {
+                        $display_name = $tab_info['name'];
+                    } else {
+                        $display_name = $tab_name;
+                    }
                     $page_menu .= '<li>';
 
                     $page_menu .= '<a href="' . ( empty($tab_info['link']) ? add_query_arg('tab', sanitize_title( $tab_name ), $setup_style['settings_url']) : $tab_info['link'] ) . 
@@ -526,7 +552,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
                     if ( $tab_info['icon'] ) {
                         $page_menu .= '<span class="fa fa-' . $tab_info['icon'] . '"></span>';
                     }
-                    $page_menu .= $tab_name . '</a>';
+                    $page_menu .= $display_name . '</a>';
 
                     $page_menu .= '</li>';
 
@@ -534,7 +560,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
                         if ( $tab_info['icon'] ) {
                             $title .= '<span class="fa fa-' . $tab_info['icon'] . '"></span>';
                         }
-                        $title .= $tab_name;
+                        $title .= $display_name;
                     }
 
                     $is_first = false;

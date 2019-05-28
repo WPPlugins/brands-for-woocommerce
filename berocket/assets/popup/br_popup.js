@@ -115,6 +115,7 @@
 				$popup_html += '</div>';
 				$popup_html = $($popup_html);
                 $popup_html.appendTo('body');
+                $popup_html.data('br_popup_main', this);
                 this.data('br_popup_object', $popup_html);
 		};
 		this.add_content = function() {
@@ -161,7 +162,7 @@
                         $this.hide_popup();
                     }
                     
-                    $this.data('br_popup_object').trigger('br_popup-yes_button', $this);
+                    jQuery($this).trigger('br_popup-yes_button', $this);
                     if ( typeof settings.yes_no_buttons.yes_func === 'function' ) {
                         settings.yes_no_buttons.yes_func();
                     } else if( settings.yes_no_buttons.yes_func) {
@@ -185,7 +186,7 @@
                         $this.hide_popup();
                     }
                     
-                    $this.data('br_popup_object').trigger('br_popup-no_button', $this);
+                    jQuery($this).trigger('br_popup-no_button', $this);
                     if ( typeof settings.yes_no_buttons.no_func === 'function' ) {
                         settings.yes_no_buttons.no_func();
                     } else if( settings.yes_no_buttons.no_func) {
@@ -218,7 +219,7 @@
                     $('body').addClass('hide_scroll');
                 }
 
-                this.data('br_popup_object').trigger('br_popup-show_popup', this);
+                jQuery(this).trigger('br_popup-show_popup', this);
 				this.data('br_popup_object').css({display:'block'});
 				this.animateCss(this.data('br_popup_object'), 'fadeIn');
 				this.animateCss(this.data('br_popup_object').find('.popup_animation'), 'fadeInDown');
@@ -248,7 +249,8 @@
             var popup_data = this.data('br_popup_data');
 			if ( popup_data.can_close_popup == true && this.data('br_popup_object').hasClass('br_popup') && this.data('br_popup_object').is(':visible') ) {
                 var $this = this;
-                this.data('br_popup_object').trigger('br_popup-hide_popup', this);
+                
+                jQuery(this).trigger('br_popup-hide_popup', this);
                 clearInterval(popup_data.timer_interval);
 				this.animateCss(this.data('br_popup_object').find('.popup_animation'), 'fadeOutUp');
 				this.animateCss(this.data('br_popup_object'), 'fadeOut', function (){

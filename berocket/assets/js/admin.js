@@ -555,6 +555,7 @@ jQuery(document).on('click', function() {
                 var $html = jQuery(html);
                 var $tbody = $html.find('.berocket_post_set_new_sortable').first().parents('tbody').first();
                 $('.berocket_post_set_new_sortable').first().parents('tbody').first().replaceWith($tbody);
+                jQuery(document).trigger('BRsortable_loaded_html');
             });
         });
     });

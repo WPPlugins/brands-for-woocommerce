@@ -101,7 +101,7 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
             if( ! empty($_GET['BRvercheck']) ) {
                 $plugin_versions = array();
                 foreach($plugin_info as $plugin_i) {
-                    $plugin_versions = array('name' => $plugin_i['name'], 'version' => $plugin_i['version']);
+                    $plugin_versions[$plugin_i['plugin_name']] = array('name' => $plugin_i['name'], 'version' => $plugin_i['version']);
                 }
                 ?>
                 <script>
@@ -235,7 +235,7 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
                 $not_activated_notices = array();
                 foreach ( self::$plugin_info as $plugin ) {
                     if ( empty( $active_plugin[ $plugin[ 'id' ] ] ) && empty( $active_site_plugin[ $plugin[ 'id' ] ] ) ) {
-                        if ( version_compare( $plugin[ 'version' ], '2.0', '>=' ) ) {
+                        if ( version_compare( $plugin[ 'version' ], '2.0', '>=' ) && ( ! isset($plugin['version_capability']) || $plugin['version_capability'] > 5 ) ) {
                             $not_activated_notices[] = array(
                                 'start'         => 0,
                                 'end'           => 0,
@@ -711,7 +711,7 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
 
             delete_site_transient( 'berocket_not_activated_notices_site' );
             delete_transient( 'berocket_not_activated_notices' );
-            if ( is_multisite() ) {  
+            if ( is_multisite() ) {
                 global $wpdb;  
 
                 $current_site = get_current_site();
