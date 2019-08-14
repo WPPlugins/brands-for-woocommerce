@@ -1,11 +1,11 @@
 === Brands for WooCommerce ===
 Plugin Name: Brands for WooCommerce
 Contributors: dholovnia, berocket
-Donate link: http://berocket.com/
+Donate link: https://berocket.com/?utm_source=wordpress_org&utm_medium=donate&utm_campaign=product_brand
 Tags: brands, manufacturer, supplier, product brand, brands for product, woocommerce brands, woocommerce manufaturer, woocommerce supplier, wc brands, wc product brands, wc showcase brands, brand page, widget, plugin, brands plugin, brands widget, brands slider, slider with brands, showcase brands, page for brands, brands page plugin, brands images show, berocket, berocket brands for woocommerce
 Requires at least: 4.0
-Tested up to: 5.2.1
-Stable tag: 3.5.0.1
+Tested up to: 5.2.2
+Stable tag: 3.5.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,12 +33,12 @@ Brands for WooCommerce plugin allows you to create brands for products on your s
 
 
 = Plugin Links: =
-[Demo](http://woocommerce-brands.berocket.com/shop/)
-[Demo Description](http://woocommerce-brands.berocket.com)
+[Demo](https://woocommerce-brands.berocket.com/shop/?utm_source=wordpress_org&utm_medium=plugin_links&utm_campaign=product_brand)
+[Demo Description](https://woocommerce-brands.berocket.com?utm_source=wordpress_org&utm_medium=plugin_links&utm_campaign=product_brand)
 
 
 = &#127852; Wanna try admin side? =
-[Admin Demo](http://berocket.com/product/woocommerce-brands#try-admin) - Get access to this plugin's admin and try it from inside. Change things and watch how they work.
+[Admin Demo](https://berocket.com/product/woocommerce-brands?utm_source=wordpress_org&utm_medium=admin_demo&utm_campaign=product_brand#try-admin) - Get access to this plugin's admin and try it from inside. Change things and watch how they work.
 
 = Premium plugin video =
 [youtube https://youtu.be/lATsHNMWpgM]
@@ -53,9 +53,6 @@ Brands for WooCommerce has been tested and compatibility is certain with the fol
 &#128312; [**Product of the Day for WooCommerce**](https://wordpress.org/plugins/product-of-the-day-for-woocommerce/)
 &#128312; [**Products Compare for WooCommerce**](https://wordpress.org/plugins/products-compare-for-woocommerce/)
 &#128312; [**Product Tabs Manager for WooCommerce**](https://wordpress.org/plugins/product-tabs-manager-for-woocommerce/)
-
-Nevertheless, it could be compatible with many other WooCommerce plugins that have not been tested yet. If you want to inform us about compatibility with other plugins, please, [email to us](http://berocket.com/contact).
-
 
 == Installation ==
 Important: First of all, you have to download and activate WooCommerce plugin, because without it Brands for WooCommerce cannot work.
@@ -91,6 +88,10 @@ If none of the previous listed actions helps you solve the problem, then, submit
 ---
 
 == Changelog ==
+
+= 3.5.0.2 =
+* Fix - Links to BeRocket
+* Fix - Compatibility with other BeRocket plugins
 
 = 3.5.0.1 =
 * Fix - Some notices displayed incorrect

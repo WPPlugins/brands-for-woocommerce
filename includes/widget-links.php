@@ -56,13 +56,13 @@ class BeRocket_product_brand_Widget extends WP_Widget
 	public function update( $new_instance, $old_instance ) {
 		$instance = $old_instance;
 		$instance['title'] = strip_tags( $new_instance['title'] );
-		$instance['use_image'] = strip_tags( $new_instance['use_image'] );
-		$instance['use_name'] = strip_tags( $new_instance['use_name'] );
-		$instance['hide_empty'] = strip_tags( $new_instance['hide_empty'] );
+		$instance['use_image'] = ! empty( $new_instance['use_image'] );
+		$instance['use_name'] = ! empty( $new_instance['use_name'] );
+		$instance['hide_empty'] = ! empty( $new_instance['hide_empty'] );
 		$instance['per_row'] = strip_tags( $new_instance['per_row'] );
 		$instance['count'] = strip_tags( $new_instance['count'] );
 		$instance['orderby'] = strip_tags( $new_instance['orderby'] );
-		$instance['slider'] = strip_tags( $new_instance['slider'] );
+		$instance['slider'] = ! empty( $new_instance['slider'] );
 		$instance['padding'] = strip_tags( $new_instance['padding'] );
 		$instance['border_color'] = strip_tags( $new_instance['border_color'] );
 		$instance['border_width'] = strip_tags( $new_instance['border_width'] );

@@ -15,7 +15,7 @@ var br_something_changed = false;
                 br_something_changed = true;
             });
         }, 250);
-        $('.br_framework_submit_form').submit( function(event) {
+        $(document).on('submit', '.br_framework_submit_form', function(event) {
             event.preventDefault();
             if( !br_savin_ajax ) {
                 var br_reload_page = $(this).is('.br_reload_form');

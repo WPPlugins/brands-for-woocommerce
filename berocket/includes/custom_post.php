@@ -465,6 +465,7 @@ if ( ! class_exists('BeRocket_custom_post_class') ) {
                                 jQuery("#the-list .column-name").prepend(jQuery("<i class='fa fa-bars'></i>"));
                                 jQuery("#the-list").sortable({
                                     handle:".fa-bars",
+                                    axis: "y",
                                     stop: function() {
                                         jQuery("#the-list .berocket_post_set_new_sortable_input input").each(function(i, o) {
                                             jQuery(o).val(i);

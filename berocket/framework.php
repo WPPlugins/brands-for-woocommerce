@@ -34,7 +34,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
     include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
     load_plugin_textdomain('BeRocket_domain', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/');
     class BeRocket_Framework {
-        public static $framework_version = '2.5';
+        public static $framework_version = '2.5.3';
         public static $settings_name = '';
         public $addons;
         public $libraries;
@@ -70,7 +70,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
             $this->cc = $child; // Child Class object
             do_action('BeRocket_framework_init_plugin', $this->cc->info);
             $this->plugin_version_capability = apply_filters('brfr_plugin_version_capability_'.$this->cc->info['plugin_name'], $this->plugin_version_capability, $this);
-            if( $this->plugin_version_capability == 15 ) {
+            if( $this->plugin_version_capability == 15 && is_admin() ) {
                 $is_active_plugin = get_transient( 'berocket_framework_plugin_is_active_'.$this->info['id'] );
                 if( $is_active_plugin === false || is_admin() ) {
                     $active_plugin      = get_option( 'berocket_key_activated_plugins' );
@@ -81,7 +81,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
                     if ( ! is_array( $active_site_plugin ) ) {
                         $active_site_plugin = array();
                     }
-                    $is_active_plugin = ( empty( $active_plugin[ $this->info['id'] ] ) && empty( $active_site_plugin[ $this->info['id'] ] ) ) ? 0 : 20;
+                    $is_active_plugin = ( empty( $active_plugin[ $this->info['id'] ] ) && empty( $active_site_plugin[ $this->info['id'] ] ) ) ? 3 : 17;
                     set_transient( 'berocket_framework_plugin_is_active_'.$this->info['id'], $is_active_plugin, 7200 );
                 }
                 $this->plugin_version_capability = $is_active_plugin;
@@ -96,6 +96,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
             if ( $this->cc->init_validation() ) {
                 add_action( 'init', array( $this->cc, 'init' ) );
                 add_action( 'wp_head', array( $this->cc, 'set_styles' ) );
+                add_action( 'wp_footer', array( $this->cc, 'set_scripts' ), 9000 );
                 add_action( 'admin_init', array( $this->cc, 'admin_init' ) );
                 add_action( 'admin_menu', array( $this->cc, 'admin_menu' ) );
                 add_action( 'admin_enqueue_scripts', array( $this->cc, 'admin_enqueue_scripts' ) );
@@ -166,10 +167,10 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
          *
          * @return array
          */
-        public function get_product_data_berocket() {
-            $products = get_transient($this->info[ 'plugin_name' ] . '_paid_info');
+        public static function get_product_data_berocket($plugin_id) {
+            $products = get_transient('berocket_' . $plugin_id . '_paid_info');
             if( $products === FALSE ) {
-                $response = wp_remote_post('https://berocket.com/main/get_product_data/'.$this->info['id'], array(
+                $response = wp_remote_post('https://berocket.com/main/get_product_data/'.$plugin_id, array(
                     'method' => 'POST',
                     'timeout' => 15,
                     'redirection' => 5,
@@ -180,12 +181,12 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
                     $out = wp_remote_retrieve_body($response);
                     if( !empty($out) && json_decode($out) ) {
                         $products = json_decode($out, true);
-                        set_transient($this->info[ 'plugin_name' ] . '_paid_info', $products, WEEK_IN_SECONDS);
+                        set_transient('berocket_' . $plugin_id . '_paid_info', $products, WEEK_IN_SECONDS);
                     } else {
-                        set_transient($this->info[ 'plugin_name' ] . '_paid_info', '', DAY_IN_SECONDS);
+                        set_transient('berocket_' . $plugin_id . '_paid_info', '', DAY_IN_SECONDS);
                     }
                 } else {
-                    set_transient($this->info[ 'plugin_name' ] . '_paid_info', '', DAY_IN_SECONDS);
+                    set_transient('berocket_' . $plugin_id . '_paid_info', '', DAY_IN_SECONDS);
                 }
             }
             return $products;
@@ -243,6 +244,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
                 $plugin = array(
                     'id'            => $this->info['id'],
                     'name'          => $this->info['name'],
+                    'plugin_name'   => $this->info['plugin_name'],
                     'free_slug'     => $this->values['free_slug'],
                 );
                 $plugins[$this->info['id']] = $plugin;
@@ -269,18 +271,29 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
         public function plugin_row_meta( $links, $file ) {
             $plugin_base_slug = plugin_basename( $this->cc->info[ 'plugin_file' ] );
             if ( $file == $plugin_base_slug ) {
+                if( ! empty($this->plugin_version_capability) && $this->plugin_version_capability > 10 ) {
+                    $meta_data = '?utm_source=paid_plugin&utm_medium=plugins&utm_campaign='.$this->info['plugin_name'];
+                } else {
+                    $meta_data = '?utm_source=free_plugin&utm_medium=plugins&utm_campaign='.$this->info['plugin_name'];
+                }
                 $row_meta = array(
                     'docs'    => '<a href="https://berocket.com/docs/plugin/' .
-                                 $this->cc->values[ 'premium_slug' ] . '" title="' .
+                                 $this->cc->values[ 'premium_slug' ] . $meta_data . '" title="' .
                                  __( 'View Plugin Documentation', 'BeRocket_domain' ) .
                                  '" target="_blank">' . __( 'Docs', 'BeRocket_domain' ) . '</a>',
                 );
-                if( ! empty($this->plugin_version_capability) && $this->plugin_version_capability > 10 ) {
-                    $row_meta['premium'] = '<a href="https://berocket.com/support/product/' . $this->cc->values[ 'premium_slug' ] .
+                if( ! empty($this->plugin_version_capability) && $this->plugin_version_capability == 3 ) {
+                    if( ! empty($this->cc->values[ 'free_slug' ]) ) {
+                        $row_meta['support'] = '<a href="https://wordpress.org/support/plugin/' . $this->cc->values[ 'free_slug' ] .
+                                 '/' . $meta_data . '" title="' . __( 'View Support Page', 'BeRocket_domain' ) .
+                                 '" target="_blank">' . __( 'Support', 'BeRocket_domain' ) . '</a>';
+                    }
+                } elseif( ! empty($this->plugin_version_capability) && $this->plugin_version_capability > 10 ) {
+                    $row_meta['premium'] = '<a href="https://berocket.com/support/product/' . $this->cc->values[ 'premium_slug' ] . $meta_data .
                                  '" title="' . __( 'View Premium Support Page', 'BeRocket_domain' ) .
                                  '" target="_blank">' . __( 'Premium Support', 'BeRocket_domain' ) . '</a>';
                 } else {
-                    $row_meta['premium'] = '<a href="https://berocket.com/product/' . $this->cc->values[ 'premium_slug' ] .
+                    $row_meta['premium'] = '<a href="https://berocket.com/product/' . $this->cc->values[ 'premium_slug' ] . $meta_data .
                                  '" title="' . __( 'View Premium Version Page', 'BeRocket_domain' ) .
                                  '" target="_blank">' . __( 'Premium Version', 'BeRocket_domain' ) . '</a>';
                 }
@@ -357,6 +370,40 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
             $options = $this->get_option();
             echo '<style>' . $options[ 'custom_css' ] . '</style>';
         }
+        public function set_scripts() {
+            $options = $this->get_option();
+            $javascript = br_get_value_from_array($options, array('javascript'));
+            $is_admin = current_user_can($this->option_page_capability());
+            if(is_array($javascript)) {
+                $html = '<script>';
+                foreach($javascript as $trigger => $script) {
+                    $function_name = strtolower($this->info['plugin_name'] . '_' . $trigger);
+                    $function_name = preg_replace("/[^a-z0-9_\s-]/", "", $function_name);
+                    $function_name = 'brjst_' . preg_replace("/[\s_-]+/", "_", $function_name);
+                    $html .= '
+                    function '.$function_name.'() {
+                        try {
+                            '.$script.'
+                        } catch(err){
+                    ';
+                    if( $is_admin ) {
+                        $html .= 'alert("You have some incorrect custom JavaScript code (Plugin: '.$this->info['full_name'].', Trigger: '.$trigger.')");
+                        console.log(err);';
+                    }
+                    $html .= '
+                        }
+                    };
+                    ';
+                    if( $trigger == 'load' ) {
+                        $html .='jQuery(document).ready('.$function_name.');';
+                    } else {
+                        $html .='jQuery(document).on("'.$trigger.'", '.$function_name.');';
+                    }
+                }
+                $html .= '</script>';
+                echo $html;
+            }
+        }
 
         /**
          * Function adding styles/scripts and settings to admin_init WordPress action
@@ -373,7 +420,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
             if( isset($this->plugin_version_capability) && $this->plugin_version_capability <= 5 ) {
                 berocket_admin_notices::generate_subscribe_notice();
                 if( empty($this->feature_list) || ! is_array($this->feature_list) || ! count($this->feature_list) ) {
-                    $products_info = $this->get_product_data_berocket();
+                    $products_info = $this->get_product_data_berocket($this->info['id']);
                     if( is_array($products_info) && isset($products_info['difference']) && is_array($products_info['difference']) ) {
                         $this->feature_list = $products_info['difference'];
                     }
@@ -734,28 +781,33 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
                 }
 
                 if( ! $setup_style['hide_header'] ) {
+                    if( ! empty($this->plugin_version_capability) && $this->plugin_version_capability > 10 ) {
+                        $meta_data = '?utm_source=paid_plugin&utm_medium=settings&utm_campaign='.$this->info['plugin_name'];
+                    } else {
+                        $meta_data = '?utm_source=free_plugin&utm_medium=settings&utm_campaign='.$this->info['plugin_name'];
+                    }
                     echo "
                         <header>
                             <div class='br_logo_white'>
-                                <a href='https://berocket.com/products/' title='BeRocket' target='_blank'><img src='" . ( plugins_url( 'assets/images/br_logo_white.png', __FILE__ ) ) . "' /></a>
+                                <a href='https://berocket.com/products/{$meta_data}' title='BeRocket' target='_blank'><img src='" . ( plugins_url( 'assets/images/br_logo_white.png', __FILE__ ) ) . "' /></a>
                             </div>
                             <nav class='premium'>";
                                 if( ! $setup_style['hide_header_links'] ) {
                                     $header_links = array(
                                         'documentation' => array(
                                             'text' => "<i class='fa fa-book'></i>",
-                                            'link' => apply_filters('brfr_docs_link_' . $setup_style['name_for_filters'], "https://berocket.com/docs/plugin/{$this->cc->values['premium_slug']}" )
+                                            'link' => apply_filters('brfr_docs_link_' . $setup_style['name_for_filters'], "https://berocket.com/docs/plugin/{$this->cc->values['premium_slug']}{$meta_data}" )
                                         )
                                     );
-                                    if( ! empty($this->plugin_version_capability) && $this->plugin_version_capability > 5 ) {
+                                    if( ! empty($this->plugin_version_capability) && $this->plugin_version_capability > 10 ) {
                                         $header_links['support'] = array(
                                             'text' => "<i class='fa fa-support'></i>",
-                                            'link' => apply_filters('brfr_support_link_' . $setup_style['name_for_filters'], "https://berocket.com/support/product/{$this->cc->values['premium_slug']}" )
+                                            'link' => apply_filters('brfr_support_link_' . $setup_style['name_for_filters'], "https://berocket.com/support/product/{$this->cc->values['premium_slug']}{$meta_data}" )
                                         );
                                     } elseif( ! empty($this->cc->values['free_slug']) ) {
                                         $header_links['support'] = array(
                                             'text' => "<i class='fa fa-support'></i>",
-                                            'link' => apply_filters('brfr_support_link_' . $setup_style['name_for_filters'], "https://wordpress.org/support/plugin/{$this->cc->values['free_slug']}" )
+                                            'link' => apply_filters('brfr_support_link_' . $setup_style['name_for_filters'], "https://wordpress.org/support/plugin/{$this->cc->values['free_slug']}{$meta_data}" )
                                         );
                                     }
                                     $header_links = apply_filters('brfr_header_links_' . $setup_style['name_for_filters'], $header_links);
@@ -794,7 +846,11 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
                         echo '</form>';
                     }
                     if( ! $setup_style['hide_additional_blocks'] ) {
-                        require_once( plugin_dir_path( __FILE__ ) . 'templates/premium.php');
+                        if ( file_exists( $this->info['plugin_dir'] . '/templates/premium.php' ) ) {
+                            require_once( $this->info['plugin_dir'] . '/templates/premium.php' );
+                        } else {
+                            require_once( plugin_dir_path( __FILE__ ) . 'templates/premium.php');
+                        }
                     }
                 echo '</div>';
                 echo '<div class="clear-both"></div>';

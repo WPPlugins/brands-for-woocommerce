@@ -21,14 +21,14 @@ if( ! class_exists('BeRocket_framework_feature_tab') ) {
             }
         }
         public function admin_menu() {
-            register_setting($this->values[ 'option_page' ].'_features', $this->values[ 'settings_name' ].'_features');
+            register_setting($this->values[ 'option_page' ].'_upgrade', $this->values[ 'settings_name' ].'_upgrade');
             if ( method_exists( 'BeRocket_updater', 'get_plugin_count' ) ) {
                 add_submenu_page(
                     'berocket_account',
-                    $this->info[ 'norm_name' ] . ' ' . __( 'Features', 'BeRocket_domain' ),
-                    __( 'Features', 'BeRocket_domain' ),
+                    __( 'Upgrade to Premium ', 'BeRocket_domain' ) . ' ' . $this->info[ 'norm_name' ] ,
+                    __( 'Upgrade', 'BeRocket_domain' ),
                     'manage_berocket',
-                    $this->values[ 'option_page' ].'_features',
+                    $this->values[ 'option_page' ].'_upgrade',
                     array( $this, 'option_form' )
                 );
 
@@ -39,12 +39,12 @@ if( ! class_exists('BeRocket_framework_feature_tab') ) {
         }
         public function option_form() {
             echo '<div class="wrap">';
-            echo '<h3>'.$this->info[ 'norm_name' ] . ' ' . __( 'Features', 'BeRocket_domain' ).'</h3>';
+            echo '<h3>' . __( 'Premium', 'BeRocket_domain' ) . ' ' . $this->info[ 'norm_name' ] . ' ' . __( 'Features', 'BeRocket_domain' ).'</h3>';
             include $this->FILE;
             echo '</div>';
         }
         public function menu_order_custom_post($compatibility) {
-            $compatibility[$this->values[ 'option_page' ].'_features'] = $this->values[ 'option_page' ];
+            $compatibility[$this->values[ 'option_page' ].'_upgrade'] = $this->values[ 'option_page' ];
             return $compatibility;
         }
     }
