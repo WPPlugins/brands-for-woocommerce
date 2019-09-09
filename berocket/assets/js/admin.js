@@ -439,9 +439,9 @@ function berocket_display_block_messages(element, next_elements) {
         jQuery('body').append(jQuery(html));
         jQuery("html, body").stop().animate({scrollTop:top - 50}, 500, 'swing');
         //Button to next and close
-        html = '<a href="#close" class="berocket_display_block_messages_close_button">Close</a>';
+        html = '<a href="#close" class="berocket_display_block_messages_close_button">'+berocket_framework_admin_text.wizard_close+'</a>';
         if( next_elements.length ) {
-            html += '<a href="#next" class="berocket_display_block_messages_next_button">Next</a>';
+            html += '<a href="#next" class="berocket_display_block_messages_next_button">'+berocket_framework_admin_text.wizard_next+'</a>';
         }
         if( typeof(element.text) == 'undefined' ) {
             jQuery('.berocket_display_block_messages_hide.inside').last().append(jQuery(html));

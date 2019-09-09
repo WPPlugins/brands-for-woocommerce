@@ -9,11 +9,14 @@ class BeRocket_product_brand_Widget extends WP_Widget
         'hide_empty'    => '1',
         'count'         => '',
         'orderby'       => 'name',
+        'order'         => 'asc',
         'slider'        => '',
         'padding'       => '3px',
         'border_color'  => '',
         'border_width'  => '',
         'imgh'          => '64',
+        'include'       => '',
+        'exclude'       => '',
     );
 	public function __construct() {
         parent::__construct("berocket_product_brand_widget", "WooCommerce Product Brands",
@@ -28,19 +31,8 @@ class BeRocket_product_brand_Widget extends WP_Widget
         $instance['title'] = apply_filters( 'widget_title', empty($instance['title']) ? '' : $instance['title'], $instance );
         $BeRocket_product_brand = BeRocket_product_brand::getInstance();
         $options = $BeRocket_product_brand->get_option();
-        set_query_var( 'title', $instance['title'] );
-        set_query_var( 'use_image', $instance['use_image'] );
-        set_query_var( 'use_name', $instance['use_name'] );
-        set_query_var( 'hide_empty', $instance['hide_empty'] );
-        set_query_var( 'orderby', $instance['orderby'] );
-        set_query_var( 'per_row', $instance['per_row'] );
-        set_query_var( 'count', $instance['count'] );
-        set_query_var( 'slider', $instance['slider'] );
-        set_query_var( 'padding', $instance['padding'] );
-        set_query_var( 'border_color', $instance['border_color'] );
-        set_query_var( 'border_width', $instance['border_width'] );
-        set_query_var( 'imgh', $instance['imgh'] );
-        set_query_var( 'args', $args );
+        $instance['args'] = $args;
+        set_query_var( 'brbrands_atts', $instance );
         ob_start();
         $BeRocket_product_brand->br_get_template_part( 'widget' );
         $content = ob_get_clean();

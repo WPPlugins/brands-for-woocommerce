@@ -319,14 +319,14 @@ if( ! function_exists( 'br_condition_builder' ) ) {
             $equal = $options['equal'];
         }
         $equal_list = array(
-            'equal' => __('Equal', 'BeRocket_products_label_domain'),
-            'not_equal' => __('Not equal', 'BeRocket_products_label_domain'),
+            'equal' => __('Equal', 'BeRocket_domain'),
+            'not_equal' => __('Not equal', 'BeRocket_domain'),
         );
         if( ! empty($extension['equal_less']) ) {
-            $equal_list['equal_less'] = __('Equal or less', 'BeRocket_products_label_domain');
+            $equal_list['equal_less'] = __('Equal or less', 'BeRocket_domain');
         }
         if( ! empty($extension['equal_more']) ) {
-            $equal_list['equal_more'] = __('Equal or more', 'BeRocket_products_label_domain');
+            $equal_list['equal_more'] = __('Equal or more', 'BeRocket_domain');
         }
         $html = '<select name="' . $name . '[equal]">';
         foreach($equal_list as $equal_slug => $equal_name) {

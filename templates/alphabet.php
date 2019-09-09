@@ -11,7 +11,9 @@ $atts = shortcode_atts( array(
             'column'    => '2',
             'imgw'      => '',
             'imgh'      => '64px',
+            'hide_empty'=> true
 		), $alphabet_atts );
+$args['hide_empty'] = ! empty($atts['hide_empty']);
 $terms = get_terms( 'berocket_brand', $args );
 $alphabet = array();
 if( !empty($terms) && is_array($terms) && count($terms) > 0 ) {
@@ -40,14 +42,14 @@ if( !empty($terms) && is_array($terms) && count($terms) > 0 ) {
         echo '<div class="br_brand_letter_element ', $additional_class, '">
             <a href="', get_term_link( $term->slug, 'berocket_brand' ), '">';
         $img_html = '';
-        if( @ $atts['image'] ) {
+        if( ! empty($atts['image']) ) {
             $image 	= get_term_meta( $term->term_id, 'brand_image_url', true );
             if( ! empty($image) ) {
                 $img_html = '<img src="' . $image . '" alt="' . $term->name . '" style="' . ( empty($atts['imgw']) ? '' : 'width:'.$atts['imgw'].';' ) . ( empty($atts['imgh']) ? '' : 'height:'.$atts['imgh'].';' ) . '">';
             }
         }
         $text_html = '';
-        if( @ $atts['text'] ) {
+        if( ! empty($atts['text']) ) {
             $text_html = '<span>' . $term->name . '</span>';
         }
         if( $atts['position'] == 2 ) {

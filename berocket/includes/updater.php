@@ -129,7 +129,7 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
                 if ( $item[ 0 ] == 'BeRocket' ) {
                     $BeRocket_item = $item;
                     continue;
-                } elseif ( $item[ 0 ] == 'Account Keys' ) {
+                } elseif ( $item[ 0 ] == __('Account Keys', 'BeRocket_domain') ) {
                     $account_keys_item = $item;
                     continue;
                 }
@@ -450,7 +450,7 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
         }
 
         public static function network_account_page() {
-            add_menu_page( 'BeRocket Account Settings', 'BeRocket Account', 'manage_berocket', 'berocket_account', array(
+            add_menu_page( __('BeRocket Account Settings', 'BeRocket_domain'), __('BeRocket Account', 'BeRocket_domain'), 'manage_berocket', 'berocket_account', array(
                     __CLASS__,
                     'account_form_network'
                 ), plugin_dir_url( __FILE__ ) . 'ico.png', '55.55' );
@@ -464,7 +464,7 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
         }
 
         public static function account_page() {
-            add_submenu_page( 'berocket_account', 'BeRocket Account Settings', 'Account Keys', 'manage_berocket_account', 'berocket_account', array(
+            add_submenu_page( 'berocket_account', __('BeRocket Account Settings', 'BeRocket_domain'), __('Account Keys', 'BeRocket_domain'), 'manage_berocket_account', 'berocket_account', array(
                     __CLASS__,
                     'account_form'
                 ) );
@@ -522,17 +522,17 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
                 $plugins_key = array();
             }
             ?>
-            <h2>BeRocket Account Settings</h2>
+            <h2><?php _e('BeRocket Account Settings', 'BeRocket_domain'); ?></h2>
             <div>
                 <table>
                     <tr>
-                        <td><h3>DEBUG MODE</h3></td>
+                        <td><h3><?php _e('DEBUG MODE', 'BeRocket_domain'); ?></h3></td>
                         <td colspan=3><label><input type="checkbox" name="BeRocket_account_option[debug_mode]"
                                                     value="1"<?php if ( ! empty( $options[ 'debug_mode' ] ) )
-                                    echo ' checked' ?>>Enable debug mode</label></td>
+                                    echo ' checked' ?>><?php _e('Enable debug mode', 'BeRocket_domain'); ?></label></td>
                     </tr>
                     <tr>
-                        <td><h3>Account key</h3></td>
+                        <td><h3><?php _e('Account key', 'BeRocket_domain'); ?></h3></td>
                         <td><input type="text" id="berocket_account_key" name="BeRocket_account_option[account_key]"
                                    size="50"
                                    value="<?php echo( empty( $options[ 'account_key' ] ) ? '' : $options[ 'account_key' ] ) ?>">
@@ -563,12 +563,12 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
                 </table>
             </div>
             <div class="berocket_test_result"></div>
-            <button type="submit" class="button">Save Changes</button>
+            <button type="submit" class="button"><?php _e('Save Changes', 'BeRocket_domain'); ?></button>
 
             <div class="berocket_debug_errors">
-                <h3>Errors</h3>
+                <h3><?php _e('Errors', 'BeRocket_domain'); ?></h3>
                 <div>
-                    Select plugin
+                    <?php _e('Select plugin', 'BeRocket_domain'); ?>
                     <select class="berocket_select_plugin_for_error">
                         <?php
                         foreach ( self::$plugin_info as $plugin ) {

@@ -22,7 +22,7 @@ class BeRocket_alphabet_brand_Widget extends WP_Widget
         $instance = wp_parse_args( (array) $instance, self::$defaults );
         $BeRocket_product_brand = BeRocket_product_brand::getInstance();
         $options = $BeRocket_product_brand->get_option();
-        set_query_var( 'alphabet_atts', @ $instance );
+        set_query_var( 'alphabet_atts', $instance );
         set_query_var( 'args', $args );
         ob_start();
         $BeRocket_product_brand->br_get_template_part( 'alphabet' );

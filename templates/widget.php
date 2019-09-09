@@ -1,16 +1,25 @@
-<?php if( $title ) echo $args['before_title'].$title.$args['after_title'];
+<?php 
+extract($brbrands_atts);
+if( $title ) echo $args['before_title'].$title.$args['after_title'];
 $args = array(
-    'hide_empty' => ( @ $hide_empty ? true : false ),
+    'taxonomy'      => 'berocket_brand',
+    'hide_empty'    => ! empty($hide_empty),
 );
 $BeRocket_product_brand = BeRocket_product_brand::getInstance();
 $options = $BeRocket_product_brand->get_option();
-if( ! empty( $count ) ) {
-    $args['number'] = $count;
+$options_args = array(
+    'number'    => 'count',
+    'orderby'   => 'orderby',
+    'order'     => 'order',
+    'include'   => 'include',
+    'exclude'   => 'exclude',
+);
+foreach($options_args as $to_var => $from_var) {
+    if( ! empty($brbrands_atts[$from_var]) ) {
+        $args[$to_var] = $brbrands_atts[$from_var];
+    }
 }
-if( ! empty( $orderby ) ) {
-    $args['orderby'] = $orderby;
-}
-$terms = get_terms( 'berocket_brand', $args );
+$terms = get_terms( $args );
 if( ! empty($terms) && is_array($terms) && count($terms) > 0 ) {
     $width = 100 / (int)$per_row;
     global $berocket_unique_value;
@@ -58,15 +67,21 @@ if( ! empty($terms) && is_array($terms) && count($terms) > 0 ) {
         }
         echo '<div data-slick=\'{"slidesToShow":'.$slider_col.',"slidesToScroll":' . ( empty($options['slider_slides_scroll']) ? $slider_col : $options['slider_slides_scroll'] ) . '}\' class="brcs_slider_brands br_brand_', $slider_rand, '">';
         foreach($terms as $term) {
+            $brand_link = get_term_link( $term, 'berocket_brand' );
+            if( is_wp_error($brand_link) ) {
+                $error_string = $brand_link->get_error_message();
+                echo '<div id="message" class="error"><p>' . $error_string . '</p></div>';
+                $brand_link = '#error_link';
+            }
             echo '<div class="br_widget_brand_element_slider">';
             if( $use_image ) {
                 $image 	= get_term_meta( $term->term_id, 'brand_image_url', true );
                 if( ! empty($image) ) {
-                    echo '<div class="brand_slider_image"><a href="', get_term_link( $term->slug, 'berocket_brand' ), '"><img src="', $image, '" alt="', $term->name, '"></a></div>';
+                    echo '<div class="brand_slider_image"><a href="', $brand_link, '"><img src="', $image, '" alt="', $term->name, '"></a></div>';
                 }
             }
             if( $use_name ) {
-                echo '<a href="', get_term_link( $term->slug, 'berocket_brand' ), '">', $term->name, '</a>';
+                echo '<a href="', $brand_link, '">', $term->name, '</a>';
             }
             echo '</div>';
         }
@@ -92,15 +107,21 @@ if( ! empty($terms) && is_array($terms) && count($terms) > 0 ) {
     } else {
         echo '<div class=" br_brand_', $slider_rand, '">';
         foreach($terms as $term) {
+            $brand_link = get_term_link( $term, 'berocket_brand' );
+            if( is_wp_error($brand_link) ) {
+                $error_string = $brand_link->get_error_message();
+                echo '<div id="message" class="error"><p>' . $error_string . '</p></div>';
+                $brand_link = '#error_link';
+            }
             echo '<div class="br_widget_brand_element" style="width:', ($width - 1), '%;float:left;margin-right: 1%;">';
             if( $use_image ) {
                 $image 	= get_term_meta( $term->term_id, 'brand_image_url', true );
                 if( ! empty($image) ) {
-                    echo '<a class="brand_image_link" href="', get_term_link( $term->slug, 'berocket_brand' ), '"><img src="', $image, '" alt="', $term->name, '"', ( empty($imgh) ? '' : ' style="max-height:'.$imgh.'px;"' ), '></a>';
+                    echo '<a class="brand_image_link" href="', $brand_link, '"><img src="', $image, '" alt="', $term->name, '"', ( empty($imgh) ? '' : ' style="max-height:'.$imgh.'px;"' ), '></a>';
                 }
             }
             if( $use_name ) {
-                echo '<a href="', get_term_link( $term->slug, 'berocket_brand' ), '">', $term->name, '</a>';
+                echo '<a href="', $brand_link, '">', $term->name, '</a>';
             }
             echo '</div>';
         }

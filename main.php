@@ -861,71 +861,84 @@ class BeRocket_product_brand extends BeRocket_Framework {
             <td>
                 <ul class="br_shortcode_info">
                     <li>
-                        <strong>[brands_list]</strong> - list of brands
+                        <strong>[brands_list]</strong> - '.__("list of brands", 'brands-for-woocommerce').'
                         <ul>
-                            <li>use_image - display brand image(1 or 0)</li>
-                            <li>use_name - display brand name(1 or 0)</li>
-                            <li>per_row - Count of columns for brands list(count of brand per slider)</li>
-                            <li>hide_empty - Hide brands without products(1 or 0)</li>
-                            <li>count - maximum number of brand</li>
-                            <li>slider - is this slider with brands(1 or 0)</li>
-                            <li>padding - padding around image and name(Default: 3px)</li>
-                            <li>border_color - border color in HEX(#FFFFFF - white, #000000 - black)</li>
-                            <li>border_width - border width in pixels</li>
-                            <li></li>
-                        </ul>
-                    </li>
-                    <li>
-                        <strong>[brands_by_name]</strong> - brands list by name
-                        <ul>
-                            <li>image - display brand image</li>
-                            <li>text - display brand name</li>
-                            <li>style - "vertical" or "horizontal" position of elements</li>
-                            <li>position - image and name position for brand
+                            <li><i>title</i> - '.__("title text before brand list", 'brands-for-woocommerce').'</li>
+                            <li><i>use_image</i> - '.__("display brand image(1 or 0)", 'brands-for-woocommerce').'</li>
+                            <li><i>use_name</i> - '.__("display brand name(1 or 0)", 'brands-for-woocommerce').'</li>
+                            <li><i>per_row</i> - '.__("Count of columns for brands list(count of brand per slider)", 'brands-for-woocommerce').'</li>
+                            <li><i>hide_empty</i> - '.__("Hide brands without products(1 or 0)", 'brands-for-woocommerce').'</li>
+                            <li><i>count</i> - '.__("maximum number of brand", 'brands-for-woocommerce').'</li>
+                            <li><i>slider</i> - '.__("is this slider with brands(1 or 0)", 'brands-for-woocommerce').'</li>
+                            <li><i>padding</i> - '.__("padding around image and name(Default: 3px)", 'brands-for-woocommerce').'</li>
+                            <li><i>border_color</i> - '.__("border color in HEX(#FFFFFF - white, #000000 - black)", 'brands-for-woocommerce').'</li>
+                            <li><i>border_width</i> - '.__("border width in pixels", 'brands-for-woocommerce').'</li>
+                            <li><i>orderby</i> - '.__("sort brands", 'brands-for-woocommerce').'
                                 <ul>
-                                    <li>1 - Name after image</li>
-                                    <li>2 - Name before image</li>
-                                    <li>3 - Name under image</li>
-                                    <li>4 - Show only on letter click</li>
+                                    <li><i>name</i> - '.__("Order by brand name", 'brands-for-woocommerce').'</li>
+                                    <li><i>count</i> - '.__("Order by brand product count", 'brands-for-woocommerce').'</li>
+                                    <li><i>slug</i> - '.__("Order by brand slug", 'brands-for-woocommerce').'</li>
+                                    <li><i>description</i> - '.__("Order by brand description", 'brands-for-woocommerce').'</li>
                                 </ul>
                             </li>
-                            <li>column - Count of columns for brands list</li>
-                            <li>imgw - image width(Default: 64px)</li>
-                            <li>imgh - image height</li>
+                            <li><i>order</i> - '.__("ascending(asc) or descending(desc) order", 'brands-for-woocommerce').'</li>
+                            <li><i>imgh</i> - '.__("brand image height, number(Default: 64)", 'brands-for-woocommerce').'</li>
+                            <li><i>include</i> - '.__("brand ids list that will be displayed(Example: [brands_list include='45,47,52,61'])", 'brands-for-woocommerce').'</li>
+                            <li><i>exclude</i> - '.__("brand ids list that will be excluded(Example: [brands_list exclude='45,47,52,61'])", 'brands-for-woocommerce').'</li>
                         </ul>
                     </li>
                     <li>
-                        <strong>[brands_products]</strong> - product list by brand id
+                        <strong>[brands_by_name]</strong> - '.__("brands list by name", 'brands-for-woocommerce').'
                         <ul>
-                            <li><i>brand_id</i> - brand ID(s). One or more brand ID(Example: 12,34,35)</li>
-                            <li><i>brand_slug</i> - brand slug(s). One or more brand slug name(Example: brand1,brand2,brand3)</li>
-                            <li><i>Use only one option brand_id or brand_slug</li>
-                            <li><i>columns</i> - count of columns for product list. Can doesn\'t work with some theme or plugin</li>
-                            <li><i>orderby</i> - order products by this field(title, name, date, modified)
+                            <li>image - '.__("display brand image", 'brands-for-woocommerce').'</li>
+                            <li>text - '.__("display brand name", 'brands-for-woocommerce').'</li>
+                            <li>style - '.__('"vertical" or "horizontal" position of elements', 'brands-for-woocommerce').'</li>
+                            <li>position - '.__("image and name position for brand", 'brands-for-woocommerce').'
                                 <ul>
-                                    <li><i>title</i> - Order by title</li>
-                                    <li><i>name</i> - Order by post name (post slug)</li>
-                                    <li><i>date</i> - Order by date</li>
-                                    <li><i>modified</i> - Order by last modified date</li>
-                                    <li><i>rand</i> - Random order</li>
+                                    <li>1 - '.__("Name after image", 'brands-for-woocommerce').'</li>
+                                    <li>2 - '.__("Name before image", 'brands-for-woocommerce').'</li>
+                                    <li>3 - '.__("Name under image", 'brands-for-woocommerce').'</li>
+                                    <li>4 - '.__("Show only on letter click", 'brands-for-woocommerce').'</li>
                                 </ul>
                             </li>
-                            <li><i>order</i> - ascending(asc) or descending(desc) order</li>
+                            <li>column - '.__("Count of columns for brands list", 'brands-for-woocommerce').'</li>
+                            <li>imgw - '.__("image width(Default: 64px)", 'brands-for-woocommerce').'</li>
+                            <li>imgh - '.__("image height", 'brands-for-woocommerce').'</li>
+                            <li>hide_empty - '.__("remove brands without products(1 - remove, 0 - leave)", 'brands-for-woocommerce').'</li>
                         </ul>
                     </li>
                     <li>
-                        <strong>[brands_info]</strong> - brand information
+                        <strong>[brands_products]</strong> - '.__("product list by brand id", 'brands-for-woocommerce').'
                         <ul>
-                            <li>id - brand ID(optionaly)</li>
-                            <li>type - type of information(name, image or description)</li>
+                            <li><i>brand_id</i> - '.__("brand ID(s). One or more brand ID(Example: 12,34,35)", 'brands-for-woocommerce').'</li>
+                            <li><i>brand_slug</i> - '.__("brand slug(s). One or more brand slug name(Example: brand1,brand2,brand3)", 'brands-for-woocommerce').'</li>
+                            <li>'.__("Use only one option brand_id or brand_slug", 'brands-for-woocommerce').'</li>
+                            <li><i>columns</i> - '.__("count of columns for product list. Can doesn\'t work with some theme or plugin", 'brands-for-woocommerce').'</li>
+                            <li><i>orderby</i> - '.__("order products by this field(title, name, date, modified)", 'brands-for-woocommerce').'
+                                <ul>
+                                    <li><i>title</i> - '.__("Order by title", 'brands-for-woocommerce').'</li>
+                                    <li><i>name</i> - '.__("Order by post name (post slug)", 'brands-for-woocommerce').'</li>
+                                    <li><i>date</i> - '.__("Order by date", 'brands-for-woocommerce').'</li>
+                                    <li><i>modified</i> - '.__("Order by last modified date", 'brands-for-woocommerce').'</li>
+                                    <li><i>rand</i> - '.__("Random order", 'brands-for-woocommerce').'</li>
+                                </ul>
+                            </li>
+                            <li><i>order</i> - '.__("ascending(asc) or descending(desc) order", 'brands-for-woocommerce').'</li>
                         </ul>
                     </li>
                     <li>
-                        <strong>[brands_product_thumbnail]</strong> - brand image for product page
+                        <strong>[brands_info]</strong> - '.__("brand information", 'brands-for-woocommerce').'
                         <ul>
-                            <li>post_id - product id(optionaly)</li>
-                            <li>width - image width(Default: 35%)</li>
-                            <li>height - image height(optionaly)</li>
+                            <li>id - '.__("brand ID(optionaly)", 'brands-for-woocommerce').'</li>
+                            <li>type - '.__("type of information(name, image or description)", 'brands-for-woocommerce').'</li>
+                        </ul>
+                    </li>
+                    <li>
+                        <strong>[brands_product_thumbnail]</strong> - '.__("brand image for product page", 'brands-for-woocommerce').'
+                        <ul>
+                            <li>post_id - '.__("product id(optionaly)", 'brands-for-woocommerce').'</li>
+                            <li>width - '.__("image width(Default: 35%)", 'brands-for-woocommerce').'</li>
+                            <li>height - '.__("image height(optionaly)", 'brands-for-woocommerce').'</li>
                         </ul>
                     </li>
                 </ul>

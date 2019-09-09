@@ -34,7 +34,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
     include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
     load_plugin_textdomain('BeRocket_domain', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/');
     class BeRocket_Framework {
-        public static $framework_version = '2.5.3';
+        public static $framework_version = '2.5.4';
         public static $settings_name = '';
         public $addons;
         public $libraries;
@@ -432,6 +432,14 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
                 plugins_url( 'assets/js/admin.js', __FILE__ ),
                 array( 'jquery' ),
                 $this->cc->info[ 'version' ]
+            );
+            wp_localize_script(
+                'berocket_framework_admin',
+                'berocket_framework_admin_text',
+                array(
+                    'wizard_next'  => __('Next', 'BeRocket_domain'),
+                    'wizard_close' => __('Close', 'BeRocket_domain'),
+                )
             );
 
             wp_register_style(

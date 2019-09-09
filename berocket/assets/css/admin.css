@@ -1501,3 +1501,9 @@
 .account_key_send.br_framework_settings .button.tiny-button {
     margin: 0;
 }
+.wp-list-table .berocket_disabled_post {
+    opacity:0.5;
+}
+.wp-list-table .berocket_disabled_post:hover {
+    opacity: 0.8;
+}
