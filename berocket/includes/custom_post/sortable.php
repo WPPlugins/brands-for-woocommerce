@@ -17,6 +17,7 @@ if ( ! class_exists('BeRocket_custom_post_sortable_addon_class') ) {
             add_action('berocket_custom_post_'.$this->post_name.'_admin_init_only', array($this, 'jquery_sortable_for_posts'));
         }
         public function sortable_admin_init() {
+            $this->custom_post->get_custom_posts();
             add_action( 'pre_get_posts', array($this, 'sortable_get_posts') );
             if( ! empty($_POST['braction']) && $_POST['braction'] == 'berocket_custom_post_sortable' ) {
                 $this->sortable_change();

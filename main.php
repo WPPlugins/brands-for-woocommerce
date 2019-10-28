@@ -235,7 +235,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
         }
         $term = $terms[0];
         ob_start();
-        do_action('brands_info_before', $term, $atts);
+        do_action('product_brands_info_before', $term, $atts);
         $image 	= get_term_meta( $term->term_id, 'brand_image_url', true );
         foreach($values as $value) {
             if( $value == 'name' ) {
@@ -246,9 +246,9 @@ class BeRocket_product_brand extends BeRocket_Framework {
                 echo '<div class="br_brand_description">', term_description($term), '</div>';
             }
         }
-        do_action('brands_info_after', $term, $atts);
+        do_action('product_brands_info_after', $term, $atts);
         $return = ob_get_clean();
-        return apply_filters('shortcode_brands_info_return', $return, $term, $atts);
+        return apply_filters('shortcode_product_brands_info_return', $return, $term, $atts);
     }
     public function brands_by_name_shortcode($atts = array()) {
         set_query_var( 'alphabet_atts', @ $atts );
@@ -941,6 +941,18 @@ class BeRocket_product_brand extends BeRocket_Framework {
                             <li>height - '.__("image height(optionaly)", 'brands-for-woocommerce').'</li>
                         </ul>
                     </li>
+                    <li>
+                        <strong>[product_brands_info]</strong> - '.__("single brand info for single product", 'brands-for-woocommerce').'
+                        <ul>
+                            <li><i>product_id</i> - '.__("product ID. On single product page can get it automatically", 'brands-for-woocommerce').'</li>
+                            <li><i>type</i> - '.__("data to display(name, image, description)", 'brands-for-woocommerce').'
+                                <ul>
+                                    <li><i>name</i> - '.__("Brand name", 'brands-for-woocommerce').'</li>
+                                    <li><i>image</i> - '.__("Brand image", 'brands-for-woocommerce').'</li>
+                                    <li><i>description</i> - '.__("Brand description", 'brands-for-woocommerce').'</li>
+                                </ul>
+                            </li>
+                        </ul>
                 </ul>
             </td>';
         return $html;

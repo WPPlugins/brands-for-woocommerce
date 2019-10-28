@@ -4,8 +4,8 @@ Contributors: dholovnia, berocket
 Donate link: https://berocket.com/?utm_source=wordpress_org&utm_medium=donate&utm_campaign=product_brand
 Tags: brands, manufacturer, supplier, product brand, brands for product, woocommerce brands, woocommerce manufaturer, woocommerce supplier, wc brands, wc product brands, wc showcase brands, brand page, widget, plugin, brands plugin, brands widget, brands slider, slider with brands, showcase brands, page for brands, brands page plugin, brands images show, berocket, berocket brands for woocommerce
 Requires at least: 4.0
-Tested up to: 5.2.3
-Stable tag: 3.5.1
+Tested up to: 5.2.4
+Stable tag: 3.5.1.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,6 +88,10 @@ If none of the previous listed actions helps you solve the problem, then, submit
 ---
 
 == Changelog ==
+
+= 3.5.1.1 =
+* Fix - Brands sorting for shortcode brands_by_name
+* Fix - Display empty div for brands, that do not have image or text
 
 = 3.5.1 =
 * Enhancement - New options include,exclude in shortcode

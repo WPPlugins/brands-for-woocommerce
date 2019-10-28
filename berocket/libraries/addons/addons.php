@@ -29,9 +29,10 @@ if( ! class_exists('BeRocket_framework_addons') ) {
             ), 10, 2 );
         }
         function load_addons() {
+            $addons_exist = $this->get_addons();
             if( ! empty($this->options['addons']) && is_array($this->options['addons']) ) {
                 foreach($this->options['addons'] as $addon) {
-                    if( file_exists($this->info['plugin_dir'].'/addons'.$addon) ) {
+                    if( ! empty($addon) && in_array($addon, $addons_exist) && file_exists($this->info['plugin_dir'].'/addons'.$addon) ) {
                         include_once($this->info['plugin_dir'].'/addons'.$addon);
                     }
                 }

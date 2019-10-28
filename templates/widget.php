@@ -21,7 +21,8 @@ foreach($options_args as $to_var => $from_var) {
 }
 $terms = get_terms( $args );
 if( ! empty($terms) && is_array($terms) && count($terms) > 0 ) {
-    $width = 100 / (int)$per_row;
+    $per_row = (int)$per_row;
+    $width = 100 / $per_row;
     global $berocket_unique_value;
     $berocket_unique_value++;
     $slider_rand = $berocket_unique_value;
@@ -105,7 +106,7 @@ if( ! empty($terms) && is_array($terms) && count($terms) > 0 ) {
         }
         echo '</style>';
     } else {
-        echo '<div class=" br_brand_', $slider_rand, '">';
+        ob_start();
         foreach($terms as $term) {
             $brand_link = get_term_link( $term, 'berocket_brand' );
             if( is_wp_error($brand_link) ) {
@@ -113,7 +114,7 @@ if( ! empty($terms) && is_array($terms) && count($terms) > 0 ) {
                 echo '<div id="message" class="error"><p>' . $error_string . '</p></div>';
                 $brand_link = '#error_link';
             }
-            echo '<div class="br_widget_brand_element" style="width:', ($width - 1), '%;float:left;margin-right: 1%;">';
+            ob_start();
             if( $use_image ) {
                 $image 	= get_term_meta( $term->term_id, 'brand_image_url', true );
                 if( ! empty($image) ) {
@@ -123,24 +124,37 @@ if( ! empty($terms) && is_array($terms) && count($terms) > 0 ) {
             if( $use_name ) {
                 echo '<a href="', $brand_link, '">', $term->name, '</a>';
             }
+            $brand_link_html = ob_get_clean();
+            if( ! empty($brand_link_html) ) {
+                echo '<div class="br_widget_brand_element" style="width:', ($width - 1), '%;float:left;margin-right: 1%;">';
+                echo $brand_link_html;
+                echo '</div>';
+            }
+        }
+        $brands_list_html = ob_get_clean();
+        if( ! empty($brands_list_html) ) {
+            echo '<div class="br_brand_', $slider_rand, '">';
+            echo $brands_list_html;
             echo '</div>';
+            if( substr($border_color, 0, 1) != '#' ) {
+                $border_color = '#'.$border_color;
+            }
+            echo '<style>.br_brand_', $slider_rand, ' .br_widget_brand_element{
+                padding:', $padding, ';
+                box-sizing: border-box;
+                ', ( ( ! empty ($border_color) && ! empty ($border_width) ) ? 'border: ' . $border_width . 'px solid ' . $border_color : '' ), '!important;
+            }
+            .br_brand_', $slider_rand, ' .br_widget_brand_element:nth-child('.$per_row.'n + 1) {
+                clear: left;
+            }';
+            if( ! empty($imgh) ) {
+                echo '.br_brand_', $slider_rand, ' .brand_image_link{
+                    display: inline-block;
+                    height: ', $imgh, 'px;';
+            }
+            echo '</style>';
+            echo '<div style="clear:both;"></div>';
         }
-        echo '</div>';
-        if( substr($border_color, 0, 1) != '#' ) {
-            $border_color = '#'.$border_color;
-        }
-        echo '<style>.br_brand_', $slider_rand, ' .br_widget_brand_element{
-            padding:', $padding, ';
-            box-sizing: border-box;
-            ', ( ( ! empty ($border_color) && ! empty ($border_width) ) ? 'border: ' . $border_width . 'px solid ' . $border_color : '' ), '!important;
-        }';
-        if( ! empty($imgh) ) {
-            echo '.br_brand_', $slider_rand, ' .brand_image_link{
-                display: inline-block;
-                height: ', $imgh, 'px;';
-        }
-        echo '</style>';
-        echo '<div style="clear:both;"></div>';
     }
 }
 ?>

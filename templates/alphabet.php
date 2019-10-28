@@ -2,6 +2,7 @@
 $args = array(
     'hide_empty'    => true,
     'orderby'       => 'name',
+    'order'         => 'ASC'
 );
 $atts = shortcode_atts( array(
 			'image'     => '',
@@ -14,9 +15,18 @@ $atts = shortcode_atts( array(
             'hide_empty'=> true
 		), $alphabet_atts );
 $args['hide_empty'] = ! empty($atts['hide_empty']);
+$args['orderby']    = (empty($atts['orderby']) ? $args['orderby'] : $atts['orderby']);
+$args['order']      = (empty($atts['order']) ? $args['order'] : $atts['order']);
+
 $terms = get_terms( 'berocket_brand', $args );
 $alphabet = array();
 if( !empty($terms) && is_array($terms) && count($terms) > 0 ) {
+    $terms_sort = wp_list_pluck($terms, 'name');
+    $terms_sort2 = array_keys($terms);
+    foreach($terms_sort as &$term_sort) {
+        $term_sort = strtoupper(substr($term_sort,0,1));
+    }
+    array_multisort($terms_sort, SORT_ASC, SORT_STRING, $terms_sort2, $terms);
     ob_start();
     global $berocket_unique_value;
     $berocket_unique_value++;

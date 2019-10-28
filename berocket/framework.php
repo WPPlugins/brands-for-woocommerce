@@ -27,6 +27,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
     require_once( plugin_dir_path( __FILE__ ) . 'includes/updater.php');
     require_once( plugin_dir_path( __FILE__ ) . 'includes/widget.php');
     require_once( plugin_dir_path( __FILE__ ) . 'includes/admin_notices.php');
+    require_once( plugin_dir_path( __FILE__ ) . 'includes/information_notices.php');
     require_once( plugin_dir_path( __FILE__ ) . 'includes/custom_post.php');
     require_once( plugin_dir_path( __FILE__ ) . 'includes/conditions.php');
     require_once( plugin_dir_path( __FILE__ ) . 'includes/plugin-variation.php');
@@ -34,7 +35,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
     include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
     load_plugin_textdomain('BeRocket_domain', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/');
     class BeRocket_Framework {
-        public static $framework_version = '2.5.4';
+        public static $framework_version = '2.5.5.3';
         public static $settings_name = '';
         public $addons;
         public $libraries;
@@ -368,7 +369,8 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
          */
         public function set_styles() {
             $options = $this->get_option();
-            echo '<style>' . $options[ 'custom_css' ] . '</style>';
+            $custom_css = berocket_sanitize_array($options[ 'custom_css' ]);
+            echo '<style>' . $custom_css . '</style>';
         }
         public function set_scripts() {
             $options = $this->get_option();
@@ -953,6 +955,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
          */
         public function sanitize_option( $input ) {
             $new_input = $this->recursive_array_set( $this->cc->defaults, $input );
+            $new_input = berocket_sanitize_array($new_input);
             return apply_filters('brfr_sanitize_option_' . $this->cc->info[ 'plugin_name' ], $new_input, $input, $this->cc->defaults);
         }
 
