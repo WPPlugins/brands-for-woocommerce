@@ -413,7 +413,6 @@ class BeRocket_product_brand extends BeRocket_Framework {
 
         $options = $this->get_option();
         wp_enqueue_script("jquery");
-        wp_register_style( 'font-awesome', plugins_url( 'css/font-awesome.min.css', __FILE__ ) );
         wp_register_style( 'berocket_slick_slider', plugins_url( 'css/slick.css', __FILE__ ) );
         wp_register_script( 'berocket_slick_slider_js', plugins_url( 'js/slick.min.js', __FILE__ ), array( 'jquery' ) );
         wp_register_style( 'berocket_product_brand_style', 
