@@ -35,7 +35,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
     include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
     load_plugin_textdomain('BeRocket_domain', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/');
     class BeRocket_Framework {
-        public static $framework_version = '2.5.5.3';
+        public static $framework_version = '2.5.5.4';
         public static $settings_name = '';
         public $addons;
         public $libraries;
@@ -799,7 +799,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
                     echo "
                         <header>
                             <div class='br_logo_white'>
-                                <a href='https://berocket.com/products/{$meta_data}' title='BeRocket' target='_blank'><img src='" . ( plugins_url( 'assets/images/br_logo_white.png', __FILE__ ) ) . "' /></a>
+                                <a href='https://berocket.com/products/{$meta_data}' title='BeRocket' target='_blank'><img src='" . ( plugins_url( 'assets/images/br_logo_white.webp', __FILE__ ) ) . "' /></a>
                             </div>
                             <nav class='premium'>";
                                 if( ! $setup_style['hide_header_links'] ) {
@@ -956,6 +956,7 @@ if( ! class_exists( 'BeRocket_Framework' ) ) {
         public function sanitize_option( $input ) {
             $new_input = $this->recursive_array_set( $this->cc->defaults, $input );
             $new_input = berocket_sanitize_array($new_input);
+            wp_cache_delete( $this->cc->values[ 'settings_name' ], 'berocket_framework_option' );
             return apply_filters('brfr_sanitize_option_' . $this->cc->info[ 'plugin_name' ], $new_input, $input, $this->cc->defaults);
         }
 

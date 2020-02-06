@@ -779,7 +779,7 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
                 'html'  => 'Subscribe to get latest BeRocket news and updates, plugin recommendations and configuration help, promotional email with discount codes.',
                 'subscribe'  => true,
                 'image'  => array(
-                    'local' => plugin_dir_url( __FILE__ ) . '../assets/images/ad_white_on_orange.png',
+                    'local' => plugin_dir_url( __FILE__ ) . '../assets/images/ad_white_on_orange.webp',
                 ),
             ));
         }
@@ -835,7 +835,7 @@ if( ! class_exists( 'berocket_admin_notices_rate_stars' ) ) {
                                 data-prevent="0" 
                                 data-function="berocket_rate_star_close_notice"
                                 data-later="0" 
-                                data-thanks_html=\'<img src="'.plugin_dir_url( __FILE__ ).'../assets/images/Thank-you.png"><h3 class="berocket_thank_you_rate_us">'.__('Each good feedback is very important for plugin growth', 'BeRocket_domain').'</h3>\'
+                                data-thanks_html=\'<picture><source type="image/webp" srcset="'.plugin_dir_url( __FILE__ ).'../assets/images/Thank-you.webp" alt="Feature Request"><img src="https://berocket.com/images/plugin/Thank-you.png" style="width: 100%;" alt="Feature Request"></picture><h3 class="berocket_thank_you_rate_us">'.__('Each good feedback is very important for plugin growth', 'BeRocket_domain').'</h3>\'
                                 href="https://wordpress.org/support/plugin/'.$plugin['free_slug'].'/reviews/?filter=5#new-post" 
                                 target="_blank">'.__('Ok, you deserved it', 'BeRocket_domain').'</a>
                             <span class="brfirts"> | </span>
@@ -977,7 +977,7 @@ if( ! class_exists( 'berocket_admin_notices_rate_stars' ) ) {
                                 data-prevent="0" 
                                 data-later="0" 
                                 data-function="berocket_rate_star_close_notice"
-                                data-thanks_html=\'<img src="'.plugin_dir_url( __FILE__ ).'../assets/images/Thank-you.png"><h3 class="berocket_thank_you_rate_us">'.__('Each good feedback is very important for plugin growth', 'BeRocket_domain').'</h3>\'
+                                data-thanks_html=\'<picture><source type="image/webp" srcset="'.plugin_dir_url( __FILE__ ).'../assets/images/Thank-you.webp" alt="Feature Request"><img src="https://berocket.com/images/plugin/Thank-you.png" style="width: 100%;" alt="Feature Request"></picture><h3 class="berocket_thank_you_rate_us">'.__('Each good feedback is very important for plugin growth', 'BeRocket_domain').'</h3>\'
                                 href="https://wordpress.org/support/plugin/'.$plugin['free_slug'].'/reviews/?filter=5#new-post" 
                                 target="_blank">'.__('Ok, you deserved it', 'BeRocket_domain').'</a>
                                 <p>'.__('Support the plugin by setting good feedback.<br>We really need this.', 'BeRocket_domain').'</p>
@@ -1429,9 +1429,17 @@ if( ! class_exists( 'berocket_admin_notices_rate_stars' ) ) {
                     $meta_data = '?utm_source=free_plugin&utm_medium=plugins&utm_campaign='.$plugin['plugin_name'];
                     $html .= '
                     <div class="berocket_feature_request berocket-feature-request berocket-feature-request-'.$plugin['id'].'">
-                        <a class="berocket_feature_request_button" href="#feature_request"><img src="'.plugin_dir_url( __FILE__ ).'../assets/images/Feature-request.png" alt="Feature Request"></a>
+                        <a class="berocket_feature_request_button" href="#feature_request">
+                            <picture>
+                                <source type="image/webp" srcset="'.plugin_dir_url( __FILE__ ).'../assets/images/Feature-request.webp" alt="Feature Request">
+                                <img src="https://berocket.com/images/plugin/Feature-request.png" style="width: 100%;" alt="Feature Request">
+                            </picture>
+                        </a>
                         <div class="berocket_feature_request_form" style="display: none;">
-                            <img src="'.plugin_dir_url( __FILE__ ).'../assets/images/Feature-request-form-title.png" alt="Feature Request">
+                            <picture>
+                                <source type="image/webp" srcset="'.plugin_dir_url( __FILE__ ).'../assets/images/Feature-request-form-title.webp" alt="Feature Request">
+                                <img src="https://berocket.com/images/plugin/Feature-request-form-title.png" style="width: 100%;" alt="Feature Request">
+                            </picture>
                             <form class="berocket_feature_request_inside">
                                 <input name="brfeature_plugin" type="hidden" value="'.$plugin['id'].'">
                                 <input name="brfeature_title" placeholder="'.__('Feature Title', 'BeRocket_domain').'">
@@ -1442,7 +1450,10 @@ if( ! class_exists( 'berocket_admin_notices_rate_stars' ) ) {
                             <div style="margin-bottom: 10px;">* <small>This form will be sended to <a target="_blank" href="https://berocket.com' . $meta_data . '">berocket.com</a></small></div>
                         </div>
                         <div class="berocket_feature_request_thanks" style="display: none;">
-                            <img src="'.plugin_dir_url( __FILE__ ).'../assets/images/Thank-you.png">';
+                            <picture>
+                                <source type="image/webp" srcset="'.plugin_dir_url( __FILE__ ).'../assets/images/Thank-you.webp" alt="Feature Request">
+                                <img src="https://berocket.com/images/plugin/Thank-you.png" style="width: 100%;" alt="Feature Request">
+                            </picture>';
                     if( empty($disabled[$plugin_id]) || $disabled[$plugin_id]['time'] != 0 ) {
                         $html .= '
                         <div class="berocket_feature_request_rate berocket-rate-stars-plugin-feature-'.$plugin_id.'">
@@ -1454,7 +1465,7 @@ if( ! class_exists( 'berocket_admin_notices_rate_stars' ) ) {
                                 data-prevent="0" 
                                 data-later="0" 
                                 data-function="berocket_rate_star_close_notice"
-                                data-thanks_html=\'<img src="'.plugin_dir_url( __FILE__ ).'../assets/images/Thank-you.png"><h3 class="berocket_thank_you_rate_us">'.__('Each good feedback is very important for plugin growth', 'BeRocket_domain').'</h3>\'
+                                data-thanks_html=\'<picture><source type="image/webp" srcset="'.plugin_dir_url( __FILE__ ).'../assets/images/Thank-you.webp" alt="Feature Request"><img src="https://berocket.com/images/plugin/Thank-you.png" style="width: 100%;" alt="Feature Request"></picture><h3 class="berocket_thank_you_rate_us">'.__('Each good feedback is very important for plugin growth', 'BeRocket_domain').'</h3>\'
                                 href="https://wordpress.org/support/plugin/'.$plugin['free_slug'].'/reviews/?filter=5#new-post" 
                                 target="_blank">'.__('This plugin deserves 5 stars', 'BeRocket_domain').'</a></li>
                             <li><a class="berocket_rate_next_time brsecond" 

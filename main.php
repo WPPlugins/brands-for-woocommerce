@@ -406,7 +406,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
     public function init () {
         global $woocommerce;
 
-        add_filter( 'woocommerce_coupon_is_valid', array( $this, 'validate_coupon' ), null, 2 );
+        add_filter( 'woocommerce_coupon_is_valid', array( $this, 'validate_coupon' ), 10, 3 );
         add_filter( 'woocommerce_coupon_get_discount_amount', array( $this, 'apply_discount' ), null, 5 );
 
         parent::init();
@@ -421,7 +421,16 @@ class BeRocket_product_brand extends BeRocket_Framework {
             BeRocket_product_brand_version );
         wp_enqueue_style( 'berocket_product_brand_style' );
     }
-    public function validate_coupon($valid, $coupon) {
+    function wc_get_product_brand_ids( $product_id ) {
+        $product_brands = wc_get_product_term_ids( $product_id, 'berocket_brand' );
+
+        foreach ( $product_brands as $product_cat ) {
+            $product_brands = array_merge( $product_brands, get_ancestors( $product_cat, 'berocket_brand' ) );
+        }
+
+        return $product_brands;
+    }
+    function wc_get_brands_for_coupon( &$coupon ) {
 		if ( ! isset( $coupon->in_brands ) && ! isset( $coupon->ex_brands ) ) {
             $in_brands = get_post_meta( $coupon->get_id(), 'berocket_brand', true );
             $ex_brands = get_post_meta( $coupon->get_id(), 'exclude_berocket_brand', true );
@@ -431,70 +440,50 @@ class BeRocket_product_brand extends BeRocket_Framework {
             $in_brands = $coupon->in_brands;
             $ex_brands = $coupon->ex_brands;
         }
-        $is_in_brands = ! empty($in_brands) && is_array($in_brands) && count($in_brands) > 0;
-        $is_ex_brands = ! empty($ex_brands) && is_array($ex_brands) && count($ex_brands) > 0;
-        if ( ! $is_in_brands && ! $is_ex_brands ) {
-            return $valid;
-        }
-        if( ! WC()->cart->is_empty() ) {
-            $in_products_match = 0;
-            $ex_products_match = 0;
-            foreach(WC()->cart->get_cart() as $item) {
-                $product_brands = wp_get_post_terms( $item['product_id'], 'berocket_brand', array( 'fields' => 'ids' ) );
-                if( $is_in_brands ) {
-                    $is_contain = count(array_intersect($product_brands, $in_brands));
-                    if ($is_contain) {
-                        $in_products_match++;
-                    }
-                }
-                if( $is_ex_brands ) {
-                    $is_contain = count(array_intersect($product_brands, $ex_brands));
-                    if ($is_contain) {
-                        $ex_products_match++;
-                    }
-                }
+        return $coupon;
+    }
+    public function validate_coupon($valid, $coupon, $coupon_class) {
+        if ( ! $valid ) return $valid;
+        $valid = false;
+        foreach ( $coupon_class->get_items_to_validate() as $item ) {
+            if ( $coupon->get_exclude_sale_items() && $item->product && $item->product->is_on_sale() ) {
+                continue;
             }
-        }
-        $item_count = count( WC()->cart->get_cart() );
-        $applicable = true;
-        if( $ex_products_match === $item_count ) {
-            $applicable = false;
-        }
-        if( $in_products_match === 0 ) {
-            $applicable = false;
-        }
-        if ( $coupon->is_type( array( 'fixed_cart', 'percent' ) ) ) {
-            if( $in_products_match < $item_count ) {
-                $applicable = false;
+            if( $this->is_coupon_applied_to_product($item->product, $coupon) ) {
+                $valid = true;
+                break;
             }
-            if( $ex_products_match > 0 ) {
-                $applicable = false;
-            }
-        }
-        if( ! $applicable ) {
-            return false;
         }
         return $valid;
     }
     public function apply_discount($discount, $amount, $cart_item, $single, $coupon) {
-		if ( ! is_a( $coupon, 'WC_Coupon' ) || ! $coupon->is_type( array( 'fixed_product', 'percent_product' ) ) ) {
-			return $discount;
-		}
-		if( empty( $coupon->in_brands ) && empty( $coupon->ex_brands ) ) {
+        if ( ! is_a( $coupon, 'WC_Coupon' ) || ! $coupon->is_type( array( 'fixed_product', 'percent' ) ) ) {
             return $discount;
         }
+        if( $this->is_coupon_applied_to_product($cart_item['data'], $coupon) ) {
+            return $discount;
+        } else {
+            return 0;
+        }
+    }
+    function is_coupon_applied_to_product($product, $coupon) {
+        $this->wc_get_brands_for_coupon($coupon);
+        $is_in_brands = ! empty($coupon->in_brands) && is_array($coupon->in_brands) && count($coupon->in_brands) > 0;
+        $is_ex_brands = ! empty($coupon->ex_brands) && is_array($coupon->ex_brands) && count($coupon->ex_brands) > 0;
+        if ( ! $is_in_brands && ! $is_ex_brands ) {
+            return true;
+        }
+        $product_brands = $this->wc_get_product_brand_ids( $product->get_id() );
 
-        $product_brands = wp_get_post_terms( $cart_item['product_id'], 'berocket_brand', array( 'fields' => 'ids' ) );
-		if ( ! empty( $coupon->in_brands ) && count( array_intersect( $product_brands, $coupon->in_brands ) ) == 0 ) {
-			$discount = 0;
-		}
-
-		// If our excluded coupon brands are present in the products in our cart, don't assign the discount.
-		if ( ! empty( $coupon->ex_brands ) && count( array_intersect( $product_brands, $coupon->ex_brands ) ) > 0 ) {
-			$discount = 0;
-		}
-
-		return $discount;
+        if ( $product->get_parent_id() ) {
+            $product_brands = array_merge( $product_brands, $this->wc_get_product_brand_ids( $product->get_parent_id() ) );
+        }
+        if( ( $is_in_brands && count( array_intersect( $product_brands, $coupon->in_brands ) ) > 0) 
+        || (! $is_in_brands && (! $is_ex_brands || count( array_intersect( $product_brands, $coupon->ex_brands ) ) == 0) ) ) {
+            return true;
+        } else {
+            return false;
+        }
     }
 
     /**
