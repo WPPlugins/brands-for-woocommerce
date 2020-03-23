@@ -174,6 +174,7 @@ if ( ! function_exists( 'br_upload_image' ) ) {
         }
         $result .= '</div>';
 
+        do_action('berocket_enqueue_media');
         return $result;
     }
 }
@@ -226,6 +227,7 @@ if ( ! function_exists( 'br_fontawesome_image' ) ) {
         }
         $result .= '</div>';
 
+        do_action('berocket_enqueue_media');
         return $result;
     }
 }
@@ -414,6 +416,7 @@ if ( ! function_exists( 'berocket_font_select_upload' ) ) {
         }
         $result .= '</div>';
 
+        do_action('berocket_enqueue_media');
         return $result;
     }
 }
@@ -441,7 +444,7 @@ if( ! function_exists( 'berocket_isset' ) ){
         if( $property_name === false ) {
             return ( isset($var) ? $var : $default );
         } else {
-            return ( isset($var) ? ( property_exists($var, $property_name) ? $var->$property_name : $default ) : $default );
+            return ( isset($var) && is_object($var) && property_exists($var, $property_name) ? $var->$property_name : $default );
         }
     }
 }
