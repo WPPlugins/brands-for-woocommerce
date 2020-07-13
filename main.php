@@ -102,6 +102,9 @@ class BeRocket_product_brand extends BeRocket_Framework {
             add_action( 'current_screen', array( $this, 'register_permalink_option' ) );
             add_filter( 'berocket_filter_filter_type_array', array( $this, 'filter_type_array' ) );
             add_filter( 'BeRocket_updater_menu_order_sub_order', array($this, 'menu_order_sub_order') );
+            //WC shortcode compatibility
+            add_filter('shortcode_atts_products', array($this, 'wc_shortcode_atts'), 10, 3);
+            add_filter('woocommerce_shortcode_products_query', array($this, 'wc_shortcode_query'), 10, 2);
         }
         add_filter('parent_file', array($this, 'select_menu'));
         add_filter('submenu_file', array($this, 'select_submenu'));
@@ -270,22 +273,26 @@ class BeRocket_product_brand extends BeRocket_Framework {
 			'order'     => 'desc',
 			'brand_id'  => '',
 			'brand_slug'=> '',
-			'operator'  => 'IN'
+			'operator'  => 'IN',
+            'per_page'  => '12'
 		), $atts );
 
-		if ( ! @ $atts['brand_id'] && ! @ $atts['brand_slug'] ) {
+		if ( empty($atts['brand_id']) && empty($atts['brand_slug']) ) {
 			return '';
 		}
 
 		// Default ordering args
 		$ordering_args = WC()->query->get_catalog_ordering_args( $atts['orderby'], $atts['order'] );
 		$meta_query    = WC()->query->get_meta_query();
-        if( @ $atts['brand_id'] ) {
+        if( ! empty($atts['brand_id']) ) {
             $brand = $atts['brand_id'];
             $brand_field = 'id';
-        } elseif( @ $atts['brand_slug'] ) {
+        } elseif( ! empty($atts['brand_slug']) ) {
             $brand = $atts['brand_slug'];
             $brand_field = 'slug';
+        }
+        if( empty($atts['per_page']) ) {
+            unset($atts['per_page']);
         }
 		$query_args    = array(
 			'post_type'            => 'product',
@@ -303,9 +310,6 @@ class BeRocket_product_brand extends BeRocket_Framework {
 				)
 			)
 		);
-        if( empty($atts['per_page']) ) {
-            unset($atts['per_page']);
-        }
 
 		if ( isset( $ordering_args['meta_key'] ) ) {
 			$query_args['meta_key'] = $ordering_args['meta_key'];
@@ -979,6 +983,41 @@ class BeRocket_product_brand extends BeRocket_Framework {
         parent::activation();
         $this->register_taxonomy();
         flush_rewrite_rules();
+    }
+    function wc_shortcode_atts($out, $pairs, $atts) {
+        if( ! empty($atts['brand']) ) {
+            $out['brand'] = $atts['brand'];
+        }
+        return $out;
+    }
+    function wc_shortcode_query($query_args, $atts) {
+        if ( ! empty( $atts['brand'] ) ) {
+			$taxonomy = 'berocket_brand';
+			$terms    = array_map( 'sanitize_title', explode( ',', $atts['brand'] ) );
+			$field    = 'slug';
+
+			if ( $terms && is_numeric( $terms[0] ) ) {
+				$field = 'term_id';
+				$terms = array_map( 'absint', $terms );
+				// Check numeric slugs.
+				foreach ( $terms as $term ) {
+					$the_term = get_term_by( 'slug', $term, $taxonomy );
+					if ( false !== $the_term ) {
+						$terms[] = $the_term->term_id;
+					}
+				}
+			}
+
+			if( ! empty($terms) ) {
+                $query_args['tax_query'][] = array(
+                    'taxonomy' => $taxonomy,
+                    'terms'    => $terms,
+                    'field'    => $field,
+                    'operator' => $atts['terms_operator'],
+                );
+            }
+		}
+        return $query_args;
     }
 }
 

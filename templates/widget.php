@@ -66,7 +66,8 @@ if( ! empty($terms) && is_array($terms) && count($terms) > 0 ) {
         if( empty($slider_col) ) {
             $slider_col = 3;
         }
-        echo '<div data-slick=\'{"slidesToShow":'.$slider_col.',"slidesToScroll":' . ( empty($options['slider_slides_scroll']) ? $slider_col : $options['slider_slides_scroll'] ) . '}\' class="brcs_slider_brands br_brand_', $slider_rand, '">';
+        $slider_scroll = max(min( intval(empty($options['slider_slides_scroll']) ? $slider_col : $options['slider_slides_scroll'] ), intval($slider_col)), 1);
+        echo '<div data-slick=\'{"slidesToShow":'.$slider_col.',"slidesToScroll":' . $slider_scroll . '}\' class="brcs_slider_brands br_brand_', $slider_rand, '">';
         foreach($terms as $term) {
             $brand_link = get_term_link( $term, 'berocket_brand' );
             if( is_wp_error($brand_link) ) {
