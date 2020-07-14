@@ -990,7 +990,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
         }
         return $out;
     }
-    function wc_shortcode_query($query_args, $atts) {
+    function wc_shortcode_query($query_args, $atts = array()) {
         if ( ! empty( $atts['brand'] ) ) {
 			$taxonomy = 'berocket_brand';
 			$terms    = array_map( 'sanitize_title', explode( ',', $atts['brand'] ) );
