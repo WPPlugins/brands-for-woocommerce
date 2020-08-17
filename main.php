@@ -602,6 +602,8 @@ class BeRocket_product_brand extends BeRocket_Framework {
 			'width'     => '35%',
 			'height'    => '',
 			'position'  => 'right',
+            'image'     => '1',
+			'url'       => '',
 		), $atts );
         if( empty($atts['post_id']) ) {
             $atts['post_id'] = get_the_ID();
@@ -616,7 +618,10 @@ class BeRocket_product_brand extends BeRocket_Framework {
         if( ! empty($terms) && is_array($terms) ) {
             foreach($terms as $term) {
                 $image 	= get_term_meta( $term->term_id, 'brand_image_url', true );
-                if( ! empty($image) ) {
+                if( ! empty($atts['url']) ) {
+                    echo '<a href="'.get_term_link((int)$term->term_id).'">';
+                }
+                if( ! empty($image) && ! empty($atts['image']) ) {
                     echo '<img class="berocket_brand_post_image" src="', $image, '" alt="', $term->name, '" style="',
                     (empty($atts['width']) ? '' : 'width:'.$atts['width'].';'),
                     (empty($atts['height']) ? '' : 'height:'.$atts['height'].';'),
@@ -628,6 +633,9 @@ class BeRocket_product_brand extends BeRocket_Framework {
                     (empty($atts['height']) ? '' : 'height:'.$atts['height'].';'),
                     (empty($atts['position']) ? '' : 'float:'.$atts['position'].';'),
                     '">', @ $term->name, '</span>';
+                }
+                if( ! empty($atts['url']) ) {
+                    echo '</a>';
                 }
             }
         }
@@ -931,6 +939,9 @@ class BeRocket_product_brand extends BeRocket_Framework {
                             <li>post_id - '.__("product id(optionaly)", 'brands-for-woocommerce').'</li>
                             <li>width - '.__("image width(Default: 35%)", 'brands-for-woocommerce').'</li>
                             <li>height - '.__("image height(optionaly)", 'brands-for-woocommerce').'</li>
+                            <li>position - '.__("float style for element(Default: right)", 'brands-for-woocommerce').'</li>
+                            <li>image - '.__("display image if brand has it: 1 or 0(Default: 1)", 'brands-for-woocommerce').'</li>
+                            <li>url - '.__("display it as link: 1 or 0(Default: 0)", 'brands-for-woocommerce').'</li>
                         </ul>
                     </li>
                     <li>

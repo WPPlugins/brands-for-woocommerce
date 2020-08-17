@@ -4,8 +4,8 @@ Contributors: dholovnia, berocket
 Donate link: https://berocket.com/?utm_source=wordpress_org&utm_medium=donate&utm_campaign=product_brand
 Tags: brands, manufacturer, supplier, product brand, brands for product, woocommerce brands, woocommerce manufaturer, woocommerce supplier, wc brands, wc product brands, wc showcase brands, brand page, widget, plugin, brands plugin, brands widget, brands slider, slider with brands, showcase brands, page for brands, brands page plugin, brands images show, berocket, berocket brands for woocommerce
 Requires at least: 5.0
-Tested up to: 5.4.2
-Stable tag: 3.5.1.7
+Tested up to: 5.5
+Stable tag: 3.5.1.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,6 +88,10 @@ If none of the previous listed actions helps you solve the problem, then, submit
 ---
 
 == Changelog ==
+
+= 3.5.1.8 =
+* Enhancement - Compatibility version: Wordpress 5.5 and WooCommerce 4.4
+* Enhancement - link for brands_product_thumbnail shortcode
 
 = 3.5.1.7 =
 * Fix - issue PHP error WooCommerce shortcodes
