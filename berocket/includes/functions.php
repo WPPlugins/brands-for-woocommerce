@@ -116,6 +116,31 @@ if( ! function_exists( 'berocket_insert_to_array' ) ) {
     }
 }
 
+if( ! function_exists( 'berocket_insert_to_array_num' ) ) {
+    /**
+     * Public function to select color
+     *
+     * @param array $array - array with options
+     * @param string $key_in_array - key in array where additional options must be added
+     * @param array $array_to_insert - array with additional options
+     * @param boolean $before - insert additional options before option with key $key_in_array
+     *
+     * @return string html code with all needed blocks and buttons
+     */
+    function berocket_insert_to_array_num($array, $key_in_array, $array_to_insert, $before = false) {
+        $position = array_search($key_in_array, array_keys($array), true);
+        if( $position !== FALSE ) {
+            if( ! $before ) {
+                $position++;
+            }
+            $array = array_slice($array, 0, $position, true) +
+                                $array_to_insert +
+                                array_slice($array, $position, NULL, true);
+        }
+        return $array;
+    }
+}
+
 if( ! function_exists( 'br_color_picker' ) ) {
     /**
      * Public function to select color

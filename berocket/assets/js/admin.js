@@ -141,7 +141,7 @@ var br_something_changed = false;
             $('body').append($html2);
             $('.berocket_fa_dark').show();
         });
-        $(document).on('hover', '.berocket_select_fontawesome .berocket_fa_hover', function() {
+        $(document).on('mouseenter', '.berocket_select_fontawesome .berocket_fa_hover', function() {
             var window_width = $(window).width();
             window_width = window_width / 2;
             var $this = $(this).parents('.berocket_fa_icon');

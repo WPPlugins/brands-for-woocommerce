@@ -1530,3 +1530,10 @@
     display: inline-block;
     margin-left: 10px;
 }
+.br_cond_woo_category li {
+    margin: 0;
+}
+.br_cond_woo_category ul ul {
+    margin-left: 10px;
+    margin-top: 5px;
+}

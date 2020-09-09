@@ -297,6 +297,84 @@ if( ! class_exists('BeRocket_conditions') ) {
             return $html;
         }
 
+        public static function extra_func_hierarchical_sort($terms) {
+            $sorts = array_column($terms, 'parent', 'term_id');
+            $array_sort = array_flip(array_keys($sorts));
+            $sorts = array_reverse($sorts, true);
+            $terms_sorted = array();
+            do{
+                $moved = false;
+                foreach($sorts as $term_id => $parent_id) {
+                    if( $parent_id == 0 ) {
+                        $terms_sorted = array($term_id => 0) + $terms_sorted;
+                        $moved = true;
+                        unset($sorts[$term_id]);
+                    } elseif(isset($terms_sorted[$parent_id])) {
+                        $terms_sorted = berocket_insert_to_array_num($terms_sorted, $parent_id, array($term_id => ($terms_sorted[$parent_id] + 1)));
+                        $moved = true;
+                        unset($sorts[$term_id]);
+                    }
+                }
+            } while(count($sorts) && $moved);
+            if( count($sorts) ) {
+                $sorts = array_reverse($sorts, true);
+                foreach($sorts as $term_id => $parent) {
+                    $terms_sorted[$term_id] = 0;
+                    unset($sorts[$term_id]);
+                }
+            }
+            $array_new_sort = array_flip(array_keys($terms_sorted));
+            foreach($array_sort as $term_id => &$sort_number) {
+                $sort_number = (isset($array_new_sort[$term_id]) ? $array_new_sort[$term_id] : 999999999);
+            }
+            $max_depth = 0;
+            foreach($terms as &$term) {
+                $term->depth = (isset($terms_sorted[$term->term_id]) ? $terms_sorted[$term->term_id] : 0);
+                if( $term->depth > $max_depth) {
+                    $max_depth = $term->depth;
+                }
+            }
+            if( is_array($array_sort) && is_array($terms) && count($array_sort) == count($terms) ) {
+                array_multisort($array_sort, SORT_ASC, SORT_NUMERIC, $terms);
+            }
+            $temp_terms = $new_terms = array();
+            for($i = $max_depth; $i >= 0; $i--) {
+                foreach($terms as $term) {
+                    if( $term->depth == $i ) {
+                        if( isset($temp_terms[$term->term_id]) ) {
+                            $term->child = $temp_terms[$term->term_id];
+                        }
+                        if( $i != 0 ) {
+                            if( ! isset($temp_terms[$term->parent]) ) {
+                                $temp_terms[$term->parent] = array();
+                            }
+                            $temp_terms[$term->parent][$term->term_id] = $term;
+                        } else {
+                            $new_terms[$term->term_id] = $term;
+                        }
+                    }
+                }
+            }
+            return $new_terms;
+        }
+        
+        public static function extra_func_display_category_hierarchical($terms, $name, $options) {
+            $html = '<ul>';
+            foreach($terms as $category) {
+                $html .= '<li><label>'
+                . '<input type="checkbox" '.(empty($options['is_example']) ? '' : 'data-').'name="' . $name . '[category][]" value="' . $category->term_id . '"' . ( (! empty($options['category']) && is_array($options['category']) && in_array($category->term_id, $options['category']) ) ? ' checked' : '' ) . '>' 
+                . $category->name
+                . ' (' . $category->slug . ')'
+                . '</label>';
+                if( ! empty($category->child) ) {
+                    $html .= self::extra_func_display_category_hierarchical($category->child, $name, $options);
+                }
+                $html .= '</li>';
+            }
+            $html .= '</ul>';
+            return $html;
+        }
+
         public static function condition_product_category($html, $name, $options) {
             $def_options = array('category' => array(), 'is_example' => false);
             $options = array_merge($def_options, $options);
@@ -306,19 +384,17 @@ if( ! class_exists('BeRocket_conditions') ) {
             $product_categories = get_terms(array(
                 'taxonomy' => 'product_cat',
                 'hide_empty' => false,
+                'orderby'    => 'parent',
+                'order'      => 'DESC'
             ));
+            $product_categories = self::extra_func_hierarchical_sort($product_categories);
             if( is_array($product_categories) && count($product_categories) > 0 ) {
                 $def_options = array('category' => '', 'is_example' => false);
                 $options = array_merge($def_options, $options);
                 $html .= static::supcondition($name, $options);
                 $html .= '<label><input type="checkbox" '.(empty($options['is_example']) ? '' : 'data-').'name="' . $name . '[subcats]" value="1"' . (empty($options['subcats']) ? '' : ' checked') . '>' . __('Include subcategories', 'BeRocket_domain') . '</label>';
                 $html .= '<div style="max-height:150px;overflow:auto;border:1px solid #ccc;padding: 5px;">';
-                foreach($product_categories as $category) {
-                    $html .= '<div><label>
-                    <input type="checkbox" '.(empty($options['is_example']) ? '' : 'data-').'name="' . $name . '[category][]" value="' . $category->term_id . '"' . ( (! empty($options['category']) && is_array($options['category']) && in_array($category->term_id, $options['category']) ) ? ' checked' : '' ) . '>
-                    ' . $category->name . '
-                    </label></div>';
-                }
+                $html .= self::extra_func_display_category_hierarchical($product_categories, $name, $options);
                 $html .= '</div>';
             }
             return $html;
