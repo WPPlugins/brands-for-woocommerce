@@ -87,7 +87,7 @@ function berocket_apl_et_builder_ready() {
                 return $fields;
             }
 
-            function shortcode_callback( $atts, $content = null, $function_name ) {
+            function shortcode_callback( $atts, $content = null, $function_name = '' ) {
                 $atts['image'] = ! empty($atts['image']) && $atts['image'] == 'on';
                 $atts['text'] = empty($atts['text']) || $atts['text'] == 'on';
 
@@ -218,7 +218,7 @@ function berocket_apl_et_builder_ready() {
                 return $fields;
             }
 
-            function shortcode_callback( $atts, $content = null, $function_name ) {
+            function shortcode_callback( $atts, $content = null, $function_name = '' ) {
                 $atts['use_image'] = empty($atts['use_image']) || $atts['use_image'] == 'on';
                 $atts['use_name'] = ! empty($atts['use_name']) && $atts['use_name'] == 'on';
                 $atts['hide_empty'] = empty($atts['hide_empty']) || $atts['hide_empty'] == 'on';
@@ -293,7 +293,7 @@ function berocket_apl_et_builder_ready() {
                 return $fields;
             }
 
-            function shortcode_callback( $atts, $content = null, $function_name ) {
+            function shortcode_callback( $atts, $content = null, $function_name = '' ) {
 
                 $BeRocket_product_brand = BeRocket_product_brand::getInstance();
 
@@ -335,7 +335,7 @@ function berocket_apl_et_builder_ready() {
                 return $fields;
             }
 
-            function shortcode_callback( $atts, $content = null, $function_name ) {
+            function shortcode_callback( $atts, $content = null, $function_name = '' ) {
                 $BeRocket_product_brand = BeRocket_product_brand::getInstance();
 
                 return $BeRocket_product_brand->shortcode_product_brands_info($atts);
@@ -376,7 +376,7 @@ function berocket_apl_et_builder_ready() {
                 return $fields;
             }
 
-            function shortcode_callback( $atts, $content = null, $function_name ) {
+            function shortcode_callback( $atts, $content = null, $function_name = '' ) {
                 $BeRocket_product_brand = BeRocket_product_brand::getInstance();
 
                 return $BeRocket_product_brand->shortcode_brands_info($atts);
@@ -435,7 +435,7 @@ function berocket_apl_et_builder_ready() {
                 return $fields;
             }
 
-            function shortcode_callback( $atts, $content = null, $function_name ) {
+            function shortcode_callback( $atts, $content = null, $function_name = '' ) {
                 $BeRocket_product_brand = BeRocket_product_brand::getInstance();
 
                 return $BeRocket_product_brand->shortcode_brands_product_thumbnail($atts);
