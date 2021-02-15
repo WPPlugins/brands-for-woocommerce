@@ -19,7 +19,7 @@ foreach($options_args as $to_var => $from_var) {
         $args[$to_var] = $brbrands_atts[$from_var];
     }
 }
-$terms = get_terms( $args );
+$terms = get_terms( apply_filters('brbrands_widget_get_terms_args', $args, $brbrands_atts) );
 if( ! empty($terms) && is_array($terms) && count($terms) > 0 ) {
     $per_row = (int)$per_row;
     $width = 100 / $per_row;
