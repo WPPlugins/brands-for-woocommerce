@@ -1100,7 +1100,7 @@ if( ! class_exists( 'berocket_admin_notices_rate_stars' ) ) {
                     'title'     => 'WooCommerce Advanced Product Labels',
                     'desc'      => "Capture client's attention on needed products. Create labels easily and quickly",
                     'desc_top'  => 'Capture client\'s attention on needed products. Create labels easily and quickly for only ${price}!',
-                    'url'       => 'https://berocket.com/product/woocommerce-advanced-product-labels',
+                    'url'       => 'https://berocket.com/l/labels-upgrade',
                     'bg'        => '#f2f2f2'
                 ),
                 array(

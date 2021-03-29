@@ -13,6 +13,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
     protected static $instance;
     protected $plugin_version_capability = 15;
     public $info, $defaults, $values;
+    protected $disable_settings_for_admin = array();
 
     function __construct () {
         global $berocket_unique_value;

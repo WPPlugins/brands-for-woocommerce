@@ -499,7 +499,8 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
                 <form method="post" action="edit.php?page=berocket_account" class="account_key_send br_framework_settings">
                     <?php
                     if ( isset( $_POST[ 'BeRocket_account_option' ] ) ) {
-                        $option = berocket_sanitize_array( $_POST[ 'BeRocket_account_option' ] );
+                        $previous_options = get_site_option( 'BeRocket_account_option' );
+                        $option = berocket_sanitize_array( $_POST[ 'BeRocket_account_option' ], array('BeRocket_account_option'), $previous_options );
                         update_site_option( 'BeRocket_account_option', $option );
                         self::update_check_set('');
                         delete_site_transient( 'update_plugins' );
