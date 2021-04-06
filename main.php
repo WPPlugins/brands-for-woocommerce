@@ -3,21 +3,23 @@ define( "BeRocket_product_brand_domain", 'brands-for-woocommerce');
 define( "product_brand_TEMPLATE_PATH", plugin_dir_path( __FILE__ ) . "templates/" );
 load_plugin_textdomain('brands-for-woocommerce', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/');
 require_once(plugin_dir_path( __FILE__ ).'berocket/framework.php');
-foreach (glob(__DIR__ . "/includes/*.php") as $filename)
-{
+foreach ( glob( __DIR__ . "/includes/*.php" ) as $filename ) {
     include_once($filename);
 }
 
 class BeRocket_product_brand extends BeRocket_Framework {
-    public static $settings_name = 'br-product_brand-options';
+    public static $settings_name = 'br-product_brand-options', $taxonomy_name = 'berocket_brand';
     protected static $instance;
     protected $plugin_version_capability = 15;
     public $info, $defaults, $values;
-    protected $disable_settings_for_admin = array();
+    private $attributes;
+
+    private $cache_key = 'br_brands_cache_', $cache_time = 60*60*24, $cache_list = 'br_brands_cache_list';
 
     function __construct () {
         global $berocket_unique_value;
         $berocket_unique_value = 1;
+
         $this->info = array(
             'id'          => 19,
             'version'     => BeRocket_product_brand_version,
@@ -36,36 +38,97 @@ class BeRocket_product_brand extends BeRocket_Framework {
         );
 
         $this->defaults = array(
-            'display_thumbnail'             => '',
-            'thumbnail_width'               => '100%',
-            'thumbnail_align'               => 'none',
-            'display_description'           => '',
-            'slider_autoplay'               => '1',
-            'slider_autoplay_speed'         => '5000',
-            'slider_infinite'               => '1',
-            'slider_arrows'                 => '1',
-            'slider_slides_scroll'          => '1',
-            'slider_stop_focus'             => '1',
-            'custom_css'                    => '',
-            'shop_display_brand'            => '',
-            'shop_display_position'         => 'after_image',
-            'shop_what_to_display_image'    => '',
-            'shop_what_to_display_text'     => '',
-            'shop_display_image_width'      => '40px',
-            'shop_display_image_css'        => '',
-            'shop_display_text_css'         => '',
-            'product_display_brand'         => '',
-            'product_display_position'      => 'after_image',
-            'product_what_to_display_image' => '',
-            'product_what_to_display_text'  => '',
-            'product_display_image_width'   => '40px',
-            'product_display_image_css'     => '',
-            'product_display_text_css'      => '',
-            'script'                        => array(
-                'js_page_load'                  => '',
+            'use_cache'                   => 1,
+            'thumbnail_display'          => 1,
+            'thumbnail_align'            => 'left',
+            'thumbnail_fit'              => 'cover',
+            'thumbnail_height'           => '',
+            'thumbnail_height_units'     => 'px',
+            'thumbnail_width'            => 10,
+            'thumbnail_width_units'      => '%',
+            'banner_display'             => '',
+            'banner_align'               => 'none',
+            'banner_fit'                 => 'cover',
+            'banner_height'              => '',
+            'banner_height_units'        => 'px',
+            'banner_width'               => 100,
+            'banner_width_units'         => '%',
+            'display_description'        => 1,
+            'display_link'               => 1,
+            'link_text'                  => __( 'Go to the brand website >>', 'brands-for-woocommerce' ),
+            'link_open_in_new_tab'       => 1,
+            'slider_autoplay'             => 1,
+            'slider_autoplay_speed'       => 5000,
+            'slider_change_speed'         => 1000,
+            'slider_infinite'             => 1,
+            'slider_arrows'               => 1,
+            'slider_slides_scroll'        => 1,
+            'slider_mode'                 => 'slide',
+            'slider_ease'                 => 'linear',
+            'slider_stop_focus'           => 1,
+            'slider_dots'                 => '',
+            'slider_dots_color'           => '#00CFFF',
+            'custom_css'                  => '',
+            'global_font_awesome_disable' => 1,
+            'global_fontawesome_version'  => '',
+            'script'                      => array(
+                'js_page_load' => '',
             ),
-            'fontawesome_frontend_disable'    => '',
-            'fontawesome_frontend_version'    => '',
+            'fontawesome_frontend_disable' => '',
+            'fontawesome_frontend_version' => '',
+        );
+
+        $this->attributes = array(
+            'brand_image_url' => array(
+                'type' => 'image',
+                'label' => __( 'Thumbnail', 'brands-for-woocommerce' ),
+                'image_name' => 'br_brand_image',
+            ),
+            'brand_banner_url' => array(
+                'type' => 'image',
+                'label' => __( 'Banner', 'brands-for-woocommerce' ),
+                'image_name' => 'br_brand_banner',
+            ),
+            'br_brand_category' => array(
+                'type' => 'category_checklist',
+                'label' => __( 'Categories', 'brands-for-woocommerce' ),
+                'description' => __( 'Product categories', 'brands-for-woocommerce' ),
+                'default' => false,
+            ),
+            'br_brand_tooltip' => array(
+                'type' => 'text',
+                'label' => __( 'Tooltip', 'brands-for-woocommerce' ),
+                'description' => __( 'Optional message to pop up on hover or on click', 'brands-for-woocommerce' ),
+            ),
+            'br_brand_order' => array(
+                'type' => 'hidden',
+                'label' => '',
+                'default' => 0,
+            ),
+            // 'br_brand_order' => array(
+            //     'type' => 'number',
+            //     'attributes' => array(
+            //         'min' => '0',
+            //     ),
+            //     'label' => __( 'Order', 'brands-for-woocommerce' ),
+            //     'description' => __( 'Order for output the brand ', 'brands-for-woocommerce' ),
+            //     'default' => 0,
+            // ),
+            'br_brand_featured' => array(
+                'type' => 'checkbox',
+                'label' => __( 'Featured', 'brands-for-woocommerce' ),
+                'description' => __( 'Featured brands can be output first or you may select to show featured brands only', 'brands-for-woocommerce' ),
+            ),
+            'br_brand_url' => array(
+                'type' => 'url',
+                'label' => __( 'URL', 'brands-for-woocommerce' ),
+                'description' => __( 'Link to the brand page or to the external website', 'brands-for-woocommerce' ),
+            ),
+            // 'br_brand_color' => array(
+            //     'type' => 'color',
+            //     'label' => __( 'Color', 'brands-for-woocommerce' ),
+            //     'default' => '#000000',
+            // ),
         );
 
         $this->values = array(
@@ -90,15 +153,40 @@ class BeRocket_product_brand extends BeRocket_Framework {
             if ( version_compare($last_version, $this->info['version'], '<') ) {
                 $this->update_from_older ( $last_version );
             }
+            add_filter( 'berocket_framework_item_content_ajax_button', array( $this, 'ajax_button' ), 10, 6 );
+
+            add_action( "wp_ajax_br_brands_clear_cache", array ( $this, 'clear_cache_ajax' ) );
+            add_action( "wp_ajax_nopriv_br_brands_clear_cache", array ( $this, 'clear_cache_ajax' ) );
+            add_action( "wp_ajax_br_brands_save_order", array ( $this, 'save_order' ) );
+            add_action( "wp_ajax_nopriv_br_brands_save_order", array ( $this, 'save_order' ) );
+            add_action( "wp_ajax_br_brands_save_all_orders", array ( $this, 'save_all_orders' ) );
+            add_action( "wp_ajax_nopriv_br_brands_save_all_orders", array ( $this, 'save_all_orders' ) );
+
             add_action( "wp_ajax_br_product_brand_settings_save", array ( $this, 'save_settings' ) );
             add_action( "woocommerce_archive_description", array ( $this, 'description' ), 5 );
             add_action ( "widgets_init", array ( $this, 'widgets_init' ) );
+
+            add_action ( "woocommerce_duplicate_product", array ( $this, 'woocommerce_duplicate_product' ), 10, 2 );
+
+            // add_filter( 'woocommerce_product_export_column_names', array ( $this, 'brand_product_export_column_names' ) );
+            add_filter( 'woocommerce_product_export_product_default_columns', array ( $this, 'brand_product_export_column_names' ) );
+            $taxonimy_name = self::$taxonomy_name;
+            add_filter( "woocommerce_product_export_product_column_$taxonimy_name", array ( $this, 'brand_export_product_column_brand_taxonomy' ), 10, 2 );
+
+            add_filter( 'woocommerce_csv_product_import_mapping_options', array ( $this, 'brand_product_export_column_names' ) );
+            add_filter( 'woocommerce_csv_product_import_mapping_default_columns', array ( $this, 'brand_product_import_mapping_default_columns' ) );
+            add_filter( 'woocommerce_product_importer_parsed_data', array ( $this, 'brand_product_importer_parsed_data' ), 10, 2 );
+            add_filter( 'woocommerce_product_import_inserted_product_object', array ( $this, 'brand_product_import_inserted_product_object' ), 10, 2 );
+            // add_action ( "import_end", array ( $this, 'set_default_meta_values' ) );
+
             add_shortcode( 'brands_product_thumbnail', array( $this, 'shortcode_brands_product_thumbnail' ) );
             add_shortcode( 'brands_info', array( $this, 'shortcode_brands_info' ) );
             add_shortcode( 'product_brands_info', array( $this, 'shortcode_product_brands_info' ) );
             add_shortcode( 'brands_products', array( $this, 'products_shortcode' ) );
             add_shortcode( 'brands_list', array( $this, 'brands_list_shortcode' ) );
-            add_shortcode( 'brands_by_name', array( $this, 'brands_by_name_shortcode' ) );
+            add_shortcode( 'brands_catalog', array( $this, 'brands_catalog_shortcode' ) );
+            add_shortcode( 'brands_by_name', array( $this, 'brands_catalog_shortcode' ) ); // for older versions
+
             add_filter( 'template_include', array( $this, 'template_loader' ) );
             add_action( 'current_screen', array( $this, 'register_permalink_option' ) );
             add_filter( 'berocket_filter_filter_type_array', array( $this, 'filter_type_array' ) );
@@ -106,11 +194,15 @@ class BeRocket_product_brand extends BeRocket_Framework {
             //WC shortcode compatibility
             add_filter('shortcode_atts_products', array($this, 'wc_shortcode_atts'), 10, 3);
             add_filter('woocommerce_shortcode_products_query', array($this, 'wc_shortcode_query'), 10, 2);
+
+            add_filter( 'br_brands_options_to_update', array($this, 'options_to_update'), 10 );
+
+            add_filter( 'wc_get_template', array($this, 'get_brands_template'), 10, 5 );
         }
         add_filter('parent_file', array($this, 'select_menu'));
         add_filter('submenu_file', array($this, 'select_submenu'));
     }
-    function init_validation() {
+    public function init_validation() {
         return ( ( is_plugin_active( 'woocommerce/woocommerce.php' ) || is_plugin_active_for_network( 'woocommerce/woocommerce.php' ) ) && 
             br_get_woocommerce_version() >= 2.1 );
     }
@@ -140,8 +232,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
 		$find = array( 'woocommerce.php' );
 		$file = '';
 
-		if ( is_tax( 'berocket_brand' ) ) {
-
+		if ( is_tax( self::$taxonomy_name ) ) {
 			$term = get_queried_object();
 
 			$woocommerce_url = apply_filters( 'woocommerce_template_url', 'woocommerce/' );
@@ -150,7 +241,6 @@ class BeRocket_product_brand extends BeRocket_Framework {
 			$find[] = $woocommerce_url . 'taxonomy-' . $term->taxonomy . '-' . $term->slug . '.php';
 			$find[] = $file;
 			$find[] = $woocommerce_url . $file;
-
 		}
 
 		if ( $file ) {
@@ -160,6 +250,28 @@ class BeRocket_product_brand extends BeRocket_Framework {
 
 		return $template;
 	}
+
+    public function get_brands_template( $located, $template_name, $args, $template_path, $default_path ) {
+        if ( is_tax( self::$taxonomy_name ) && $template_name == 'loop/result-count.php' ) {
+            $located = plugin_dir_path( __FILE__ ) . 'templates/result-count.php';
+        }
+        return $located;
+    }
+
+    public function ajax_button( $html, $field_item, $field_name, $value, $class, $extra ) {
+        $html .= '<label>';
+        if ( ! empty( $field_item[ 'label_be_for' ] ) ) {
+            $html .= "<span class='br_label_be_for'>{$field_item[ 'label_be_for' ]}</span>";
+        }
+        $html .= "<input type='button' name='$field_name' value='" . htmlentities( $value ) . "' $class $extra />";
+        if ( ! empty( $field_item[ 'label_for' ] ) ) {
+            $html .= "<span class='br_label_for'>{$field_item[ 'label_for' ]}</span>";
+        }
+        $html .= '</label>';
+
+        return $html;
+    }
+
     public function shortcode_brands_product_thumbnail($atts = array()) {
         ob_start();
         $this->description_post($atts);
@@ -184,16 +296,18 @@ class BeRocket_product_brand extends BeRocket_Framework {
             return;
         }
         if( empty($atts['id']) ) {
-            if( ! is_tax('berocket_brand') ) {
+            if( ! is_tax( self::$taxonomy_name ) ) {
                 return;
             }
             if ( ! get_query_var( 'term' ) ) {
                 return;
             }
-            $term = get_term_by( 'slug', get_query_var( 'term' ), 'berocket_brand' );
+            $term = get_term_by( 'slug', get_query_var( 'term' ), self::$taxonomy_name );
         } else {
-            $term = get_term_by( 'term_id', $atts['id'], 'berocket_brand' );
+            $term = get_term_by( 'term_id', $atts['id'], self::$taxonomy_name );
         }
+        if ( empty($term) ) return;
+
         ob_start();
         do_action('brands_info_before', $term, $atts);
         $image 	= get_term_meta( $term->term_id, 'brand_image_url', true );
@@ -233,7 +347,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
         } else {
             $product_id = $atts['product_id'];
         }
-        $terms = get_the_terms($product_id, 'berocket_brand' );
+        $terms = get_the_terms( $product_id, self::$taxonomy_name );
         if( $terms === false || is_wp_error($terms) ) {
             return;
         }
@@ -254,19 +368,39 @@ class BeRocket_product_brand extends BeRocket_Framework {
         $return = ob_get_clean();
         return apply_filters('shortcode_product_brands_info_return', $return, $term, $atts);
     }
-    public function brands_by_name_shortcode($atts = array()) {
-        set_query_var( 'alphabet_atts', @ $atts );
+
+    public function brands_catalog_shortcode( $atts = array() ) {
+        if ( !empty( $atts['position'] ) ) {
+            $positions = array(
+                1 => 'left',
+                2 => 'right',
+                3 => 'above',
+            );
+            if ( $atts['position'] == 4 ) {
+                $atts['show_all'] = 1;
+                $atts['img_align'] = 'left';
+            } else if ( is_numeric( $atts['position'] ) ) {
+                $atts['show_all'] = 0;
+                $atts['img_align'] = $positions[$atts['position']];
+            }
+        }
+        $atts['cache_key'] = $this->get_cache_key();
         ob_start();
-        $this->br_get_template_part( 'alphabet' );
+        the_widget( 'berocket_alphabet_brand_widget', $atts );
         $return = ob_get_clean();
         return apply_filters('brands_by_name_shortcode_return', $return, $atts);
     }
+
     public function brands_list_shortcode($atts = array()) {
+        if ( !empty( $atts['padding'] ) ) $atts['padding'] = intval( $atts['padding'] );
+        $atts['cache_key'] = $this->get_cache_key();
+        if ( empty( $atts['slider'] ) ) $atts['slider'] = 0;
         ob_start();
         the_widget( 'berocket_product_brand_widget', $atts);
         $return = ob_get_clean();
         return apply_filters('brands_list_shortcode_return', $return, $atts);
     }
+
     public function products_shortcode($atts = array()) {
         $atts = shortcode_atts( array(
 			'columns'   => '4',
@@ -304,7 +438,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
 			'meta_query'           => $meta_query,
 			'tax_query'            => array(
 				array(
-					'taxonomy'     => 'berocket_brand',
+					'taxonomy'     => self::$taxonomy_name,
 					'terms'        => explode( ',', $brand ),
 					'field'        => $brand_field,
 					'operator'     => $atts['operator']
@@ -369,7 +503,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
 		$base_slug = $shop_page_id > 0 && get_page( $shop_page_id ) ? get_page_uri( $shop_page_id ) : 'shop';
 		$category_base = get_option('woocommerce_prepend_shop_page_to_urls') == "yes" ? trailingslashit( $base_slug ) : '';
 
-		register_taxonomy( 'berocket_brand',
+		register_taxonomy( self::$taxonomy_name,
 			array('product'),
 			array(
 				'hierarchical'          => true,
@@ -377,6 +511,8 @@ class BeRocket_product_brand extends BeRocket_Framework {
 				'label'                 => __( 'Brands', 'brands-for-woocommerce'),
 				'labels'                => array(
                     'name'                  => __( 'Brands', 'brands-for-woocommerce' ),
+                    'back_to_items'         => __( 'Back to Brands', 'brands-for-woocommerce' ),
+                    'not_found'             => __( 'No brands found.', 'brands-for-woocommerce' ),
                     'singular_name'         => __( 'Brand', 'brands-for-woocommerce' ),
                     'search_items'          => __( 'Search Brands', 'brands-for-woocommerce' ),
                     'all_items'             => __( 'All Brands', 'brands-for-woocommerce' ),
@@ -417,27 +553,33 @@ class BeRocket_product_brand extends BeRocket_Framework {
         parent::init();
 
         $options = $this->get_option();
-        wp_enqueue_script("jquery");
-        wp_register_style( 'berocket_slick_slider', plugins_url( 'css/slick.css', __FILE__ ) );
-        wp_register_script( 'berocket_slick_slider_js', plugins_url( 'js/slick.min.js', __FILE__ ), array( 'jquery' ) );
-        wp_register_style( 'berocket_product_brand_style', 
-            plugins_url( 'css/frontend.css', __FILE__ ), 
-            "", 
-            BeRocket_product_brand_version );
+
+        BeRocket_tooltip_display::$load_tippy = true;
+        wp_register_style( 'berocket_slick', plugins_url( 'css/slick.css', __FILE__ ) );
+        wp_register_script( 'berocket_slick', plugins_url( 'js/slick.min.js', __FILE__ ), array( 'jquery' ) );
+        wp_register_script( 'br_brands_slider', plugins_url( 'js/slider.js', __FILE__ ), array( 'berocket_slick', 'jquery' ) );
+        wp_register_script( 'br_brands_catalog', plugins_url( 'js/catalog.js', __FILE__ ), array( 'jquery' ) );
+        wp_register_style( 'berocket_product_brand_style', plugins_url( 'css/frontend.css', __FILE__ ), 
+            "", BeRocket_product_brand_version );
+        wp_register_script( 'berocket_front', plugins_url( 'js/front.js',  __FILE__ ), 
+            array( 'berocket_framework_tippy', 'jquery' ) );
+
         wp_enqueue_style( 'berocket_product_brand_style' );
+        wp_enqueue_style( 'berocket_tippy' );
+        wp_enqueue_script( 'berocket_front' );
     }
     function wc_get_product_brand_ids( $product_id ) {
-        $product_brands = wc_get_product_term_ids( $product_id, 'berocket_brand' );
+        $product_brands = wc_get_product_term_ids( $product_id, self::$taxonomy_name );
 
         foreach ( $product_brands as $product_cat ) {
-            $product_brands = array_merge( $product_brands, get_ancestors( $product_cat, 'berocket_brand' ) );
+            $product_brands = array_merge( $product_brands, get_ancestors( $product_cat, self::$taxonomy_name ) );
         }
 
         return $product_brands;
     }
     function wc_get_brands_for_coupon( &$coupon ) {
 		if ( ! isset( $coupon->in_brands ) && ! isset( $coupon->ex_brands ) ) {
-            $in_brands = get_post_meta( $coupon->get_id(), 'berocket_brand', true );
+            $in_brands = get_post_meta( $coupon->get_id(), self::$taxonomy_name, true );
             $ex_brands = get_post_meta( $coupon->get_id(), 'exclude_berocket_brand', true );
             $coupon->in_brands = $in_brands;
             $coupon->ex_brands = $ex_brands;
@@ -500,25 +642,138 @@ class BeRocket_product_brand extends BeRocket_Framework {
      */
     public function admin_init () {
         parent::admin_init();
-        wp_enqueue_script('berocket_widget-colorpicker');
-        wp_enqueue_style('berocket_widget-colorpicker-style');
-        wp_enqueue_script( 'berocket_product_brand_admin', plugins_url( 'js/admin.js', __FILE__ ), array( 'jquery' ), BeRocket_product_brand_version );
+        wp_enqueue_style( 'wp-color-picker' );
+        wp_enqueue_style( 'berocket_widget-colorpicker-style' );
+        wp_enqueue_script( 'berocket_widget-colorpicker' );
+
+        global $pagenow;
+        if( $pagenow == 'edit-tags.php' && !empty( $_GET['taxonomy'] ) && $_GET['taxonomy'] == self::$taxonomy_name ) {
+            wp_enqueue_script( 'jquery-ui-sortable' );
+        }
+
+        wp_enqueue_script( 'berocket_product_brand_admin', plugins_url( 'js/admin.js', __FILE__ ), array( 'jquery', 'wp-color-picker' ), BeRocket_product_brand_version );
         wp_register_style( 'berocket_product_brand_admin_style', plugins_url( 'css/admin.css', __FILE__ ), "", BeRocket_product_brand_version );
         wp_enqueue_style( 'berocket_product_brand_admin_style' );
+
+        wp_localize_script( 'berocket_product_brand_admin', 'brandsHelper',
+            array(
+                'ajax_url' => admin_url( 'admin-ajax.php' ),
+            )
+        );
+
+        add_filter( 'berocket_framework_item_content_toggleswitch', array($this, 'toggleswitch'), 10, 8 );
+
 		add_action( 'berocket_brand_add_form_fields', array( $this, 'add_field' ) );
 		add_action( 'berocket_brand_edit_form_fields', array( $this, 'edit_field' ), 10, 2 );
 		add_action( 'created_term', array( $this, 'field_save' ), 10, 3 );
 		add_action( 'edit_term', array( $this, 'field_save' ), 10, 3 );
+        add_action( 'edit_term', array( $this, 'clear_cache_on_edit_brand' ), 10, 3 );
+        add_action( 'edit_post', array( $this, 'clear_cache_on_edit_post' ), 10, 2 );
 		add_filter( 'woocommerce_product_filters', array( $this, 'product_filter' ) );
 		add_action( 'woocommerce_coupon_options_usage_restriction', array( $this, 'coupon_field' ) );
 		add_action( 'woocommerce_coupon_options_save', array( $this, 'save_coupon' ) );
-        add_filter( 'woocommerce_sortable_taxonomies', array($this, 'add_brands_to_sortable') );
+        // add_filter( 'woocommerce_sortable_taxonomies', array($this, 'add_brands_to_sortable') );
         add_filter( 'woocommerce_screen_ids', array($this, 'woocommerce_screen_ids') );
+
+        add_filter( "manage_berocket_brand_custom_column", array( $this, 'brand_custom_columns' ), 10, 3 );
+        add_filter( "manage_edit-berocket_brand_columns", array( $this, 'brand_columns' ) );
+        add_filter( "manage_edit-berocket_brand_sortable_columns", array( $this, 'brand_sortable_columns' ) );
+        // add_filter( "manage_berocket_brand_custom_column", array( $this, 'brand_order_columns' ), 10, 3 );
+        add_action( 'pre_get_terms', array( $this, 'pre_get_brands' ) );
     }
-    public function add_brands_to_sortable($taxonomies) {
-        $taxonomies[] = 'berocket_brand';
-        return $taxonomies;
+
+    public function toggleswitch( $html, $field_item, $field_name, $value, $class, $extra, $option_values, $option_deault_values ) {
+        $checked = !empty( $option_values ) ? ' checked="checked" ' : '';
+        $html .= 
+            "<label class='br_toggleswitch'>
+                {$field_item['label_be_for']}
+                <span class='br_toggleswitch_slider_container'>
+                    <input type='checkbox' name='$field_name' value='{$field_item['value']}' $checked $class $extra />
+                    <span class='br_toggleswitch_slider'></span>
+                </span>
+                {$field_item['label_for']}
+            </label>";
+        return $html;
     }
+
+    // public function add_brands_to_sortable($taxonomies) {
+    //     $taxonomies[] = self::$taxonomy_name;
+    //     return $taxonomies;
+    // }
+
+    public function brand_columns( $columns ) {
+        $columns['brand_description'] = __( 'Description', 'brands-for-woocommerce' );
+        $columns['order'] = __( 'Order', 'brands-for-woocommerce' );
+        unset( $columns['description'] );
+        return $columns;
+    }
+
+    public function brand_sortable_columns( $columns ) {
+        $columns['order'] = __( 'Order', 'brands-for-woocommerce' );
+        return $columns;
+    }
+
+    public function brand_custom_columns( $value, $name, $term_id ) {
+        if ( $name == 'brand_description' ) {
+            $value = wp_trim_words( term_description( $term_id ), 15 );
+        } else if ( $name == 'order' ) {
+            $order = get_term_meta( $term_id, 'br_brand_order', true );
+            if ( $order === '' ) $order = 0;
+
+            $saving_title = __( 'Saving...', 'brands-for-woocommerce' );
+            $save_title = __( 'Save', 'brands-for-woocommerce' );
+            $prev_title = __( 'Level up', 'brands-for-woocommerce' );
+            $next_title = __( 'Level down', 'brands-for-woocommerce' );
+            return 
+                "<a href='#order-up' class='berocket_post_set_new_sortable br_brand_order' title='$prev_title'>
+                    <i class='fa fa-arrow-up'></i>
+                </a>
+                <span class='berocket_post_set_new_sortable_input'>
+                    <input class='br_brand_order_input' type='number' min='0' value='$order' />
+                    <a class='berocket_post_set_new_sortable_set br_brand_order_save fa fa-arrow-circle-right' data-term_id='$term_id' href='#order-set' title='$save_title'></a>
+                    <div class='br_brand_order_wait'>$saving_title</div>
+                </span>
+                <a href='#order-down' class='berocket_post_set_new_sortable br_brand_order' title='$next_title'>
+                    <i class='fa fa-arrow-down'></i>
+                </a>
+                <i class='fa fa-bars ui-sortable-handle br-brands-sortable-handler'></i>";
+
+            // return $value = '<span class="br-sorted-holder"><i class="fas fa-arrows-alt-v"></i></span>' . get_term_meta( $term_id, 'br_brand_order', true );
+        }
+        return $value;
+    }
+    
+    // public function sort_brands_by_order( $pieces, $taxonomies, $args ) {
+    //     global $pagenow;
+    //     if( !is_admin() || $pagenow != 'edit-tags.php' || empty( $taxonomies ) || $taxonomies[0] != self::$taxonomy_name ) {
+    //         return $pieces;
+    //     }
+    //     // $pieces['orderby'] = 'ORDER BY tt.br_brand_order';
+    //     // bd($pieces);
+    //     return $pieces;
+    // }
+
+    public function pre_get_brands( $query ) {
+        global $pagenow;
+        if ( !is_admin() || $pagenow != 'edit-tags.php' || $query->query_vars['taxonomy'][0] != self::$taxonomy_name ) {
+            return $query;
+        }
+
+        if ( !empty( $_GET['orderby'] ) && $_GET['orderby'] == 'Order' ) {
+            $query->query_vars['orderby'] = 'order_clause';
+            $query->query_vars['order'] = isset($_GET['order']) ? $_GET['order'] : "asc";
+            // the OR relation and the NOT EXISTS clause allow for terms without a meta_value at all
+            $args = array(
+                'order_clause' => array(
+                    'key' => 'br_brand_order',
+                    'type' => 'NUMERIC'
+                )
+            );
+            $query->meta_query = new WP_Meta_Query( $args );
+        }
+        return $query;
+    }
+
     public function woocommerce_screen_ids($screens) {
         $screens[] = 'edit-berocket_brand';
         return $screens;
@@ -543,59 +798,165 @@ class BeRocket_product_brand extends BeRocket_Framework {
         set_query_var( 'norm_name', $this->info['norm_name'] );
         $this->br_get_template_part( 'permalink_option' );
     }
+
     public function save_permalink_option() {
         if ( isset( $_POST['berocket_brands_permalink'] ) ) {
             $option_values = $_POST['berocket_brands_permalink'];
             update_option( 'berocket_brands_permalink', $option_values );
         }
     }
+
+    private function get_fields ( $term_id = false ) {
+        global $pagenow;
+
+        $fields = ( $pagenow == 'edit-tags.php' ) ? '' : '<table class="form-table" role="presentation">';
+        foreach ( $this->attributes as $name => $attribute ) {
+            $value = $term_id ? get_term_meta( $term_id, $name, true ) : 
+                ( isset( $attribute['default'] ) ? $attribute['default'] : '' );
+            $type = $attribute['type'];
+
+            $fields .= ( $pagenow == 'edit-tags.php' ) ?
+                    "<div class='form-field term-$name-wrap'>
+                        <label class='br_brand_$type' for='$name'>{$attribute['label']}</label>"
+                    : "<tr class='form-field term-$name-wrap'>
+                        <th scope='row'><label class='br_brand_$type' for='$name'>{$attribute['label']}</label></th>
+                        <td>";
+
+            switch ( $type ) {
+                case 'image':
+                    $select_upload = $value ? 
+                        berocket_font_select_upload( '', 'br_brand_options_ajax_load_icon', $attribute['image_name'], @ $value, false) 
+                        : berocket_font_select_upload( '', 'br_brand_options_ajax_load_icon', $attribute['image_name'], '', false);
+                    $fields .=  
+                        "<div id='$name' class='br_brands_image'>$select_upload</div>";
+                    break;
+                 
+                case 'color':
+                    $fields .=  
+                        "<input type='text' id='$name' name='$name' value='$value' class='br_brand_colorpicker' />";
+                    break;
+                 
+                case 'checkbox':
+                    $is_checked = empty( $value ) ? '' : 'checked="checked"';
+                    $fields .=  
+                        "<input type='checkbox' id='$name' name='$name' value='1' $is_checked />";
+                    break;
+                 
+                case 'category_checklist':
+                    $cat_ids = empty($value) ? array() : array_map( function($v) { $term = get_term_by( 'name', $v, 'product_cat' ); return $term->term_id; }, $value );
+                    $fields .=  '<ul class="br_brand_product_categories">' 
+                        . wp_terms_checklist( 0, array( 
+                            'taxonomy' => 'product_cat', 
+                            'walker' => new Br_Walker_Category_Checklist,
+                            'echo' => false, 
+                            'selected_cats' => $cat_ids ) )
+                        . '</ul>';
+                    break;
+
+                default:
+                    $args = empty( $attribute['attributes'] ) ? '' 
+                        : implode( ' ', array_map( function( $key, $value ) { return "$key='$value'";}, 
+                            array_keys( $attribute['attributes'] ), $attribute['attributes'] ) );
+                    $fields .= "<input name='$name' id='$name' type='{$attribute['type']}' value='$value' $args />";
+                    break;
+             }
+            if ( !empty( $attribute['description'] ) ) {
+                $fields .= "<p>{$attribute['description']}</p>";
+            }
+            $fields .= ( $pagenow == 'edit-tags.php' ) ? '</div>' : '</td></tr>' ; 
+        }
+        if ( $pagenow == 'edit-tags.php' ) $fields .= '</table>';
+        return $fields;
+    }
+
     public function add_field () {
-        echo '<table class="form-table">
-		<tbody><tr class="form-field term-name-wrap">
-			<th scope="row"><label for="name">', __( 'Thumbnail', 'brands-for-woocommerce' ), '</label></th>
-			<td><div class="br_brands_image">', berocket_font_select_upload('', 'br_brand_options_ajax_load_icon', 'br_brand_image', '', false), '</div></td>
-		</tr>
-			</tbody></table>';
+        echo $this->get_fields();
     }
+
     public function edit_field ( $term, $taxonomy ) {
-        $image 	= get_term_meta( $term->term_id, 'brand_image_url', true );
-        echo '
-        <table class="form-table"><tbody>
-            <tr class="form-field term-name-wrap">
-                <th scope="row"><label for="name">', __( 'Thumbnail', 'brands-for-woocommerce' ), '</label></th>
-                <td><div class="br_brands_image">', berocket_font_select_upload('', 'br_brand_options_ajax_load_icon', 'br_brand_image', @ $image, false), '</div></td>
-            </tr>
-        </tbody></table>';
+        echo $this->get_fields( $term->term_id );
     }
-    public function field_save ( $term_id, $tt_id, $taxonomy ) {
-        if ( isset( $_POST['br_brand_image'] ) ) {
-			update_term_meta( $term_id, 'brand_image_url', $_POST['br_brand_image'] );
-		}
+
+    public function field_save( $term_id, $tt_id, $taxonomy ) {
+        if ( $taxonomy != self::$taxonomy_name ) return;
+
+        foreach ( $this->attributes as $name => $attribute ) {
+            switch ( $attribute['type'] ) {
+                case 'image':
+                    $image_name = $attribute['image_name'];
+                    if ( isset( $_POST[$image_name] ) ) {
+                        update_term_meta( $term_id, $name, $_POST[$image_name] );
+                    }
+                    break;
+             
+                case 'checkbox':
+                    if ( !empty( $_POST[$name] ) ) {
+                        update_term_meta( $term_id, $name, $_POST[$name] );
+                    } else {
+                        update_term_meta( $term_id, $name, false );
+                    }
+                    break;
+
+                case 'category_checklist':
+                    update_term_meta( $term_id, $name, $_POST['br_brand_category']['product_cat'] );
+                    break;
+
+                default:
+                    if ( isset( $_POST[$name] ) ) {
+                        update_term_meta( $term_id, $name, $_POST[$name] );
+                    }
+                    break;
+            }
+        }
+
+        if ( empty( get_term_meta( $term_id, 'br_brand_order' ) ) ) {
+            add_term_meta( $term_id, 'br_brand_order', 0 );
+        }
     }
-    public function description() {
-        if( ! is_tax('berocket_brand') ) {
+
+    public function clear_cache_on_edit_brand( $term_id, $tt_id, $taxonomy ) {
+        if ( $taxonomy != self::$taxonomy_name ) return;
+        $this->clear_cache();
+    }
+
+    public function clear_cache_on_edit_post( $post_ID, $post ) {
+        if ( get_post_type( $post_ID ) == 'product' ) {
+            $this->clear_cache();
             return;
         }
-		if ( ! get_query_var( 'berocket_brand' ) && ! get_query_var( 'term' ) ) {
+        foreach ( get_transient( $this->cache_list ) as $cache_key ) {
+            if ( strpos( $cache_key, "{$this->cache_key}_$post_ID" ) !== false ) {
+                delete_transient( $cache_key );
+            }
+        }
+    }
+
+    public function description() {
+        if( ! is_tax( self::$taxonomy_name ) ) {
+            return;
+        }
+		if ( ! get_query_var( self::$taxonomy_name ) && ! get_query_var( 'term' ) ) {
 			return;
         }
-        $term_find = get_query_var( 'berocket_brand' );
-        $term_find = ( empty($term_find) ? get_query_var( 'term' ) : $term_find );
-        $term = get_term_by( 'slug', $term_find, 'berocket_brand' );
-        if( empty($term) ) {
+        $term_find = get_query_var( self::$taxonomy_name );
+        $term_find = empty( $term_find ) ? get_query_var( 'term' ) : $term_find;
+        $term = get_term_by( 'slug', $term_find, self::$taxonomy_name );
+        if( empty( $term ) ) {
             return;
         }
-        $image 	= get_term_meta( $term->term_id, 'brand_image_url', true );
         $options = $this->get_option();
-        set_query_var( 'display_thumbnail', @ $options['display_thumbnail'] );
-        set_query_var( 'width', @ $options['thumbnail_width'] );
-        set_query_var( 'align', @ $options['thumbnail_align'] );
-        set_query_var( 'display_description', @ $options['display_description'] );
-        set_query_var( 'brand_term', @ $term );
-        set_query_var( 'brand_image', @ $image );
+        if ( empty( $options['link_text'] ) ) $options['link_text'] = $this->defaults['link_text'];
+        
+        set_query_var( 'options', $options );
+        set_query_var( 'brand_term', $term );
+        set_query_var( 'brand_banner', get_term_meta( $term->term_id, 'brand_banner_url', true ) );
+        set_query_var( 'brand_thumbnail', get_term_meta( $term->term_id, 'brand_image_url', true ) );
+        set_query_var( 'brand_url', get_term_meta( $term->term_id, 'br_brand_url', true ) );
+        set_query_var( 'tooltip', BeRocket_product_brand::get_tooltip( $term->term_id ) );
+
         $this->br_get_template_part( 'description' );
-        remove_action('woocommerce_archive_description', 'woocommerce_taxonomy_archive_description', 10);
-        remove_action('woocommerce_archive_description', 'woocommerce_product_archive_description', 10);
+        remove_action( 'woocommerce_archive_description', 'woocommerce_taxonomy_archive_description', 10 );
+        remove_action( 'woocommerce_archive_description', 'woocommerce_product_archive_description', 10 );
     }
     public function description_post($atts = array()) {
         $atts = shortcode_atts( array(
@@ -612,7 +973,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
                 return;
             }
         }
-        $terms = get_the_terms($atts['post_id'], 'berocket_brand');
+        $terms = get_the_terms( $atts['post_id'], self::$taxonomy_name );
         if( empty($terms) ) {
             return;
         }
@@ -629,7 +990,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
                     (empty($atts['position']) ? '' : 'float:'.$atts['position'].';'),
                     '">';
                 } else {
-                    echo '<span class="berocket_brand_post_image" style="display: block;', 
+                    echo '<span class="berocket_brand_post_image_name" style="display: block;', 
                     (empty($atts['width']) ? '' : 'width:'.$atts['width'].';'),
                     (empty($atts['height']) ? '' : 'height:'.$atts['height'].';'),
                     (empty($atts['position']) ? '' : 'float:'.$atts['position'].';'),
@@ -644,15 +1005,15 @@ class BeRocket_product_brand extends BeRocket_Framework {
 	public function product_filter( $filters ) {
 		global $wp_query;
 
-		$current_product_brand = (! empty( $wp_query->query['berocket_brand'] ) ? $wp_query->query['berocket_brand'] : '');
-		$terms = get_terms( 'berocket_brand' );
+		$current_product_brand = (! empty( $wp_query->query[self::$taxonomy_name] ) ? $wp_query->query[self::$taxonomy_name] : '');
+		$terms = get_terms( self::$taxonomy_name );
 
 		if ( empty($terms) ) {
 			return $filters;
 		}
 		$args                  = array(
 			'pad_counts'         => 1,
-			'show_count'         => 1,
+			'count'              => 1,
 			'hierarchical'       => 1,
 			'hide_empty'         => 1,
 			'show_uncategorized' => 1,
@@ -662,7 +1023,8 @@ class BeRocket_product_brand extends BeRocket_Framework {
 		);
 
 		$filters = $filters . PHP_EOL;
-		$filters .= "<select name='berocket_brand' class='dropdown_berocket_brand'>";
+        $taxonomy_name = self::$taxonomy_name;
+		$filters .= "<select name='$taxonomy_name' class='dropdown_berocket_brand'>";
 		$filters .= '<option value="" ' .  selected( $current_product_brand, '', false ) . '>' . __( 'Select a brand', 'brands-for-woocommerce' ) . '</option>';
 		$filters .= wc_walk_category_dropdown_tree( $terms, 0, $args );
 		$filters .= "</select>";
@@ -671,14 +1033,14 @@ class BeRocket_product_brand extends BeRocket_Framework {
 	}
 	public function coupon_field () {
 		global $post;
-        $categories   = get_terms( 'berocket_brand', 'orderby=name&hide_empty=0' );
+        $categories = get_terms( self::$taxonomy_name, 'orderby=name&hide_empty=0' );
 		?>
         <div class="options_group">
 		<p class="form-field">
             <label for="berocket_brand"><?php _e( 'Product brands', 'brands-for-woocommerce' ); ?></label>
             <select id="berocked_brand" name="berocket_brand[]" style="width: 50%;"  class="wc-enhanced-select" multiple="multiple" data-placeholder="<?php _e( 'Any brand', 'brands-for-woocommerce' ); ?>">
                 <?php
-                    $category_ids = (array) get_post_meta( $post->ID, 'berocket_brand', true );
+                    $category_ids = (array) get_post_meta( $post->ID, self::$taxonomy_name, true );
                     if ( $categories && is_array($categories) ) foreach ( $categories as $cat ) {
                         echo '<option value="' . esc_attr( $cat->term_id ) . '"' . selected( in_array( $cat->term_id, $category_ids ), true, false ) . '>' . esc_html( $cat->name ) . '</option>';
                     }
@@ -709,11 +1071,11 @@ class BeRocket_product_brand extends BeRocket_Framework {
 		<?php
 	}
     public function save_coupon($post_id) {
-		$berocket_brand         = empty( $_POST['berocket_brand'] ) ? array() : $_POST['berocket_brand'];
+		$berocket_brand         = empty( $_POST[self::$taxonomy_name] ) ? array() : $_POST[self::$taxonomy_name];
 		$exclude_berocket_brand = empty( $_POST['exclude_berocket_brand'] ) ? array() : $_POST['exclude_berocket_brand'];
 
 		// Save
-		update_post_meta( $post_id, 'berocket_brand', $berocket_brand );
+		update_post_meta( $post_id, self::$taxonomy_name, $berocket_brand );
 		update_post_meta( $post_id, 'exclude_berocket_brand', $exclude_berocket_brand );
     }
     public function admin_menu() {
@@ -731,11 +1093,21 @@ class BeRocket_product_brand extends BeRocket_Framework {
             );
         }
     }
+
     public function admin_settings( $tabs_info = array(), $data = array() ) {
+        $align_options = array(
+            array("value" => "none",  "text" => __( 'none', 'brands-for-woocommerce' )),
+            array("value" => "left",  "text" => __( 'Left', 'brands-for-woocommerce' )),
+            array("value" => "right", "text" => __( 'Right', 'brands-for-woocommerce' )),
+        );
+
         parent::admin_settings(
             array(
                 'General' => array(
                     'icon' => 'cog',
+                ),
+                'Brand Page' => array(
+                    'icon' => 'sitemap',
                 ),
                 'Slider' => array(
                     'icon' => 'arrows-h',
@@ -753,75 +1125,167 @@ class BeRocket_product_brand extends BeRocket_Framework {
             ),
             array(
             'General' => array(
-                'display_thumbnail' => array(
-                    "type"     => "checkbox",
-                    "label"    => __('Display thumnail on brand page', 'brands-for-woocommerce'),
-                    "name"     => "display_thumbnail",
-                    "value"    => "1",
-                ),
-                'thumbnail_width' => array(
-                    "type"     => "text",
-                    "label"    => __('Thumbnail width', 'brands-for-woocommerce'),
-                    "name"     => "thumbnail_width",
-                    "value"    => "",
-                ),
-                'thumbnail_align' => array(
-                    "type"     => "selectbox",
-                    "label"    => __('Thumbnail align', 'brands-for-woocommerce'),
-                    "name"     => "thumbnail_align",
-                    "value"    => "",
-                    "options"  => array(
-                        array("value" => "none", "text" => __( 'none', 'brands-for-woocommerce' )),
-                        array("value" => "left", "text" => __( 'Left', 'brands-for-woocommerce' )),
-                        array("value" => "right", "text" => __( 'Right', 'brands-for-woocommerce' )),
-                    )
-                ),
-                'display_description' => array(
-                    "type"     => "checkbox",
-                    "label"    => __('Display description on brand page', 'brands-for-woocommerce'),
-                    "name"     => "display_description",
-                    "value"    => "1",
+                'cache' => array(
+                    "label" => __('Use cache', 'brands-for-woocommerce'),
+                    "tr_class" => "br_use_cache",
+                    "items" => array(
+                        'use_cache' => array(
+                            "type"  => "checkbox",
+                            // "label" => __('Use cache', 'brands-for-woocommerce'),
+                            "class" => "br_brands_display_options",
+                            "name"  => "use_cache",
+                            "value" => $this->defaults['use_cache'],
+                        ),
+                        'clear_cache' => array(
+                            "type"  => "ajax_button",
+                            // "label_be_for" => __('Clear cache', 'brands-for-woocommerce'),
+                            "label_for" => __('Clear cache after update shortcodes and widgets', 'brands-for-woocommerce'),
+                            "name"  => "clear_cache",
+                            'extra' => ' id="br_brands_clear_cache" data-process="' . __('Clearing...', 'brands-for-woocommerce') . '" data-done="' . __('Cleared', 'brands-for-woocommerce') . '"',
+                            'class' => 'button action',
+                            "value" => __( 'Clear', 'brands-for-woocommerce' ),
+                        ),
+                    ),
                 ),
                 'shortcodes_explanation' => array(
                     "section"  => "shortcodes_explanation",
                 ),
             ),
+            'Brand Page' => array(
+                'display_description' => array(
+                    "type"  => "checkbox",
+                    "label" => __('Display description', 'brands-for-woocommerce'),
+                    "name"  => "display_description",
+                    "value" => $this->defaults['display_description'],
+                ),
+                'thumbnail' => brfr_image_options( array( 
+                    'name' => 'thumbnail', 
+                    'label' => __('Thumbnail', 'BeRocket_products_label_domain'), 
+                    'defaults' => $this->defaults, 
+                    'align_options' => $align_options ) 
+                ),
+                'banner' => brfr_image_options( array(
+                    'name' => 'banner', 
+                    'label' => __('Banner', 'BeRocket_products_label_domain'), 
+                    'defaults' =>  $this->defaults, 
+                    'align_options' => $align_options ) 
+                ),
+                'external_link' => array(
+                    "label" => __('External link', 'brands-for-woocommerce'),
+                    "tr_class" => "br_nowrap_label",
+                    "items" => array(
+                        'display_link' => array(
+                            "type"         => "checkbox",
+                            'label_be_for' => __('Display (if URL for the brand is set)', 'brands-for-woocommerce'),
+                            "class"        => "br_brands_display_options",
+                            "name"         => "display_link",
+                            "value"        => $this->defaults['display_link'],
+                        ),
+                        'link_text' => array(
+                            "type"         => "text",
+                            'label_be_for' => __('Text', 'brands-for-woocommerce'),
+                            "name"         => "link_text",
+                            "value"        => $this->defaults['link_text'],
+                        ),
+                        'link_open_in_new_tab' => array(
+                            "type"         => "checkbox",
+                            'label_be_for' => __('Open in new tab', 'brands-for-woocommerce'),
+                            "name"         => "link_open_in_new_tab",
+                            "value"        => $this->defaults['link_open_in_new_tab'],
+                        ),
+                    ),
+                ),
+            ),
             'Slider' => array(
                 'slider_autoplay' => array(
-                    "type"     => "checkbox",
-                    "label"    => __('Autoplay', 'brands-for-woocommerce'),
-                    "name"     => "slider_autoplay",
-                    "value"    => "1",
+                    "type"  => "checkbox",
+                    "label" => __('Autoplay', 'brands-for-woocommerce'),
+                    "name"  => "slider_autoplay",
+                    "extra" => " id='br_slider_autoplay'",
+                    "class" => "br_has_dependent_options",
+                    "value" => $this->defaults['slider_autoplay'],
                 ),
                 'slider_autoplay_speed' => array(
-                    "type"     => "number",
-                    "label"    => __('Autoplay Speed', 'brands-for-woocommerce'),
-                    "name"     => "slider_autoplay_speed",
-                    "value"    => "",
+                    "type"  => "number",
+                    "label" => __('Autoplay Speed', 'brands-for-woocommerce'),
+                    "label_for" => __('ms', 'brands-for-woocommerce'),
+                    "name"  => "slider_autoplay_speed",
+                    "class" => "br_slider_autoplay_dependent",
+                    "value" => $this->defaults['slider_autoplay_speed'],
+                ),
+                'slider_change_speed' => array(
+                    "type"  => "number",
+                    "label" => __('Slide change speed', 'brands-for-woocommerce'),
+                    "label_for" => __('ms', 'brands-for-woocommerce'),
+                    "name"  => "slider_change_speed",
+                    "value" => $this->defaults['slider_change_speed'],
                 ),
                 'slider_infinite' => array(
-                    "type"     => "checkbox",
-                    "label"    => __('Infinite', 'brands-for-woocommerce'),
-                    "name"     => "slider_infinite",
-                    "value"    => "1",
+                    "type"  => "checkbox",
+                    "label" => __('Infinite', 'brands-for-woocommerce'),
+                    "name"  => "slider_infinite",
+                    "value" => $this->defaults['slider_infinite'],
                 ),
                 'slider_arrows' => array(
-                    "type"     => "checkbox",
-                    "label"    => __('Display Arrows', 'brands-for-woocommerce'),
-                    "name"     => "slider_arrows",
-                    "value"    => "1",
+                    "type"  => "checkbox",
+                    "label" => __('Show Arrows', 'brands-for-woocommerce'),
+                    "name"  => "slider_arrows",
+                    "value" => $this->defaults['slider_arrows'],
                 ),
                 'slider_slides_scroll' => array(
-                    "type"     => "number",
-                    "label"    => __('Brands to Scroll', 'brands-for-woocommerce'),
-                    "name"     => "slider_slides_scroll",
-                    "value"    => "",
+                    "type"  => "number",
+                    "label" => __('Brands to Scroll', 'brands-for-woocommerce'),
+                    "name"  => "slider_slides_scroll",
+                    "value" => $this->defaults['slider_slides_scroll'],
+                ),
+                'slider_mode' => array(
+                    "type"  => "toggleswitch",
+                    "label" => __('Change slide mode', 'brands-for-woocommerce'),
+                    "label_for" => __('Slide', 'brands-for-woocommerce'),
+                    "label_be_for" => __('Fade', 'brands-for-woocommerce'),
+                    "tr_class" => "br_nowrap_label",
+                    "name"  => "slider_mode",
+                    "value" => $this->defaults['slider_mode'],
+                ),
+                'slider_ease' => array(
+                    "type"  => "selectbox",
+                    "label" => __('Easing', 'brands-for-woocommerce'),
+                    "name"  => "slider_ease",
+                    "options"  => array(
+                        array('value' => 'linear', 'text' => __( 'Linear', 'brands-for-woocommerce' ) ),
+                        array('value' => 'ease', 'text' => __( 'Ease', 'brands-for-woocommerce' ) ),
+                        array('value' => 'ease-in', 'text' => __( 'Ease in', 'brands-for-woocommerce' ) ),
+                        array('value' => 'ease-out', 'text' => __( 'Ease out', 'brands-for-woocommerce' ) ),
+                        array('value' => 'ease-in-out', 'text' => __( 'Ease in-out', 'brands-for-woocommerce' ) ),
+                        array('value' => 'cubic-bezier(.22,.68,0,1.71)', 'text' => __( 'Cubic Bezier 1', 'brands-for-woocommerce' ) ),
+                        array('value' => 'cubic-bezier(.57,.21,.69,1.25)', 'text' => __( 'Cubic Bezier 2', 'brands-for-woocommerce' ) ),
+                        array('value' => 'cubic-bezier(0.600,-0.280,0.735,0.045)', 'text' => __( 'Cubic Bezier 3', 'brands-for-woocommerce' ) ),
+                        array('value' => 'cubic-bezier(.99,.01,.99,.01)', 'text' => __( 'Cubic Bezier 4', 'brands-for-woocommerce' ) ),
+                        array('value' => 'cubic-bezier(.99,.62,.56,.01)', 'text' => __( 'Cubic Bezier 5', 'brands-for-woocommerce' ) ),
+                        array('value' => 'cubic-bezier(.59,1.75,.32,-0.61)', 'text' => __( 'Cubic Bezier 6', 'brands-for-woocommerce' ) ),
+                    ),
+                    "value" => $this->defaults['slider_ease'],
                 ),
                 'slider_stop_focus' => array(
-                    "type"     => "checkbox",
-                    "label"    => __('Stop Autoscroll on Focus', 'brands-for-woocommerce'),
-                    "name"     => "slider_stop_focus",
-                    "value"    => "1",
+                    "type"  => "checkbox",
+                    "label" => __('Stop Autoscroll on Focus', 'brands-for-woocommerce'),
+                    "name"  => "slider_stop_focus",
+                    "value" => $this->defaults['slider_stop_focus'],
+                ),
+                'slider_dots' => array(
+                    "type"  => "checkbox",
+                    "label" => __('Show dots', 'brands-for-woocommerce'),
+                    "name"  => "slider_dots",
+                    "extra" => " id='br_slider_dots'",
+                    "class" => "br_has_dependent_options",
+                    "value" => 1,
+                ),
+                'slider_dots_color' => array(
+                    "type"  => "color",
+                    "label" => __('Dots color', 'brands-for-woocommerce'),
+                    "name"  => "slider_dots_color",
+                    "class" => "br_slider_dots_dependent",
+                    "value" => $this->defaults['slider_dots_color'],
                 ),
             ),
             'CSS'     => array(
@@ -829,7 +1293,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
                     "label"     => __( 'Disable Font Awesome', "brands-for-woocommerce" ),
                     "type"      => "checkbox",
                     "name"      => "fontawesome_frontend_disable",
-                    "value"     => '1',
+                    "value"     => $this->defaults['global_font_awesome_disable'],
                     'label_for' => __('Don\'t loading css file for Font Awesome on site front end. Use it only if you doesn\'t uses Font Awesome icons in widgets or you have Font Awesome in your theme.', 'brands-for-woocommerce'),
                 ),
                 'global_fontawesome_version' => array(
@@ -840,7 +1304,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
                         array('value' => '', 'text' => __('Font Awesome 4', 'brands-for-woocommerce')),
                         array('value' => 'fontawesome5', 'text' => __('Font Awesome 5', 'brands-for-woocommerce')),
                     ),
-                    "value"    => '',
+                    "value"    => $this->defaults['global_fontawesome_version'],
                     "label_for" => __('Version of Font Awesome that will be used on front end. Please select version that you have in your theme', 'brands-for-woocommerce'),
                 ),
                 array(
@@ -851,109 +1315,201 @@ class BeRocket_product_brand extends BeRocket_Framework {
             ),
             'Addons'     => array(
                 array(
-                    "label" => '',
+                    "label"   => '',
                     'section' => 'addons'
                 ),
             ),
         ) );
     }
     public function section_shortcodes_explanation() {
-        $html = '<th scope="row">' . __('Shortcodes', 'brands-for-woocommerce') . '</th>
+        $html = '<th scope="row" style="vertical-align: top;">' . __('Shortcodes: click to expand', 'brands-for-woocommerce') . '</th>
             <td>
                 <ul class="br_shortcode_info">
                     <li>
-                        <strong>[brands_list]</strong> - '.__("list of brands", 'brands-for-woocommerce').'
-                        <ul>
-                            <li><i>title</i> - '.__("title text before brand list", 'brands-for-woocommerce').'</li>
-                            <li><i>use_image</i> - '.__("display brand image(1 or 0)", 'brands-for-woocommerce').'</li>
-                            <li><i>use_name</i> - '.__("display brand name(1 or 0)", 'brands-for-woocommerce').'</li>
-                            <li><i>per_row</i> - '.__("Count of columns for brands list(count of brand per slider)", 'brands-for-woocommerce').'</li>
-                            <li><i>hide_empty</i> - '.__("Hide brands without products(1 or 0)", 'brands-for-woocommerce').'</li>
-                            <li><i>count</i> - '.__("maximum number of brand", 'brands-for-woocommerce').'</li>
-                            <li><i>slider</i> - '.__("is this slider with brands(1 or 0)", 'brands-for-woocommerce').'</li>
-                            <li><i>padding</i> - '.__("padding around image and name(Default: 3px)", 'brands-for-woocommerce').'</li>
-                            <li><i>border_color</i> - '.__("border color in HEX(#FFFFFF - white, #000000 - black)", 'brands-for-woocommerce').'</li>
+                        <span class="br_shortcode_title">
+                            <strong><i class="fas fa-caret-right"></i>&nbsp;[brands_list]</strong> - '.__("list of brands", 'brands-for-woocommerce').'
+                        </span>
+                        <ul class="br_shortcode_attributes">
+                            <li><i>title</i> - '.__("title of the brand list", 'brands-for-woocommerce').'</li>
+                            <li><i>use_name</i> - '.__("display brand name (1 or 0)", 'brands-for-woocommerce').'</li>
+                            <li><i>per_row</i> - '.__("number of columns for brands list (number of brands per slider)", 'brands-for-woocommerce').'</li>
+                            <li><i>hide_empty</i> - '.__("hide brands without products (1 or 0)", 'brands-for-woocommerce').'</li>
+                            <li><i>count</i> - '.__("maximum number of brands", 'brands-for-woocommerce').'</li>
+                            <li><i>padding</i> - '.__("padding around image and name in pixels (default is 3)", 'brands-for-woocommerce').'</li>
+                            <li><i>border_color</i> - '.__("border color in HEX (#FFFFFF - white, #000000 - black)", 'brands-for-woocommerce').'</li>
                             <li><i>border_width</i> - '.__("border width in pixels", 'brands-for-woocommerce').'</li>
-                            <li><i>orderby</i> - '.__("sort brands", 'brands-for-woocommerce').'
+                            <li><i>slider</i> - '.__("output mode: slider (1) or list (0)", 'brands-for-woocommerce').'</li>
+                            <li><i>orderby</i> - '.__("sort brands by:", 'brands-for-woocommerce').'
                                 <ul>
-                                    <li><i>name</i> - '.__("Order by brand name", 'brands-for-woocommerce').'</li>
-                                    <li><i>count</i> - '.__("Order by brand product count", 'brands-for-woocommerce').'</li>
-                                    <li><i>slug</i> - '.__("Order by brand slug", 'brands-for-woocommerce').'</li>
-                                    <li><i>description</i> - '.__("Order by brand description", 'brands-for-woocommerce').'</li>
+                                    <li><i>name</i> - '.__("brand name (default)", 'brands-for-woocommerce').'</li>
+                                    <li><i>count</i> - '.__("number of products", 'brands-for-woocommerce').'</li>
+                                    <li><i>order</i> - '.__("brand order", 'brands-for-woocommerce').'</li>
+                                    <li><i>random</i> - '.__("random order", 'brands-for-woocommerce').'</li>
+                                    <li><i>slug</i> - '.__("brand slug", 'brands-for-woocommerce').'</li>
+                                    <li><i>description</i> - '.__("brand description", 'brands-for-woocommerce').'</li>
                                 </ul>
                             </li>
-                            <li><i>order</i> - '.__("ascending(asc) or descending(desc) order", 'brands-for-woocommerce').'</li>
-                            <li><i>imgh</i> - '.__("brand image height, number(Default: 64)", 'brands-for-woocommerce').'</li>
-                            <li><i>include</i> - '.__("brand ids list that will be displayed(Example: [brands_list include='45,47,52,61'])", 'brands-for-woocommerce').'</li>
-                            <li><i>exclude</i> - '.__("brand ids list that will be excluded(Example: [brands_list exclude='45,47,52,61'])", 'brands-for-woocommerce').'</li>
-                        </ul>
-                    </li>
-                    <li>
-                        <strong>[brands_by_name]</strong> - '.__("brands list by name", 'brands-for-woocommerce').'
-                        <ul>
-                            <li>image - '.__("display brand image", 'brands-for-woocommerce').'</li>
-                            <li>text - '.__("display brand name", 'brands-for-woocommerce').'</li>
-                            <li>style - '.__('"vertical" or "horizontal" position of elements', 'brands-for-woocommerce').'</li>
-                            <li>position - '.__("image and name position for brand", 'brands-for-woocommerce').'
+                            <li><i>order</i> - '.__("sorting order:", 'brands-for-woocommerce').'
                                 <ul>
-                                    <li>1 - '.__("Name after image", 'brands-for-woocommerce').'</li>
-                                    <li>2 - '.__("Name before image", 'brands-for-woocommerce').'</li>
-                                    <li>3 - '.__("Name under image", 'brands-for-woocommerce').'</li>
-                                    <li>4 - '.__("Show only on letter click", 'brands-for-woocommerce').'</li>
+                                    <li><i>asc</i> - '.__("ascending (default)", 'brands-for-woocommerce').'</li>
+                                    <li><i>desc</i> - '.__("descending", 'brands-for-woocommerce').'</li>
                                 </ul>
                             </li>
-                            <li>column - '.__("Count of columns for brands list", 'brands-for-woocommerce').'</li>
-                            <li>imgw - '.__("image width(Default: 64px)", 'brands-for-woocommerce').'</li>
-                            <li>imgh - '.__("image height", 'brands-for-woocommerce').'</li>
-                            <li>hide_empty - '.__("remove brands without products(1 - remove, 0 - leave)", 'brands-for-woocommerce').'</li>
-                        </ul>
-                    </li>
-                    <li>
-                        <strong>[brands_products]</strong> - '.__("product list by brand id", 'brands-for-woocommerce').'
-                        <ul>
-                            <li><i>brand_id</i> - '.__("brand ID(s). One or more brand ID(Example: 12,34,35)", 'brands-for-woocommerce').'</li>
-                            <li><i>brand_slug</i> - '.__("brand slug(s). One or more brand slug name(Example: brand1,brand2,brand3)", 'brands-for-woocommerce').'</li>
-                            <li>'.__("Use only one option brand_id or brand_slug", 'brands-for-woocommerce').'</li>
-                            <li><i>columns</i> - '.__("count of columns for product list. Can doesn\'t work with some theme or plugin", 'brands-for-woocommerce').'</li>
-                            <li><i>orderby</i> - '.__("order products by this field(title, name, date, modified)", 'brands-for-woocommerce').'
+                            <li><i>img</i> - '.__("display brand image (1 or 0)", 'brands-for-woocommerce').'</li>
+                            <li><i>imgh</i> - '.__("brand image height in px or % (i.e. 50%, 100px; default is 64px)", 'brands-for-woocommerce').'</li>
+                            <li><i>imgw</i> - '.__("brand image width in px or % (i.e. 50%, 100px; default is 100%)", 'brands-for-woocommerce').'</li>
+                            <li><i>img_fit</i> - '.__("brand image fit:", 'brands-for-woocommerce').'
                                 <ul>
-                                    <li><i>title</i> - '.__("Order by title", 'brands-for-woocommerce').'</li>
-                                    <li><i>name</i> - '.__("Order by post name (post slug)", 'brands-for-woocommerce').'</li>
-                                    <li><i>date</i> - '.__("Order by date", 'brands-for-woocommerce').'</li>
-                                    <li><i>modified</i> - '.__("Order by last modified date", 'brands-for-woocommerce').'</li>
-                                    <li><i>rand</i> - '.__("Random order", 'brands-for-woocommerce').'</li>
+                                    <li><i>cover</i> - '.__("default", 'brands-for-woocommerce').'</li>
+                                    <li><i>contain</i></li>
+                                    <li><i>fill</i></li>
                                 </ul>
                             </li>
-                            <li><i>order</i> - '.__("ascending(asc) or descending(desc) order", 'brands-for-woocommerce').'</li>
-                        </ul>
-                    </li>
-                    <li>
-                        <strong>[brands_info]</strong> - '.__("brand information", 'brands-for-woocommerce').'
-                        <ul>
-                            <li>id - '.__("brand ID(optionaly)", 'brands-for-woocommerce').'</li>
-                            <li>type - '.__("type of information(name, image or description)", 'brands-for-woocommerce').'</li>
-                        </ul>
-                    </li>
-                    <li>
-                        <strong>[brands_product_thumbnail]</strong> - '.__("brand image for product page", 'brands-for-woocommerce').'
-                        <ul>
-                            <li>post_id - '.__("product id(optionaly)", 'brands-for-woocommerce').'</li>
-                            <li>width - '.__("image width(Default: 35%)", 'brands-for-woocommerce').'</li>
-                            <li>height - '.__("image height(optionaly)", 'brands-for-woocommerce').'</li>
-                            <li>position - '.__("float style for element(Default: right)", 'brands-for-woocommerce').'</li>
-                            <li>image - '.__("display image if brand has it: 1 or 0(Default: 1)", 'brands-for-woocommerce').'</li>
-                            <li>url - '.__("display it as link: 1 or 0(Default: 0)", 'brands-for-woocommerce').'</li>
-                        </ul>
-                    </li>
-                    <li>
-                        <strong>[product_brands_info]</strong> - '.__("single brand info for single product", 'brands-for-woocommerce').'
-                        <ul>
-                            <li><i>product_id</i> - '.__("product ID. On single product page can get it automatically", 'brands-for-woocommerce').'</li>
-                            <li><i>type</i> - '.__("data to display(name, image, description)", 'brands-for-woocommerce').'
+                            <li><i>img_align</i> - '.__("brand image align to name:", 'brands-for-woocommerce') . '
                                 <ul>
-                                    <li><i>name</i> - '.__("Brand name", 'brands-for-woocommerce').'</li>
-                                    <li><i>image</i> - '.__("Brand image", 'brands-for-woocommerce').'</li>
-                                    <li><i>description</i> - '.__("Brand description", 'brands-for-woocommerce').'</li>
+                                    <li><i>left</i> - '.__("image left to name", 'brands-for-woocommerce').'</li>
+                                    <li><i>right</i> - '.__("image right to name", 'brands-for-woocommerce').'</li>
+                                    <li><i>under</i> - '.__("image under name", 'brands-for-woocommerce').'</li>
+                                    <li><i>above</i> - '.__("image above name (default)", 'brands-for-woocommerce').'</li>
+                                </ul>
+                            </li>
+                            <li><i>featured_first</i> - '.__("show featured brands first (0 or 1)", 'brands-for-woocommerce').'</li>
+                            <li><i>include</i> - '.__("brands to display (id list, i.e. include='45,47,52,61')", 'brands-for-woocommerce').'</li>
+                            <li><i>exclude</i> - '.__("brands to exclude from display (i.e. exclude='45,47,52,61')", 'brands-for-woocommerce').'</li>
+                        </ul>
+                    </li>
+                    <li>
+                        <span class="br_shortcode_title">
+                            <strong><i class="fas fa-caret-right"></i>&nbsp;[brands_catalog]</strong> - '.__("brands grouped by name or category", 'brands-for-woocommerce').'
+                        </span>
+                        <ul class="br_shortcode_attributes">
+                            <li><i>title</i> - '.__("title of the brand catalog", 'brands-for-woocommerce').'</li>
+                            <li><i>use_name</i> - '.__("display brand name", 'brands-for-woocommerce').'</li>
+                            <li><i>style</i> - '.__("placement of brands:", 'brands-for-woocommerce').'
+                                <ul>
+                                    <li><i>vertical</i> - '.__("vertically (default)", 'brands-for-woocommerce').'</li>
+                                    <li><i>horizontal</i> - '.__("horizontally", 'brands-for-woocommerce').'</li>
+                                </ul>
+                            </li>
+                            <li><i>column</i> - '.__("number of columns", 'brands-for-woocommerce').'</li>
+                            <li><i>hide_empty</i> - '.__("hide brands without products (1 or 0)", 'brands-for-woocommerce').'</li>
+                            <li><i>count</i> - '.__("maximum number of brands", 'brands-for-woocommerce').'</li>
+                            <li><i>groupby</i> - '.__("group brands by:", 'brands-for-woocommerce').'
+                                <ul>
+                                    <li><i>alphabet</i> - '.__("brand name (default)", 'brands-for-woocommerce').'</li>
+                                    <li><i>category</i> - '.__("brand category", 'brands-for-woocommerce').'</li>
+                                    <li><i>none</i> - '.__("no group", 'brands-for-woocommerce').'</li>
+                                </ul>
+                            </li>
+                            <li><i>orderby</i> - '.__("sort brands by:", 'brands-for-woocommerce').'
+                                <ul>
+                                    <li><i>name</i> - '.__("brand name (default)", 'brands-for-woocommerce').'</li>
+                                    <li><i>count</i> - '.__("number of products", 'brands-for-woocommerce').'</li>
+                                    <li><i>order</i> - '.__("brand order", 'brands-for-woocommerce').'</li>
+                                    <li><i>random</i> - '.__("random order", 'brands-for-woocommerce').'</li>
+                                    <li><i>slug</i> - '.__("brand slug", 'brands-for-woocommerce').'</li>
+                                    <li><i>description</i> - '.__("brand description", 'brands-for-woocommerce').'</li>
+                                </ul>
+                            </li>
+                            <li><i>order</i> - '.__("sorting order:", 'brands-for-woocommerce').'
+                                <ul>
+                                    <li><i>asc</i> - '.__("ascending (default)", 'brands-for-woocommerce').'</li>
+                                    <li><i>desc</i> - '.__("descending", 'brands-for-woocommerce').'</li>
+                                </ul>
+                            </li>
+                            <li><i>img</i> - '.__("display brand image", 'brands-for-woocommerce').'</li>
+                            <li><i>imgh</i> - '.__("brand image height, in px or % (i.e. 50%, 100px; default is 64px)", 'brands-for-woocommerce').'</li>
+                            <li><i>imgw</i> - '.__("brand image width, in px or % (i.e. 50%, 100px; default is 100%)", 'brands-for-woocommerce').'</li>
+                            <li><i>img_fit</i> - '.__("brand image fit:", 'brands-for-woocommerce').'
+                                <ul>
+                                    <li><i>cover</i> - '.__("default", 'brands-for-woocommerce').'</li>
+                                    <li><i>contain</i></li>
+                                    <li><i>fill</i></li>
+                                </ul>
+                            </li>
+                            <li><i>img_align</i> - '.__("brand image align to name:", 'brands-for-woocommerce').'
+                                <ul>
+                                    <li><i>left</i> - '.__("image left to name", 'brands-for-woocommerce').'</li>
+                                    <li><i>right</i> - '.__("image right to name", 'brands-for-woocommerce').'</li>
+                                    <li><i>under</i> - '.__("image under name", 'brands-for-woocommerce').'</li>
+                                    <li><i>above</i> - '.__("image above name (default)", 'brands-for-woocommerce').'</li>
+                                </ul>
+                            </li>
+                            <li><i>featured_first</i> - '.__("show featured brands first (0 or 1)", 'brands-for-woocommerce').'</li>
+                            <li><i>include</i> - '.__("brands to display (id list, i.e. include='45,47,52,61')", 'brands-for-woocommerce').'</li>
+                            <li><i>exclude</i> - '.__("brands to exclude from display (i.e. exclude='45,47,52,61')", 'brands-for-woocommerce').'</li>
+                        </ul>
+                    </li>
+                    <li>
+                        <span class="br_shortcode_title">
+                            <strong><i class="fas fa-caret-right"></i>&nbsp;[brands_products]</strong> - '.__("product list for given brands (by ids or slugs)", 'brands-for-woocommerce').'
+                        </span>
+                        <ul class="br_shortcode_attributes">
+                            <li><i>brand_id</i> - '.__("one or more brand ID (example: brand_id='12,34,35')", 'brands-for-woocommerce').'</li>
+                            <li><i>brand_slug</i> - '.__("one or more brand slugs (example: brand_slug='brand1,brand2,brand3')", 'brands-for-woocommerce').'</li>
+                            <li><b>'.__("Use only one of these options: brand_id or brand_slug", 'brands-for-woocommerce').'</b></li>
+                            <li><i>columns</i> - '.__("number of columns for product list. May not work with some themes or plugins", 'brands-for-woocommerce').'</li>
+                            <li><i>orderby</i> - '.__("order products by:", 'brands-for-woocommerce').'
+                                <ul>
+                                    <li><i>title</i> - '.__("product title", 'brands-for-woocommerce').'</li>
+                                    <li><i>name</i> - '.__("product name (post slug)", 'brands-for-woocommerce').'</li>
+                                    <li><i>date</i> - '.__("date of creation", 'brands-for-woocommerce').'</li>
+                                    <li><i>modified</i> - '.__("last modified date", 'brands-for-woocommerce').'</li>
+                                    <li><i>rand</i> - '.__("random order", 'brands-for-woocommerce').'</li>
+                                </ul>
+                            </li>
+                            <li><i>order</i> - '.__("sorting order:", 'brands-for-woocommerce').'
+                                <ul>
+                                    <li><i>asc</i> - '.__("ascending (default)", 'brands-for-woocommerce').'</li>
+                                    <li><i>desc</i> - '.__("descending", 'brands-for-woocommerce').'</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </li>
+                    <li>
+                        <span class="br_shortcode_title">
+                            <strong><i class="fas fa-caret-right"></i>&nbsp;[brands_info]</strong> - '.__("information about brand", 'brands-for-woocommerce').'
+                        </span>
+                        <ul class="br_shortcode_attributes">
+                            <li><i>id</i> - '.__("brand ID", 'brands-for-woocommerce').'</li>
+                            <li><i>type</i> - '.__("type of information:", 'brands-for-woocommerce').'
+                                <ul>
+                                    <li><i>name</i> - '.__("brand name", 'brands-for-woocommerce').'</li>
+                                    <li><i>image</i> - '.__("brand thumbnail", 'brands-for-woocommerce').'</li>
+                                    <li><i>description</i> - '.__("brand description", 'brands-for-woocommerce').'</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </li>
+                    <li>
+                        <span class="br_shortcode_title">
+                            <strong><i class="fas fa-caret-right"></i>&nbsp;[brands_product_thumbnail]</strong> - '.__("brand image for product page", 'brands-for-woocommerce').'
+                        </span>
+                        <ul class="br_shortcode_attributes">
+                            <li><i>post_id</i> - '.__("product id", 'brands-for-woocommerce').'</li>
+                            <li><i>width</i> - '.__("image width (default is 35%)", 'brands-for-woocommerce').'</li>
+                            <li><i>height</i> - '.__("image height (optionally)", 'brands-for-woocommerce').'</li>
+                            <li><i>position</i> - '.__("float style for element (default is right)", 'brands-for-woocommerce').'
+                                <ul>
+                                    <li><i>right</i> - '.__("right to text (default)", 'brands-for-woocommerce').'</li>
+                                    <li><i>left</i> - '.__("left to text", 'brands-for-woocommerce').'</li>
+                                </ul>
+                            </li>
+                            <li><i>image</i> - '.__("display brand image, if available (1 or 0, default is 1)", 'brands-for-woocommerce').'</li>
+                            <li><i>url</i> - '.__("display image as link (1 or 0, default is 0)", 'brands-for-woocommerce').'</li>
+                        </ul>
+                    </li>
+                    <li>
+                        <span class="br_shortcode_title">
+                            <strong><i class="fas fa-caret-right"></i>&nbsp;[product_brands_info]</strong> - '.__("single brand info for single product", 'brands-for-woocommerce').'
+                        </span>
+                        <ul class="br_shortcode_attributes">
+                            <li><i>product_id</i> - '.__("product ID; on single product page can get it automatically", 'brands-for-woocommerce').'</li>
+                            <li><i>type</i> - '.__("what to display:", 'brands-for-woocommerce').'
+                                <ul>
+                                    <li><i>name</i> - '.__("brand name", 'brands-for-woocommerce').'</li>
+                                    <li><i>image</i> - '.__("brand thumbnail", 'brands-for-woocommerce').'</li>
+                                    <li><i>description</i> - '.__("brand description", 'brands-for-woocommerce').'</li>
                                 </ul>
                             </li>
                         </ul>
@@ -962,10 +1518,10 @@ class BeRocket_product_brand extends BeRocket_Framework {
         return $html;
     }
     public function filter_type_array($filter_type_array) {
-        $filter_type_array['berocket_brand'] = array(
+        $filter_type_array[self::$taxonomy_name] = array(
             'name' => __('Brands', 'brands-for-woocommerce'),
             'sameas' => 'custom_taxonomy',
-            'attribute' => 'berocket_brand',
+            'attribute' => self::$taxonomy_name,
         );
         return $filter_type_array;
     }
@@ -996,6 +1552,65 @@ class BeRocket_product_brand extends BeRocket_Framework {
         $this->register_taxonomy();
         flush_rewrite_rules();
     }
+
+    function options_to_update( $options ) {
+        $options = array(
+            '3.6' => array(
+                'update_options' => array(
+                    'thumbnail_display' => 'display_thumbnail',
+                ),
+                'width_options' => array(
+                    'thumbnail_width' => 'thumbnail_width',
+                ),
+            ),
+        );
+        return $options;
+    }
+
+    function update_version($previous, $current) {
+        $options = $this->get_option();
+        $update_options = apply_filters( 'br_brands_options_to_update', array() );
+        if ( version_compare( $previous, '3.6', '<' ) ) {
+            $update_options_3_6 = $update_options['3.6'];
+
+            foreach ( $update_options_3_6['update_options'] as $new_key => $old_key ) {
+                $options[$new_key] = empty( $options[$old_key] ) ? '' : $options[$old_key];
+            }
+
+            foreach ( $update_options_3_6['width_options'] as $new_key => $old_key ) {
+                if ( empty( $options[$old_key] ) ) continue;
+                $new_width = intval( $options[$old_key] );
+                $units = str_replace( $new_width, '', $options[$old_key] );
+                $options[$new_key] = $new_width;
+                $options["{$new_key}_units"] = $units;
+            }
+
+            // $this->set_default_meta_values();
+        }
+        update_option( $this->values['settings_name'], $options );
+    }
+
+    // public function set_default_meta_values() {
+    //     $brand_meta_defaults = array(
+    //         'br_brand_category' => '',
+    //         'br_brand_featured' => 0,
+    //         'br_brand_order' => 0,
+    //         'br_brand_tooltip' => 'no tooltip',
+    //         'brand_image_url' => 'no url',
+    //     );
+    //     bd($brand_meta_defaults); exit;
+    //     $terms = get_terms( array( 'taxonomy' => self::$taxonomy_name, 'get' => 'all' ) );
+    //     if ( !empty( $terms ) ) {
+    //         foreach ( $terms as $term ) {
+    //             foreach ( $brand_meta_defaults as $key => $value ) {
+    //                 if ( !metadata_exists( 'term',  $term->term_id, $key ) ) {
+    //                     add_term_meta( $term->term_id, $key, $value );
+    //                 }
+    //             }
+    //         }
+    //     }
+    // }
+
     function wc_shortcode_atts($out, $pairs, $atts) {
         if( ! empty($atts['brand']) ) {
             $out['brand'] = $atts['brand'];
@@ -1004,7 +1619,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
     }
     function wc_shortcode_query($query_args, $atts = array()) {
         if ( ! empty( $atts['brand'] ) ) {
-			$taxonomy = 'berocket_brand';
+			$taxonomy = self::$taxonomy_name;
 			$terms    = array_map( 'sanitize_title', explode( ',', $atts['brand'] ) );
 			$field    = 'slug';
 
@@ -1030,6 +1645,108 @@ class BeRocket_product_brand extends BeRocket_Framework {
             }
 		}
         return $query_args;
+    }
+
+    public static function get_tooltip( $term_id ) {
+        $tooltip = get_term_meta ( $term_id, 'br_brand_tooltip', true );
+        return self::get_tooltip_data( $tooltip );
+    }
+
+    public static function get_tooltip_data( $tooltip ) {
+        return empty( $tooltip ) ? array( 'class' => '', 'data' => '' ) 
+            : array( 'class' => 'br_brand_tippy', 'data' => "data-tippy='$tooltip'" );
+    }
+
+    public function get_cache_key() {
+        global $berocket_unique_value;
+        $berocket_unique_value++;
+        $post_id = get_the_ID();
+        return "{$this->cache_key}_{$post_id}_{$berocket_unique_value}";
+    }
+
+    public function get_from_cache( $key ) {
+        $options = $this->get_option();
+        if ( empty( $options['use_cache'] ) ) return array();
+        return get_transient( $key );
+    }
+
+    public function set_to_cache( $key, $terms ) {
+        set_transient( $key, $terms, $this->cache_time );
+        $cache_list = get_transient( $this->cache_list );
+        if ( is_array( $cache_list ) ) {
+            $cache_list[] = $key;
+        } else {
+            $cache_list = array( $key );
+        }
+        set_transient( $this->cache_list, $cache_list, $this->cache_time );
+    }
+
+    public function save_order() {
+        $term_id = intval( sanitize_text_field( $_REQUEST['term_id'] ) );
+        $order   = intval( sanitize_text_field( $_REQUEST['order'] ) );
+
+        update_term_meta( $term_id, 'br_brand_order', $order );
+        $this->clear_cache();
+        wp_die();
+    }
+
+    public function save_all_orders() {
+        foreach ( $_REQUEST['term_ids'] as $order => $term_id ) {
+            $term_id = intval( str_replace( 'tag-', '', $term_id ) );
+            update_term_meta( $term_id, 'br_brand_order', $order );
+        }
+        $this->clear_cache();
+        wp_die();
+    }
+
+    public function clear_cache() {
+        foreach ( get_transient( $this->cache_list ) as $cache_key ) {
+            delete_transient( $cache_key );
+        }
+    }
+
+    public function clear_cache_ajax() {
+        $this->clear_cache();
+        wp_die();
+    }
+
+    public function woocommerce_duplicate_product( $new_id, $post ) {
+        $brands = get_the_terms($post->ID, self::$taxonomy_name );
+        if ( empty($brands) ) return;
+        $brands_id = wp_list_pluck( $brands, 'term_id' );
+        wp_set_post_terms( $new_id, $brands_id, self::$taxonomy_name );
+    }
+
+    public function brand_product_export_column_names( $columns ) {
+        $columns[ self::$taxonomy_name ] = __( 'Brands', 'brands-for-woocommerce' );
+        return $columns;
+    }
+
+    public function brand_export_product_column_brand_taxonomy( $value, $product ) {
+        $terms = get_terms( array( 'object_ids' => $product->get_ID(), 'taxonomy' => self::$taxonomy_name ) );
+        if ( is_wp_error( $terms ) ) return $value;
+
+        return implode( ', ', wp_list_pluck( $terms, 'name' ) );
+    }
+
+    public function brand_product_import_mapping_default_columns( $columns ) {
+        $columns[ __( 'Brands', 'brands-for-woocommerce' ) ] = self::$taxonomy_name;
+        $columns[ 'Brands' ] = self::$taxonomy_name; // Always add English mappings.
+        return $columns;
+    }
+
+    public function brand_product_importer_parsed_data( $parsed_data, $importer ) {
+        if ( empty( $parsed_data[ self::$taxonomy_name ] ) ) return $parsed_data;
+
+        $parsed_data[ self::$taxonomy_name ] = explode( ', ', $parsed_data[ self::$taxonomy_name ] );
+        return $parsed_data;
+    }
+
+    public function brand_product_import_inserted_product_object( $product, $data ) {
+        if ( !is_a( $product, 'WC_Product' ) || empty( $data[ self::$taxonomy_name ] ) ) return $product;
+
+        $object_terms = wp_set_object_terms( $product->get_id(), (array) $data[ self::$taxonomy_name ], self::$taxonomy_name );
+        return $product;
     }
 }
 

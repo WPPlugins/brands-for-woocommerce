@@ -9,23 +9,23 @@ class BeRocket_product_brand_description_Widget extends WP_Widget
         'align'                 => 'none',
     );
 	public function __construct() {
-        parent::__construct("berocket_product_brand_description_widget", "WooCommerce Product Brands Description",
-            array("description" => ""));
+        parent::__construct( 
+            "berocket_product_brand_description_widget", 
+            __( "WooCommerce Product Brands Description", 'brands-for-woocommerce' ),
+            array( "description" => "" ) 
+        );
     }
     /**
      * WordPress widget
      */
     public function widget($args, $instance)
     {
+        if ( !is_tax( BeRocket_product_brand::$taxonomy_name ) || !get_query_var( 'term' ) ) {
+			return;
+        }
         $instance['display_title'] = apply_filters( 'widget_title', empty($instance['display_title']) ? '' : $instance['display_title'], $instance );
-        if ( ! is_tax( 'berocket_brand' ) ) {
-			return;
-        }
-		if ( ! get_query_var( 'term' ) ) {
-			return;
-        }
         $instance = wp_parse_args( (array) $instance, self::$defaults );
-        $term = get_term_by( 'slug', get_query_var( 'term' ), 'berocket_brand' );
+        $term = get_term_by( 'slug', get_query_var( 'term' ), BeRocket_product_brand::$taxonomy_name );
         $image 	= get_term_meta( $term->term_id, 'brand_image_url', true );
         set_query_var( 'display_thumbnail', @ $instance['display_thumbnail'] );
         set_query_var( 'display_description', @ $instance['display_description'] );
@@ -50,12 +50,10 @@ class BeRocket_product_brand_description_Widget extends WP_Widget
      * Update widget settings
      */
 	public function update( $new_instance, $old_instance ) {
-		$instance = $old_instance;
-		$instance['display_title'] = strip_tags( $new_instance['display_title'] );
-		$instance['display_thumbnail'] = strip_tags( $new_instance['display_thumbnail'] );
-		$instance['display_description'] = strip_tags( $new_instance['display_description'] );
-		$instance['width'] = strip_tags( $new_instance['width'] );
-		$instance['align'] = strip_tags( $new_instance['align'] );
+        // $instance = $old_instance;
+        foreach ( array_keys( BeRocket_product_brand_description_Widget::$defaults ) as $name ) {
+            $instance[$name] = empty( $new_instance[$name] ) ? '' : strip_tags( $new_instance[$name] );
+        }
 		return $instance;
 	}
     /**
