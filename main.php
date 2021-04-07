@@ -148,6 +148,9 @@ class BeRocket_product_brand extends BeRocket_Framework {
         if ( $this->init_validation() ) {
             add_action ( 'init', array( $this, 'register_taxonomy' ) );
             $options = $this->get_option();
+
+            add_filter( 'br_brands_options_to_update', array($this, 'options_to_update'), 10 );
+            $this->plugin_version_check();
             $last_version = get_option('berocket_version_'.$this->info['plugin_name']);
             if( $last_version === FALSE ) $last_version = 0;
             if ( version_compare($last_version, $this->info['version'], '<') ) {
@@ -668,6 +671,8 @@ class BeRocket_product_brand extends BeRocket_Framework {
 		add_action( 'created_term', array( $this, 'field_save' ), 10, 3 );
 		add_action( 'edit_term', array( $this, 'field_save' ), 10, 3 );
         add_action( 'edit_term', array( $this, 'clear_cache_on_edit_brand' ), 10, 3 );
+        add_action( 'created_term', array( $this, 'clear_cache_on_edit_brand' ), 10, 3 );
+        add_action( 'delete_term', array( $this, 'clear_cache_on_edit_brand' ), 10, 3 );
         add_action( 'edit_post', array( $this, 'clear_cache_on_edit_post' ), 10, 2 );
 		add_filter( 'woocommerce_product_filters', array( $this, 'product_filter' ) );
 		add_action( 'woocommerce_coupon_options_usage_restriction', array( $this, 'coupon_field' ) );
@@ -898,7 +903,9 @@ class BeRocket_product_brand extends BeRocket_Framework {
                     break;
 
                 case 'category_checklist':
-                    update_term_meta( $term_id, $name, $_POST['br_brand_category']['product_cat'] );
+                    if ( !empty( $_POST['br_brand_category'] ) && !empty( $_POST['br_brand_category']['product_cat'] ) ) {
+                        update_term_meta( $term_id, $name, $_POST['br_brand_category']['product_cat'] );
+                    }
                     break;
 
                 default:
@@ -924,11 +931,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
             $this->clear_cache();
             return;
         }
-        foreach ( get_transient( $this->cache_list ) as $cache_key ) {
-            if ( strpos( $cache_key, "{$this->cache_key}_$post_ID" ) !== false ) {
-                delete_transient( $cache_key );
-            }
-        }
+        $this->clear_cache( "{$this->cache_key}_$post_ID" );
     }
 
     public function description() {
@@ -1584,32 +1587,10 @@ class BeRocket_product_brand extends BeRocket_Framework {
                 $options[$new_key] = $new_width;
                 $options["{$new_key}_units"] = $units;
             }
-
-            // $this->set_default_meta_values();
         }
         update_option( $this->values['settings_name'], $options );
+        wp_cache_delete( $this->values['settings_name'], 'berocket_framework_option' );
     }
-
-    // public function set_default_meta_values() {
-    //     $brand_meta_defaults = array(
-    //         'br_brand_category' => '',
-    //         'br_brand_featured' => 0,
-    //         'br_brand_order' => 0,
-    //         'br_brand_tooltip' => 'no tooltip',
-    //         'brand_image_url' => 'no url',
-    //     );
-    //     bd($brand_meta_defaults); exit;
-    //     $terms = get_terms( array( 'taxonomy' => self::$taxonomy_name, 'get' => 'all' ) );
-    //     if ( !empty( $terms ) ) {
-    //         foreach ( $terms as $term ) {
-    //             foreach ( $brand_meta_defaults as $key => $value ) {
-    //                 if ( !metadata_exists( 'term',  $term->term_id, $key ) ) {
-    //                     add_term_meta( $term->term_id, $key, $value );
-    //                 }
-    //             }
-    //         }
-    //     }
-    // }
 
     function wc_shortcode_atts($out, $pairs, $atts) {
         if( ! empty($atts['brand']) ) {
@@ -1699,9 +1680,14 @@ class BeRocket_product_brand extends BeRocket_Framework {
         wp_die();
     }
 
-    public function clear_cache() {
-        foreach ( get_transient( $this->cache_list ) as $cache_key ) {
-            delete_transient( $cache_key );
+    public function clear_cache( $needle = '' ) {
+        $cache_list = get_transient( $this->cache_list );
+        if ( empty( $cache_list ) || !is_array( $cache_list ) ) return;
+
+        foreach ( $cache_list as $cache_key ) {
+            if ( empty( $needle ) || strpos( $cache_key, $needle ) !== false ) {
+                delete_transient( $cache_key );
+            }
         }
     }
 
