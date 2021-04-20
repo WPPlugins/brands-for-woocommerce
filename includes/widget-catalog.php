@@ -65,7 +65,7 @@ class BeRocket_alphabet_brand_widget extends BeRocket_base_brand_Widget {
     }
 
     private function br_get_brand_by_alphabet( $term ) {
-        return array( strtoupper( mb_substr( $term->name, 0, 1 ) ) );
+        return array( mb_strtoupper( mb_substr( $term->name, 0, 1 ) ) );
     }
 
     private function br_get_brand_by_none( $term ) {

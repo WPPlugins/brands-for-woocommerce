@@ -310,7 +310,7 @@ class BeRocket_brands_show_brands_class {
             }
 
             if( ! empty($options["{$page_type}_display_as_link"]) ) {
-                $term_link = get_term_link($term);
+                $term_link = get_term_link( (int)$term->term_id );
                 $html = "<a href='$term_link'>$html</a>";
             }
             $html = "<div class='br_brand_{$page_type}_container'>$html</div>";

@@ -225,7 +225,7 @@ class BeRocket_base_brand_Widget extends WP_Widget {
         // }
         $term->count_posts = $term->count;
 
-        $term->link = get_term_link( $term->slug, BeRocket_product_brand::$taxonomy_name );
+        $term->link = get_term_link( (int)$term->term_id, BeRocket_product_brand::$taxonomy_name );
         $term->tooltip = BeRocket_product_brand::get_tooltip_data( $term->tooltip );
         return $term;
     }

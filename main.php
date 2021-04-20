@@ -150,12 +150,14 @@ class BeRocket_product_brand extends BeRocket_Framework {
             $options = $this->get_option();
 
             add_filter( 'br_brands_options_to_update', array($this, 'options_to_update'), 10 );
-            $this->plugin_version_check();
+            
             $last_version = get_option('berocket_version_'.$this->info['plugin_name']);
             if( $last_version === FALSE ) $last_version = 0;
             if ( version_compare($last_version, $this->info['version'], '<') ) {
                 $this->update_from_older ( $last_version );
             }
+            $this->plugin_version_check();
+
             add_filter( 'berocket_framework_item_content_ajax_button', array( $this, 'ajax_button' ), 10, 6 );
 
             add_action( "wp_ajax_br_brands_clear_cache", array ( $this, 'clear_cache_ajax' ) );
@@ -201,10 +203,20 @@ class BeRocket_product_brand extends BeRocket_Framework {
             add_filter( 'br_brands_options_to_update', array($this, 'options_to_update'), 10 );
 
             add_filter( 'wc_get_template', array($this, 'get_brands_template'), 10, 5 );
+
+            // add_filter( 'wp_insert_term_data', array($this, 'translit_brand_slug'), 10, 3 );
         }
         add_filter('parent_file', array($this, 'select_menu'));
         add_filter('submenu_file', array($this, 'select_submenu'));
     }
+
+    // public function translit_brand_slug( $data, $taxonomy, $args ) {
+    //     if ( $taxonomy != self::$taxonomy_name ) return $data;
+
+    //     $data['slug'] = utf8_uri_encode( $title, 200 );
+    //     return $data;
+    // }
+
     public function init_validation() {
         return ( ( is_plugin_active( 'woocommerce/woocommerce.php' ) || is_plugin_active_for_network( 'woocommerce/woocommerce.php' ) ) && 
             br_get_woocommerce_version() >= 2.1 );
@@ -373,6 +385,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
     }
 
     public function brands_catalog_shortcode( $atts = array() ) {
+        if ( !is_array( $atts ) ) $atts = array();
         if ( !empty( $atts['position'] ) ) {
             $positions = array(
                 1 => 'left',
@@ -387,6 +400,11 @@ class BeRocket_product_brand extends BeRocket_Framework {
                 $atts['img_align'] = $positions[$atts['position']];
             }
         }
+
+        if ( empty( $atts['use_name'] ) ) $atts['use_name'] = 0;
+        if ( empty( $atts['img'] ) ) $atts['img'] = 0;
+        if ( $atts['use_name'] === 0 && $atts['img'] === 0 ) $atts['use_name'] = 1;
+
         $atts['cache_key'] = $this->get_cache_key();
         ob_start();
         the_widget( 'berocket_alphabet_brand_widget', $atts );
@@ -984,7 +1002,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
             foreach($terms as $term) {
                 $image 	= get_term_meta( $term->term_id, 'brand_image_url', true );
                 if( ! empty($atts['url']) ) {
-                    echo '<a href="'.get_term_link((int)$term->term_id).'">';
+                    echo '<a href="'.get_term_link( (int)$term->term_id ).'">';
                 }
                 if( ! empty($image) && ! empty($atts['image']) ) {
                     echo '<img class="berocket_brand_post_image" src="', $image, '" alt="', $term->name, '" style="',
