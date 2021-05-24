@@ -116,6 +116,16 @@ class BeRocket_base_brand_Widget extends WP_Widget {
         $instance = shortcode_atts( $this->defaults, $instance );
         if ( empty( $instance['cache_key'] ) ) {
             $instance['cache_key'] = $this->id;
+            $language = '';
+            if( function_exists( 'qtranxf_getLanguage' ) ) {
+                $language = qtranxf_getLanguage();
+            }
+            if( defined('ICL_LANGUAGE_CODE') ) {
+                $language = ICL_LANGUAGE_CODE;
+            }
+            if( ! empty($language) ) {
+                $instance['cache_key'] .= '_'.$language;
+            }
         }
         $ordered_terms = $this->get_brands( $instance );
         set_query_var( 'atts', $instance );
@@ -155,6 +165,13 @@ class BeRocket_base_brand_Widget extends WP_Widget {
         $order = $atts['order'] == 'DESC' ? 'DESC' : 'ASC';
 
         $taxonomy = BeRocket_product_brand::$taxonomy_name;
+        //use get_terms to filter query with other plugins
+        $brands_terms_id = get_terms(array('taxonomy' => $taxonomy, 'hide_empty' => false, 'fields' => 'ids'));
+        if( ! is_array($brands_terms_id) || empty($brands_terms_id) ) {
+            $brands_terms_id = array(0);
+        }
+        $include = (empty($include) ? '' : $include . ' ') . 'AND t.term_id IN ('.implode(',', $brands_terms_id).')';
+        
         $query = array(
             'select' => "SELECT t.slug, tt.description, t.term_id, t.name, tt.count, tm_image.meta_value as image, tm_tooltip.meta_value AS tooltip",
             'from' => "FROM {$wpdb->prefix}terms AS t

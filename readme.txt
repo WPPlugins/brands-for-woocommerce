@@ -4,8 +4,8 @@ Contributors: dholovnia, berocket
 Donate link: https://berocket.com/?utm_source=wordpress_org&utm_medium=donate&utm_campaign=product_brand
 Tags: brands, manufacturer, supplier, product brand, brands for products, woocommerce brands, woocommerce manufacturer, woocommerce supplier, wc brands, wc product brands, wc showcase brands, brand page, widget, plugin, brands plugin, brands widget, brands slider, slider with brands, showcase brands, page for brands, brands page plugin, brands images display, berocket, berocket brands for woocommerce
 Requires at least: 5.0
-Tested up to: 5.7
-Stable tag: 3.6.2
+Tested up to: 5.7.2
+Stable tag: 3.6.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,9 +92,13 @@ If none of the previous listed actions helps you to solve the problem, then, sub
 
 == Changelog ==
 
+= 3.6.3 =
+* Enhancement - Compatibility version: WooCommerce 5.3
+* Fix - Incompatibility with WPML and other plugins
+* Fix - Russian language
+
 = 3.6.2 =
-* Fix - message 'Empty Term' in slider for multi-language sites
-* Enhancement - compatibility version: PHP 8, Wordpress 5.6 and WooCommerce 4.9
+Fixed bug: message 'Empty Term' in slider for multi-language sites
 
 = 3.6.1 =
 Hotfixes: brand description page, sorting non-latin brands by alphabet

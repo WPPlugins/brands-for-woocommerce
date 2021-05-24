@@ -85,6 +85,9 @@ class BeRocket_alphabet_brand_widget extends BeRocket_base_brand_Widget {
         if ( empty( $atts['groupby'] ) ) $atts['groupby'] = 'alphabet';
 
         $function = "br_get_brand_by_{$atts['groupby']}";
+        if( ! method_exists($this, $function) ) {
+            $function = 'br_get_brand_by_alphabet';
+        }
         $ordered_terms = array();
         foreach ( $terms as $index => $term ) {
             $terms[$index] = $this->add_attributes( $term );

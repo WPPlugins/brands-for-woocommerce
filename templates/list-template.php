@@ -6,9 +6,11 @@ $options = $BeRocket_product_brand->get_option();
 $widget_number = $atts['cache_key'];
 $slider_class = '';
 
+$per_row = empty( $atts['per_row'] ) ? 3 : intval( $atts['per_row'] ); 
 echo '<style>';
 if ( !empty( $atts['slider'] ) && $atts['slider'] == 1 ) {
     $slider_class = 'br_slick_slider';
+    $options['slides_to_show'] = $per_row;
     wp_enqueue_script( 'berocket_slick');
     wp_enqueue_script( 'br_brands_slider');
     wp_localize_script( 'br_brands_slider', 'bdBrandSlider',
@@ -22,6 +24,8 @@ if ( !empty( $atts['slider'] ) && $atts['slider'] == 1 ) {
             'slider_mode'           => $options['slider_mode'],
             'slider_ease'           => $options['slider_ease'],
             'slider_dots'           => $options['slider_dots'],
+            'slider_slides_scroll'  => $options['slider_slides_scroll'],
+            'slides_to_show'        => $options['slides_to_show'],
         )
     );
     wp_enqueue_style( 'berocket_slick' );

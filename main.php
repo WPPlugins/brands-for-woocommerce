@@ -81,28 +81,28 @@ class BeRocket_product_brand extends BeRocket_Framework {
         $this->attributes = array(
             'brand_image_url' => array(
                 'type' => 'image',
-                'label' => __( 'Thumbnail', 'brands-for-woocommerce' ),
+                "label" => __('Thumbnail', 'brands-for-woocommerce'),
                 'image_name' => 'br_brand_image',
             ),
             'brand_banner_url' => array(
                 'type' => 'image',
-                'label' => __( 'Banner', 'brands-for-woocommerce' ),
+                "label" => __( 'Banner', 'brands-for-woocommerce' ),
                 'image_name' => 'br_brand_banner',
             ),
             'br_brand_category' => array(
                 'type' => 'category_checklist',
-                'label' => __( 'Categories', 'brands-for-woocommerce' ),
+                "label" => __( 'Categories', 'brands-for-woocommerce' ),
                 'description' => __( 'Product categories', 'brands-for-woocommerce' ),
                 'default' => false,
             ),
             'br_brand_tooltip' => array(
                 'type' => 'text',
-                'label' => __( 'Tooltip', 'brands-for-woocommerce' ),
+                "label" => __( 'Tooltip', 'brands-for-woocommerce' ),
                 'description' => __( 'Optional message to pop up on hover or on click', 'brands-for-woocommerce' ),
             ),
             'br_brand_order' => array(
                 'type' => 'hidden',
-                'label' => '',
+                "label" => '',
                 'default' => 0,
             ),
             // 'br_brand_order' => array(
@@ -110,23 +110,23 @@ class BeRocket_product_brand extends BeRocket_Framework {
             //     'attributes' => array(
             //         'min' => '0',
             //     ),
-            //     'label' => __( 'Order', 'brands-for-woocommerce' ),
+            //     "label" => __( 'Order', 'brands-for-woocommerce' ),
             //     'description' => __( 'Order for output the brand ', 'brands-for-woocommerce' ),
             //     'default' => 0,
             // ),
             'br_brand_featured' => array(
                 'type' => 'checkbox',
-                'label' => __( 'Featured', 'brands-for-woocommerce' ),
+                "label" => __( 'Featured', 'brands-for-woocommerce' ),
                 'description' => __( 'Featured brands can be output first or you may select to show featured brands only', 'brands-for-woocommerce' ),
             ),
             'br_brand_url' => array(
                 'type' => 'url',
-                'label' => __( 'URL', 'brands-for-woocommerce' ),
+                "label" => __( 'URL', 'brands-for-woocommerce' ),
                 'description' => __( 'Link to the brand page or to the external website', 'brands-for-woocommerce' ),
             ),
             // 'br_brand_color' => array(
             //     'type' => 'color',
-            //     'label' => __( 'Color', 'brands-for-woocommerce' ),
+            //     "label" => __( 'Color', 'brands-for-woocommerce' ),
             //     'default' => '#000000',
             // ),
         );
@@ -275,8 +275,8 @@ class BeRocket_product_brand extends BeRocket_Framework {
 
     public function ajax_button( $html, $field_item, $field_name, $value, $class, $extra ) {
         $html .= '<label>';
-        if ( ! empty( $field_item[ 'label_be_for' ] ) ) {
-            $html .= "<span class='br_label_be_for'>{$field_item[ 'label_be_for' ]}</span>";
+        if ( ! empty( $field_item[ "label_be_for" ] ) ) {
+            $html .= "<span class='br_label_be_for'>{$field_item[ "label_be_for" ]}</span>";
         }
         $html .= "<input type='button' name='$field_name' value='" . htmlentities( $value ) . "' $class $extra />";
         if ( ! empty( $field_item[ 'label_for' ] ) ) {
@@ -412,69 +412,78 @@ class BeRocket_product_brand extends BeRocket_Framework {
         return apply_filters('brands_by_name_shortcode_return', $return, $atts);
     }
 
-    public function brands_list_shortcode($atts = array()) {
+    public function brands_list_shortcode( $atts = array() ) {
+        if ( !is_array( $atts ) ) $atts = array();
         if ( !empty( $atts['padding'] ) ) $atts['padding'] = intval( $atts['padding'] );
-        $atts['cache_key'] = $this->get_cache_key();
         if ( empty( $atts['slider'] ) ) $atts['slider'] = 0;
+        $atts['cache_key'] = $this->get_cache_key();
         ob_start();
-        the_widget( 'berocket_product_brand_widget', $atts);
+        the_widget( 'berocket_product_brand_widget', $atts );
         $return = ob_get_clean();
         return apply_filters('brands_list_shortcode_return', $return, $atts);
     }
 
-    public function products_shortcode($atts = array()) {
-        $atts = shortcode_atts( array(
-			'columns'   => '4',
-			'orderby'   => 'title',
-			'order'     => 'desc',
-			'brand_id'  => '',
-			'brand_slug'=> '',
-			'operator'  => 'IN',
-            'per_page'  => '12'
-		), $atts );
+    public function products_shortcode( $atts = array() ) {
+        bd('products_shortcode'); exit;
+        if ( !is_array( $atts ) ) $atts = array();
+        ob_start();
+        $atts['cache_key'] = $this->get_cache_key();
+        bd($atts['cache_key']);
+        the_widget( 'berocket_product_list_widget', $atts );
+        $return = ob_get_clean();
 
-		if ( empty($atts['brand_id']) && empty($atts['brand_slug']) ) {
-			return '';
-		}
+  //       $atts = shortcode_atts( array(
+		// 	'columns'   => '4',
+		// 	'orderby'   => 'title',
+		// 	'order'     => 'desc',
+		// 	'brand_id'  => '',
+		// 	'brand_slug'=> '',
+		// 	'operator'  => 'IN',
+  //           'per_page'  => '12'
+		// ), $atts );
 
-		// Default ordering args
-		$ordering_args = WC()->query->get_catalog_ordering_args( $atts['orderby'], $atts['order'] );
-		$meta_query    = WC()->query->get_meta_query();
-        if( ! empty($atts['brand_id']) ) {
-            $brand = $atts['brand_id'];
-            $brand_field = 'id';
-        } elseif( ! empty($atts['brand_slug']) ) {
-            $brand = $atts['brand_slug'];
-            $brand_field = 'slug';
-        }
-        if( empty($atts['per_page']) ) {
-            unset($atts['per_page']);
-        }
-		$query_args    = array(
-			'post_type'            => 'product',
-			'post_status'          => 'publish',
-			'orderby'              => $ordering_args['orderby'],
-			'order'                => $ordering_args['order'],
-			'posts_per_page'       => (empty($atts['per_page']) ? '12' : $atts['per_page']),
-			'meta_query'           => $meta_query,
-			'tax_query'            => array(
-				array(
-					'taxonomy'     => self::$taxonomy_name,
-					'terms'        => explode( ',', $brand ),
-					'field'        => $brand_field,
-					'operator'     => $atts['operator']
-				)
-			)
-		);
+		// if ( empty($atts['brand_id']) && empty($atts['brand_slug']) ) {
+		// 	return '';
+		// }
 
-		if ( isset( $ordering_args['meta_key'] ) ) {
-			$query_args['meta_key'] = $ordering_args['meta_key'];
-		}
+		// // Default ordering args
+		// $ordering_args = WC()->query->get_catalog_ordering_args( $atts['orderby'], $atts['order'] );
+		// $meta_query    = WC()->query->get_meta_query();
+  //       if( ! empty($atts['brand_id']) ) {
+  //           $brand = $atts['brand_id'];
+  //           $brand_field = 'id';
+  //       } elseif( ! empty($atts['brand_slug']) ) {
+  //           $brand = $atts['brand_slug'];
+  //           $brand_field = 'slug';
+  //       }
+  //       if( empty($atts['per_page']) ) {
+  //           unset($atts['per_page']);
+  //       }
+		// $query_args    = array(
+		// 	'post_type'            => 'product',
+		// 	'post_status'          => 'publish',
+		// 	'orderby'              => $ordering_args['orderby'],
+		// 	'order'                => $ordering_args['order'],
+		// 	'posts_per_page'       => (empty($atts['per_page']) ? '12' : $atts['per_page']),
+		// 	'meta_query'           => $meta_query,
+		// 	'tax_query'            => array(
+		// 		array(
+		// 			'taxonomy'     => self::$taxonomy_name,
+		// 			'terms'        => explode( ',', $brand ),
+		// 			'field'        => $brand_field,
+		// 			'operator'     => $atts['operator']
+		// 		)
+		// 	)
+		// );
 
-		$return = $this->product_loop( $query_args, $atts, 'product_cat' );
+		// if ( isset( $ordering_args['meta_key'] ) ) {
+		// 	$query_args['meta_key'] = $ordering_args['meta_key'];
+		// }
+
+		// $return = $this->product_loop( $query_args, $atts, 'product_cat' );
 
 		// Remove ordering query arguments
-		WC()->query->remove_ordering_args();
+		// WC()->query->remove_ordering_args();
 
         return apply_filters('brands_products_shortcode_return', $return, $atts);
     }
@@ -529,7 +538,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
 			array(
 				'hierarchical'          => true,
 				'update_count_callback' => '_update_post_term_count',
-				'label'                 => __( 'Brands', 'brands-for-woocommerce'),
+				"label"                 => __( 'Brands', 'brands-for-woocommerce'),
 				'labels'                => array(
                     'name'                  => __( 'Brands', 'brands-for-woocommerce' ),
                     'back_to_items'         => __( 'Back to Brands', 'brands-for-woocommerce' ),
@@ -709,7 +718,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
         $checked = !empty( $option_values ) ? ' checked="checked" ' : '';
         $html .= 
             "<label class='br_toggleswitch'>
-                {$field_item['label_be_for']}
+                {$field_item["label_be_for"]}
                 <span class='br_toggleswitch_slider_container'>
                     <input type='checkbox' name='$field_name' value='{$field_item['value']}' $checked $class $extra />
                     <span class='br_toggleswitch_slider'></span>
@@ -1126,21 +1135,27 @@ class BeRocket_product_brand extends BeRocket_Framework {
             array(
                 'General' => array(
                     'icon' => 'cog',
+                    'name' => __( 'General', 'brands-for-woocommerce' ),
                 ),
                 'Brand Page' => array(
                     'icon' => 'sitemap',
+                    'name' => __( 'Brand Page', 'brands-for-woocommerce' ),
                 ),
                 'Slider' => array(
                     'icon' => 'arrows-h',
+                    'name' => __( 'Slider', 'brands-for-woocommerce' ),
                 ),
                 'CSS'     => array(
                     'icon' => 'css3',
+                    'name' => __( 'CSS', 'brands-for-woocommerce' ),
                 ),
                 'Addons' => array(
-                    'icon'  => 'cog'
+                    'icon'  => 'cog',
+                    'name' => __( 'Addons', 'brands-for-woocommerce' ),
                 ),
                 'License' => array(
                     'icon' => 'unlock-alt',
+                    'name' => __( 'License', 'brands-for-woocommerce' ),
                     'link' => admin_url( 'admin.php?page=berocket_account' )
                 ),
             ),
@@ -1181,13 +1196,13 @@ class BeRocket_product_brand extends BeRocket_Framework {
                 ),
                 'thumbnail' => brfr_image_options( array( 
                     'name' => 'thumbnail', 
-                    'label' => __('Thumbnail', 'BeRocket_products_label_domain'), 
+                    "label" => __('Thumbnail', 'brands-for-woocommerce'),
                     'defaults' => $this->defaults, 
                     'align_options' => $align_options ) 
                 ),
                 'banner' => brfr_image_options( array(
                     'name' => 'banner', 
-                    'label' => __('Banner', 'BeRocket_products_label_domain'), 
+                    "label" => __('Banner', 'brands-for-woocommerce'),
                     'defaults' =>  $this->defaults, 
                     'align_options' => $align_options ) 
                 ),
@@ -1197,20 +1212,20 @@ class BeRocket_product_brand extends BeRocket_Framework {
                     "items" => array(
                         'display_link' => array(
                             "type"         => "checkbox",
-                            'label_be_for' => __('Display (if URL for the brand is set)', 'brands-for-woocommerce'),
+                            "label_be_for" => __('Display (if URL for the brand is set)', 'brands-for-woocommerce'),
                             "class"        => "br_brands_display_options",
                             "name"         => "display_link",
                             "value"        => $this->defaults['display_link'],
                         ),
                         'link_text' => array(
                             "type"         => "text",
-                            'label_be_for' => __('Text', 'brands-for-woocommerce'),
+                            "label_be_for" => __('Text', 'brands-for-woocommerce'),
                             "name"         => "link_text",
                             "value"        => $this->defaults['link_text'],
                         ),
                         'link_open_in_new_tab' => array(
                             "type"         => "checkbox",
-                            'label_be_for' => __('Open in new tab', 'brands-for-woocommerce'),
+                            "label_be_for" => __('Open in new tab', 'brands-for-woocommerce'),
                             "name"         => "link_open_in_new_tab",
                             "value"        => $this->defaults['link_open_in_new_tab'],
                         ),
@@ -1660,7 +1675,17 @@ class BeRocket_product_brand extends BeRocket_Framework {
         global $berocket_unique_value;
         $berocket_unique_value++;
         $post_id = get_the_ID();
-        return "{$this->cache_key}_{$post_id}_{$berocket_unique_value}";
+        $language = '';
+        if( function_exists( 'qtranxf_getLanguage' ) ) {
+            $language = qtranxf_getLanguage();
+        }
+        if( defined('ICL_LANGUAGE_CODE') ) {
+            $language = ICL_LANGUAGE_CODE;
+        }
+        if( ! empty($language) ) {
+            $language = "_{$language}";
+        }
+        return "{$this->cache_key}_{$post_id}_{$berocket_unique_value}{$language}";
     }
 
     public function get_from_cache( $key ) {

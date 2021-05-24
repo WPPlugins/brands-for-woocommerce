@@ -60,9 +60,11 @@ class BeRocket_brands_show_brands_class {
         $tabs_info = berocket_insert_to_array($tabs_info, 'Brand Page', array(
             'Shop Page' => array(
                 'icon' => 'cubes',
+                'name' => __( 'Shop Page', 'brands-for-woocommerce' ),
             ),
             'Product Page' => array(
                 'icon' => 'cube',
+                'name' => __( 'Product Page', 'brands-for-woocommerce' ),
             ),
         ));
         return $tabs_info;
@@ -109,7 +111,7 @@ class BeRocket_brands_show_brands_class {
                 ),
                 'shop_image' => brfr_image_options( array( 
                     'name' => 'shop_image', 
-                    'label' => __('Image', 'BeRocket_products_label_domain'), 
+                    "label" => __('Image', 'brands-for-woocommerce'), 
                     'defaults' => $this->defaults, 
                     'align_options' => $align_options,
                     'class' => 'br_brand_display_options', 
@@ -124,8 +126,8 @@ class BeRocket_brands_show_brands_class {
                     "value"    => $this->defaults['shop_image_css'],
                 ),
                 'shop_name_display' => array(
-                    'label'    => __('Name', 'brands-for-woocommerce'),
-                    'label_be_for' => __('Display', 'brands-for-woocommerce'),
+                    "label"    => __('Name', 'brands-for-woocommerce'),
+                    "label_be_for" => __('Display', 'brands-for-woocommerce'),
                     "type"     => "checkbox",
                     "tr_class" => "shop_display_brand_enabled",
                     'class'    => 'br_brand_display_options', 
@@ -172,7 +174,7 @@ class BeRocket_brands_show_brands_class {
                 ),
                 'product_image' => brfr_image_options( array( 
                     'name' => 'product_image', 
-                    'label' => __('Image', 'BeRocket_products_label_domain'), 
+                    "label" => __('Image', 'brands-for-woocommerce'), 
                     'defaults' => $this->defaults, 
                     'align_options' => $align_options,
                     'class' => 'br_brand_display_options', 
@@ -187,8 +189,8 @@ class BeRocket_brands_show_brands_class {
                     "value"    => $this->defaults['product_image_css'],
                 ),
                 'product_name_display' => array(
-                    'label'    => __('Name', 'brands-for-woocommerce'),
-                    'label_be_for' => __('Display', 'brands-for-woocommerce'),
+                    "label"    => __('Name', 'brands-for-woocommerce'),
+                    "label_be_for" => __('Display', 'brands-for-woocommerce'),
                     "type"     => "checkbox",
                     "tr_class" => "product_display_brand_enabled",
                     'class'    => 'br_brand_display_options', 
@@ -255,7 +257,9 @@ class BeRocket_brands_show_brands_class {
         }
         
         if( ! empty($options['product_display_brand']) ) {
-            $hooks['display_product_post_brands'] = $product_display_brand[$options['product_display_position']];
+            if ( isset( $product_display_brand[$options['product_display_position']] ) ) {
+                $hooks['display_product_post_brands'] = $product_display_brand[$options['product_display_position']];
+            }
         }
 
         foreach ( $hooks as $function => $hook_data ) {
@@ -311,7 +315,15 @@ class BeRocket_brands_show_brands_class {
 
             if( ! empty($options["{$page_type}_display_as_link"]) ) {
                 $term_link = get_term_link( (int)$term->term_id );
-                $html = "<a href='$term_link'>$html</a>";
+                if( is_a($term_link, 'WP_Error') ) {
+                    BeRocket_error_notices::add_plugin_error(19, 'Get term link WP Error', array(
+                        'term'          => $term,
+                        'term_link'     => $term_link,
+                        'post_id'       => $post_id
+                    ));
+                } else {
+                    $html = "<a href='$term_link'>$html</a>";
+                }
             }
             $html = "<div class='br_brand_{$page_type}_container'>$html</div>";
 

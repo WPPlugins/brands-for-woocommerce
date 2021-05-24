@@ -12,12 +12,19 @@
         //     });
         // }
 
+        let slidesToShow   = parseInt( bdBrandSlider.slides_to_show );
+        let slidesToScroll = parseInt( bdBrandSlider.slider_slides_scroll );
+        if ( typeof slidesToScroll === 'undefined' || slidesToScroll.length == 0 ) slidesToScroll = 1;
+        if ( slidesToScroll > slidesToShow ) slidesToScroll = slidesToShow;
+
         $('.br_slick_slider:not(".slick-slider")').slick({
             prevArrow: '<button type="button" class="slick-prev"><i class="fa fa-chevron-left"></i></button>',
             nextArrow: '<button type="button" class="slick-next"><i class="fa fa-chevron-right"></i></button>',
             autoplay: bdBrandSlider.slider_autoplay.length ? true : false,
             autoplaySpeed: bdBrandSlider.slider_autoplay_speed,
             speed: bdBrandSlider.slider_change_speed,
+            slidesToShow: slidesToShow,
+            slidesToScroll: slidesToScroll,
             infinite: bdBrandSlider.slider_infinite.length ? true : false,
             arrows: bdBrandSlider.slider_arrows.length ? true : false,
             pauseOnFocus: bdBrandSlider.slider_stop_focus.length ? true : false,
