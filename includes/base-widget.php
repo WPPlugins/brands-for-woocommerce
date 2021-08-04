@@ -380,6 +380,30 @@ class BeRocket_base_brand_Widget extends WP_Widget {
             </p>";
     }
 
+    private function form_field_taxonomyselect( $name, $title, $instance, $class = '', $args = array() ) {
+        if ( empty( $args['attributes']['walker'] ) ) return '';
+
+        $field_id   = $this->get_field_id( $name );
+        $field_name = $this->get_field_name( $name );
+        // $title      = empty( $args['title'] ) ? '' : "<label for='$field_id'>{$args['title']}</label>";
+        // $class      = empty( $args['class'] ) ? '' : $args['class'];
+        // $id         = empty( $args['id'] ) ? '' : "id='{$args['id']}'";
+
+
+        $brands = empty( $instance[$name] ) ? array() : array_map( function($v) { 
+            $term = get_term_by( 'name', $v, BeRocket_product_brand::$taxonomy_name ); return $term->term_id; }, 
+                unserialize( $instance[$name] ) );
+        return "$title
+            <ul class='br_brand_product_categories $class'>"
+                . wp_terms_checklist( 0, array( 
+                    'taxonomy'      => BeRocket_product_brand::$taxonomy_name, 
+                    'walker'        => new $args['attributes']['walker'],
+                    'selected_cats' => $brands,
+                    'checked_ontop' => false,
+                    'echo'          => false, 
+                ) ) . '</ul>';
+    }
+
 	public function form($instance) {
         $instance = $this->replace_shortcode_keys( $instance );
         $instance = wp_parse_args( (array)$instance, $this->defaults );
@@ -407,6 +431,13 @@ class BeRocket_base_brand_Widget extends WP_Widget {
         $instance = $this->get_size( 'imgw', $instance );
         $instance = $this->get_size( 'imgh', $instance );
 
+        return $instance;
+    }
+
+    protected function set_cache_key( $instance ) {
+        if ( !empty( $instance['cache_key'] ) ) return $instance;
+        
+        $instance['cache_key'] = $this->id . brfr_language_prefix();
         return $instance;
     }
 }

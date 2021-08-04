@@ -4,8 +4,8 @@ Contributors: dholovnia, berocket
 Donate link: https://berocket.com/?utm_source=wordpress_org&utm_medium=donate&utm_campaign=product_brand
 Tags: brands, manufacturer, supplier, product brand, brands for products, woocommerce brands, woocommerce manufacturer, woocommerce supplier, wc brands, wc product brands, wc showcase brands, brand page, widget, plugin, brands plugin, brands widget, brands slider, slider with brands, showcase brands, page for brands, brands page plugin, brands images display, berocket, berocket brands for woocommerce
 Requires at least: 5.0
-Tested up to: 5.7.2
-Stable tag: 3.6.3
+Tested up to: 5.8
+Stable tag: 3.6.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -91,6 +91,12 @@ If none of the previous listed actions helps you to solve the problem, then, sub
 ---
 
 == Changelog ==
+
+= 3.6.4 =
+* Enhancement - Compatibility version: Wordpress 5.8 and WooCommerce 5.5.2
+* Fix - Products list
+* Fix - Caching products
+* Fix - Order in admin
 
 = 3.6.3 =
 * Enhancement - Compatibility version: WooCommerce 5.3

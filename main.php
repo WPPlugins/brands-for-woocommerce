@@ -241,6 +241,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
         register_widget("berocket_product_brand_widget");
         register_widget("berocket_product_brand_description_widget");
         register_widget("berocket_alphabet_brand_widget");
+        register_widget("berocket_product_list_widget");
     }
     public function template_loader( $template ) {
 
@@ -424,11 +425,20 @@ class BeRocket_product_brand extends BeRocket_Framework {
     }
 
     public function products_shortcode( $atts = array() ) {
-        bd('products_shortcode'); exit;
         if ( !is_array( $atts ) ) $atts = array();
-        ob_start();
+        if ( empty( $atts['brands'] ) ) {
+            if( !empty( $atts['brand_id'] ) ) {
+                $atts['brands'] = $atts['brand_id'];
+                $atts['brand_field'] = 'id';
+            } else if( !empty( $atts['brand_slug'] ) ) {
+                $atts['brands'] = $atts['brand_slug'];
+                $atts['brand_field'] = 'slug';
+            }
+        }
+        if ( empty( $atts['brands'] ) ) return;
+        $atts['brands'] = explode( ',', $atts['brands'] );
         $atts['cache_key'] = $this->get_cache_key();
-        bd($atts['cache_key']);
+        ob_start();
         the_widget( 'berocket_product_list_widget', $atts );
         $return = ob_get_clean();
 
@@ -701,6 +711,7 @@ class BeRocket_product_brand extends BeRocket_Framework {
         add_action( 'created_term', array( $this, 'clear_cache_on_edit_brand' ), 10, 3 );
         add_action( 'delete_term', array( $this, 'clear_cache_on_edit_brand' ), 10, 3 );
         add_action( 'edit_post', array( $this, 'clear_cache_on_edit_post' ), 10, 2 );
+        add_action( 'save_post', array( $this, 'clear_cache_on_edit_post' ), 10, 2 );
 		add_filter( 'woocommerce_product_filters', array( $this, 'product_filter' ) );
 		add_action( 'woocommerce_coupon_options_usage_restriction', array( $this, 'coupon_field' ) );
 		add_action( 'woocommerce_coupon_options_save', array( $this, 'save_coupon' ) );
@@ -790,6 +801,9 @@ class BeRocket_product_brand extends BeRocket_Framework {
         if ( !is_admin() || $pagenow != 'edit-tags.php' || $query->query_vars['taxonomy'][0] != self::$taxonomy_name ) {
             return $query;
         }
+
+        $_GET['orderby'] = 'Order';
+        $_GET['order'] = 'ASC';
 
         if ( !empty( $_GET['orderby'] ) && $_GET['orderby'] == 'Order' ) {
             $query->query_vars['orderby'] = 'order_clause';
@@ -954,11 +968,11 @@ class BeRocket_product_brand extends BeRocket_Framework {
     }
 
     public function clear_cache_on_edit_post( $post_ID, $post ) {
-        if ( get_post_type( $post_ID ) == 'product' ) {
+        // if ( get_post_type( $post_ID ) == 'product' ) {
             $this->clear_cache();
-            return;
-        }
-        $this->clear_cache( "{$this->cache_key}_$post_ID" );
+        //     return;
+        // }
+        // $this->clear_cache( "{$this->cache_key}_$post_ID" );
     }
 
     public function description() {

@@ -177,11 +177,31 @@ div.unslider a.unslider-arrow.prev {
     overflow: auto;
 }
 
+.br-brands-product-list li.product {
+    float: left;
+    margin-right: 5%;
+}
+
+.br_brands_hide_brands .br_brand_shop_container {
+    display: none;
+}
+
+@media (max-width: 734px) {
+    .br-brands-product-list li.product {
+        min-width: 28%;
+    }
+}
+
 @media (max-width: 412px) {
     .br_brand_letter_block.horizontal {
         min-width: 50%;
     }
     .br_widget_brand_element_slider.list {
         min-width: calc(50% - 6px);
+    }
+
+    .br-brands-product-list li.product {
+        min-width: 100%;
+        margin-right: 0;
     }
 }
