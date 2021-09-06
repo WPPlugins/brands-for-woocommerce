@@ -447,4 +447,5 @@ function berocket_apl_et_builder_ready() {
         new ET_Builder_Module_brands_product_thumbnail;
     }
 }
-add_action('et_builder_modules_load', 'berocket_apl_et_builder_ready');
+
+add_action('et_builder_modules_loaded', 'berocket_apl_et_builder_ready');
