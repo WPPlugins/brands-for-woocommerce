@@ -10,17 +10,15 @@ class BeRocket_product_list_Widget extends BeRocket_Base_Product_List_Widget {
 
         $this->defaults += array(
             'brands'      => '',
-            'brand_field' => 'name',
+            'brand_field' => 'id',
         );
 
         $this->form_fields += array(
             'brands' => array(
-                'title'  => __( 'Brands', 'brands-for-woocommerce' ),
-                'type'   => 'taxonomyselect',
+                "title"  => __( 'Brands', 'brands-for-woocommerce' ),
+                'type'   => 'autocomplete',
                 'class'  => 'width100',
-                'attributes' => array(
-                    'walker' => 'Br_Walker_Brand_Checklist',
-                )
+                // 'walker' => 'Br_Walker_Brand_Checklist',
             ),
         );
     }
@@ -43,37 +41,6 @@ class BeRocket_product_list_Widget extends BeRocket_Base_Product_List_Widget {
             $products = json_decode( $products );
         }
 
-        if ( empty( $products ) ) {            // bd('from database');
-            if ( empty( $products->products ) ) {
-
-                $brands        = is_array( $instance['brands'] ) ? $instance['brands'] : unserialize( $instance['brands'] );
-                $ordering_args = WC()->query->get_catalog_ordering_args( $instance['orderby'], $instance['order'] );
-                $meta_query    = WC()->query->get_meta_query();
-                $field         = empty( $instance['brand_field'] ) ? $this->defaults['brand_field'] : $instance['brand_field'];
-
-                $products = wc_get_products(array(
-                    'meta_key'   => '_price',
-                    'status'     => 'publish',
-                    'limit'      => $instance['per_page'],
-                    'page'       => $instance['paged'],
-                    'paginate'   => true,
-                    'return'     => 'ids',
-                    'orderby'    => $instance['orderby'],
-                    'order'      => $instance['order'],
-                    'meta_query' => $meta_query,
-                    'tax_query'  => array(
-                        array(
-                            'taxonomy' => BeRocket_product_brand::$taxonomy_name,
-                            'terms'    => $brands,
-                            'field'    => $field,
-                            'operator' => 'IN',
-                        )
-                    ),
-                ));
-                $BeRocket_product_brand->set_to_cache( $instance['cache_key'], json_encode($products) );
-            }
-        }
-
         if ( empty( $instance['per_page'] ) ) $instance['per_page'] = -1;
 
         if ( empty( $instance['slider'] ) ) {
@@ -83,6 +50,41 @@ class BeRocket_product_list_Widget extends BeRocket_Base_Product_List_Widget {
             $instance['per_page'] = -1;
         }
 
+        if ( empty( $products ) && empty( $products->products ) ) {
+            $brands        = is_array( $instance['brands'] ) ? $instance['brands'] : unserialize( $instance['brands'] );
+            $ordering_args = WC()->query->get_catalog_ordering_args( $instance['orderby'], $instance['order'] );
+            $meta_query    = WC()->query->get_meta_query();
+            $field         = empty( $instance['brand_field'] ) ? $this->defaults['brand_field'] : $instance['brand_field'];
+
+            $products = wc_get_products(array(
+                'meta_key'   => '_price',
+                'status'     => 'publish',
+                'limit'      => $instance['per_page'],
+                'page'       => $instance['paged'],
+                'paginate'   => true,
+                'return'     => 'ids',
+                'orderby'    => $instance['orderby'],
+                'order'      => $instance['order'],
+                'meta_query' => $meta_query,
+                'tax_query'  => array(
+                    'relation' => 'AND',
+                    array(
+                        'taxonomy' => BeRocket_product_brand::$taxonomy_name,
+                        'terms'    => $brands,
+                        'field'    => $field,
+                        'operator' => 'IN',
+                    ),
+                    array(
+                        'taxonomy'  => 'product_visibility',
+                        'terms'     => array( 'exclude-from-catalog' ),
+                        'field'     => 'name',
+                        'operator'  => 'NOT IN',
+                    ),
+                ),
+            ));
+
+            $BeRocket_product_brand->set_to_cache( $instance['cache_key'], json_encode($products) );
+        }
 
         ob_start();
         echo $args['before_widget'];

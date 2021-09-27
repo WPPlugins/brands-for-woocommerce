@@ -28,9 +28,32 @@ var br_savin_ajax = false;
 
     $(document).ajaxComplete( setColorPicker );
 
+    function show_depending_options( checkbox ) {
+        let depending_options = checkbox.closest('.widget').find( '.' + checkbox.attr('id') );
+        if ( checkbox.find('[type="checkbox"]').prop('checked') ) {
+            depending_options.show();
+        } else {
+            depending_options.hide();
+        }
+    }
+
     $(document).ready( function () {
         // brand_widget_init();
         setColorPicker();
+
+        $(document).ajaxComplete( function() {
+            $('.br_brand_show_more_options').each( function() {
+                show_depending_options( $(this) );
+            });
+        } );
+        $(document).on('click', '.toggle-indicator, .wp-block-legacy-widget', function() {
+            $(this).closest('.widget').find('.br_brand_show_more_options').each( function() {
+                show_depending_options( $(this) );
+            });
+        });
+        $(document).on('click', '.br_brand_show_more_options', function() {
+            show_depending_options( $(this) );
+        });
 
         $(document).on('click', '.br_brand_image', function() {
             $(this).closest('.form-field').find('.berocket_aapf_upload_icon').trigger('focus');
@@ -86,7 +109,6 @@ var br_savin_ajax = false;
                 success: function(result){
                     waiting_title.hide();
                     save_button.show();
-                    console.log(result);
                 },
             });
         });
@@ -99,7 +121,6 @@ var br_savin_ajax = false;
                 ui.item.toggleClass('br-sortable-placeholder');
             },
             stop: function (event, ui) {
-                // console.log('br-sortable-placeholder');
                 ui.item.toggleClass('br-sortable-placeholder');
                 $('html, body').css("cursor", "wait");
                 let term_ids = $('#the-list tr').map( function(element) { return this.id; }).get();
@@ -147,11 +168,11 @@ var br_savin_ajax = false;
         });
         $('#br_brand_list_image').trigger('change');
 
-        $(document).on('click', '#br_brands_clear_cache', function() {
-            var self = $('#br_brands_clear_cache'),
-                label = self.val(),
-                process = self.data('process'),
-                done = self.data('done');
+        $(document).on('click', '#br_brands_clear_cache', function(e) {
+            let self = $('#br_brands_clear_cache');
+            let label = self.val();
+            let process = self.data('process');
+            let done = self.data('done');
 
             self.addClass('active').val(process);
             $.ajax({
@@ -253,4 +274,48 @@ var br_savin_ajax = false;
         $(document).on('change', '.product_display_brand', product_display_brand);
         product_display_brand();
     });
+
+    function split( val ) {
+        return val.split( /,\s*/ );
+    }
+    function extractLast( term ) {
+        return split( term ).pop();
+    }
+
+    $(document).on('keydown', ".br_brand_autocomplete", function(e){
+        let selected_brands = $(e.target).val().split(',').filter(function (el) { return el.length; });
+
+        $(this).autocomplete({
+            classes: {
+                "ui-autocomplete": "br-brands-ui-autocomplete"
+            },
+            source: function( request, response ) {
+                // response( $.ui.autocomplete.filter( brands, extractLast( request.term ) ) );
+                $.ajax( {
+                    type: 'GET',
+                    url: brandsHelper.ajax_url,
+                    data: {
+                        'action': 'br_get_brands',
+                    },
+                    success: function( data ) {
+                        let brands = JSON.parse(data).filter((item) => !selected_brands.includes(item));
+                        response( brands );
+                    }
+                } );
+            },
+            focus: function() {
+                return false;
+            },
+            select: function( event, ui ) {
+                var terms = split( this.value );
+                terms.pop();
+                terms.push( ui.item.value );
+                terms.push( "" );
+                this.value = terms.join( "," );
+                return false;
+            }
+        });
+    });
+
+
 })(jQuery);

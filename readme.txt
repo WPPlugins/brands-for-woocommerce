@@ -5,7 +5,7 @@ Donate link: https://berocket.com/?utm_source=wordpress_org&utm_medium=donate&ut
 Tags: brands, manufacturer, supplier, product brand, brands for products, woocommerce brands, woocommerce manufacturer, woocommerce supplier, wc brands, wc product brands, wc showcase brands, brand page, widget, plugin, brands plugin, brands widget, brands slider, slider with brands, showcase brands, page for brands, brands page plugin, brands images display, berocket, berocket brands for woocommerce
 Requires at least: 5.0
 Tested up to: 5.8
-Stable tag: 3.6.5
+Stable tag: 3.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,6 +26,16 @@ Brands for WooCommerce plugin allows you to add brands for products in your shop
 &#9989; Shortcode to display single brand info for single product
 &#9989; Display brand description and image on brand pages
 
+
+= Features in Version 3.7: =
+&#9989; Support Gutenberg on the Widget admin page 
+&#9989; Brands hierarchy included to Brands List and Catalog
+&#9989; WooCommerce Product Brands Description widget: thumbnail and banner; related products ordered by title, date, random; slider mode for related products;  
+&#9989; Brand tab for single product page
+&#9989; Brand pages now have permalinks like category and tag pages
+&#9989; Shortcode [brands_info] now supports following types of information: name, banner, thumbnail, description, external link, related products or 'all' for all brand options
+&#9989; Admin option to show selected brands in widgets now is dropdown with autocomplete function
+&#9989; Brands to Scroll: now maximum brands to scroll for the widget is number of brands per page for this widget
 
 = Features in Version 3.6: =
 &#9989; New brand properties: banner (large brand image, shown on the brand page), URL, rating (to sort brands in the specified order), attribute 'Featured', tooltip (text to be shown on mouse over), categories
@@ -91,6 +101,16 @@ If none of the previous listed actions helps you to solve the problem, then, sub
 ---
 
 == Changelog ==
+
+= 3.7 =
+* Enhancement - Support Gutenberg on the Widget admin page 
+* Enhancement - Brands hierarchy included to Brands List and Catalog
+* Enhancement - WooCommerce Product Brands Description widget: thumbnail and banner; related products ordered by title, date, random; slider mode for related products;  
+* Enhancement - Brand tab for single product page
+* Enhancement - Shortcode [brands_info] now supports following types of information: name, banner, thumbnail, description, external link, related products or 'all' for all brand options
+* Enhancement - Admin option to show selected brands in widgets now is dropdown with autocomplete function
+* Fix - Brand pages now have permalinks like category and tag pages
+* Fix - Brands to Scroll: bug fixed; now maximum brands to scroll for the widget is number of brands per page for this widget
 
 = 3.6.5 =
 * Fix - Shortcode work incorrect in new Divi theme

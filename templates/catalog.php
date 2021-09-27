@@ -1,7 +1,6 @@
 <?php
 $random_class = "berocket_letter_block_{$atts['cache_key']}";
 $additional_class = " {$atts['style']} ";
-$keys = array_keys( $ordered_terms );
 
 if ( !wp_script_is( 'br_brands_catalog' ) ) {
     wp_enqueue_script( 'br_brands_catalog' );
@@ -13,22 +12,27 @@ $show_count = !empty( $atts['count'] );
 // $show_image = !empty( $atts['img'] );
 $is_grouped = $atts['groupby'] != 'none';
 
-// if ( empty( $atts['imgh'] ) ) {
+// if ( empty( $atts['img_height'] ) ) {
 //     $height = $line_height = '';    
 // } else {
-//     $height = "height:{$atts['imgh']}{$atts['imgh_units']};";
-//     $line_height = ( $img_align == 'left' || $img_align == 'right' ) ? "line-height: {$atts['imgh']}{$atts['imgh_units']}" : '';
+//     $height = "height:{$atts['img_height']}{$atts['img_height_units']};";
+//     $line_height = ( $img_align == 'left' || $img_align == 'right' ) ? "line-height: {$atts['img_height']}{$atts['img_height_units']}" : '';
 // }
 
-$width  = empty( $atts['imgw'] ) ? '' : "width:{$atts['imgw']}{$atts['imgw_units']};";
+$width  = empty( $atts['img_width'] ) ? '' : "width:{$atts['img_width']}{$atts['img_width_units']};";
 $fit    = $atts['img_fit'] == 'none' ? '' : "object-fit:{$atts['img_fit']};";
+$hierarchy_class = empty( $atts['hierarchy'] ) ? '' : "br_brands_hierarchy_{$atts['hierarchy']}";
+
 // $align  = ( $img_align == 'left' || $img_align == 'right' ) ? "float:$img_align;" : '';
+$sorted_id = $ordered_terms['sorted_id'];
+$all_terms = $ordered_terms['all_terms'];
 
-echo "<div class='berocket_brand_list'>";
+echo "<div class='berocket_brand_list $hierarchy_class'>";
 
+$keys = array_keys( $sorted_id );
 if ( $is_grouped ) {
     echo "<div class='berocket_brand_name_letters $additional_class'>";
-    if( !empty( $atts['show_all'] ) ) {
+    if( !empty( $atts['show_all'] ) && count( $keys ) > 1 ) {
         echo '<a data-href="#all" class="button">', __('All', 'brands-for-woocommerce'), '</a>';
     }
 
@@ -46,23 +50,26 @@ foreach ( $keys as $index => $key ) {
     if ( $is_grouped ) {
         echo "<h3>$key</h3>";
     }
-    foreach ( $ordered_terms[$key] as $term ) {
+    foreach ( $sorted_id[$key] as $term_id ) {
+        $term = $all_terms[$term_id];
+        if ( !empty( $term->parent ) && $term->parent != 0 ) continue;
+        // if ( !empty( $category ) && strpos( $term->category, $category ) === false ) continue;
         $count = $show_count ? " <span class='br_brand_count'>({$term->count_posts})</span>" : '';
         $brand_link = $term->link;
         if( is_wp_error( $brand_link ) ) {
             echo '<div id="message" class="error"><p>' . $brand_link->get_error_message() . '</p></div>';
             $brand_link = '#error_link';
         }
-
+        $has_children = brfr_add_children_arrow( $term );
         echo 
-            "<div class='br_brand_letter_element $additional_class {$term->tooltip['class']}' {$term->tooltip['data']}>
-                <a href='{$brand_link}'>";
+            "<div class='br_brand_letter_element {$has_children['class']} $additional_class {$term->tooltip['class']}' {$term->tooltip['data']}>
+                <div class='brand_info'><a href='{$brand_link}'>";
 
         // $brand_name = empty( $atts['use_name'] ) ? '' : "<span class='br_brand_name' style='$line_height'> {$term->name}$count</span>";
         $brand_name = empty( $atts['use_name'] ) ? '' : "<span class='br_brand_name'> {$term->name}$count</span>";
         $brand_image = '';
-        if ( !empty( $atts['img'] ) && !empty( $term->image ) ) {
-            $height = empty( $atts['imgh'] ) ? '' : "height:{$atts['imgh']}{$atts['imgh_units']};";
+        if ( !empty( $atts['img_display'] ) && !empty( $term->image ) ) {
+            $height = empty( $atts['img_height'] ) ? '' : "height:{$atts['img_height']}{$atts['img_height_units']};";
             // $brand_image = "<img src='{$term->image}' class='align_$img_align' alt='{$term->name}' style='$width $height $fit $align' />";
             $brand_image = "<img src='{$term->image}' class='align_$img_align' alt='{$term->name}' style='$width $height $fit' />";
         }
@@ -72,7 +79,9 @@ foreach ( $keys as $index => $key ) {
         } else {
             echo "$brand_image $brand_name";
         }
-        echo "</a></div>";
+        echo "</a>{$has_children['arrow']}</div>";
+        if ( !empty( $term->children ) ) BeRocket_Brand_Base_Ordered_Widget::show_children( $all_terms, $term );
+        echo "</div>";
     }
     echo '</div>';
 }

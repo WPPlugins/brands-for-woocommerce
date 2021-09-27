@@ -12,10 +12,11 @@
         //     });
         // }
 
-        // let slidesToShow   = parseInt( bdBrandSlider.slides_to_show );
         let slidesToScroll = parseInt( bdBrandSlider.slider_slides_scroll );
         if ( typeof slidesToScroll === 'undefined' || slidesToScroll.length == 0 ) slidesToScroll = 1;
-        // if ( slidesToScroll > slidesToShow ) slidesToScroll = slidesToShow;
+
+        let slidesToShow = parseInt( bdBrandSlider.slides_to_show );
+        if ( slidesToShow < slidesToScroll ) slidesToScroll = slidesToShow;
 
         $('.br_slick_slider:not(".slick-slider"), .br_product_list_slider .products:not(".slick-slider")').each( function() {
             let self = $(this);
@@ -27,8 +28,8 @@
                 autoplaySpeed: bdBrandSlider.slider_autoplay_speed,
                 speed: bdBrandSlider.slider_change_speed,
                 infinite: bdBrandSlider.slider_infinite.length ? true : false,
-                slidesToShow: parseInt( self.closest('.brcs_slider_brands_container').data('columns') ),
-                // slidesToScroll: slidesToScroll,
+                slidesToShow: slidesToShow,
+                slidesToScroll: slidesToScroll,
                 arrows: bdBrandSlider.slider_arrows.length ? true : false,
                 pauseOnFocus: bdBrandSlider.slider_stop_focus.length ? true : false,
                 pauseOnHover: bdBrandSlider.slider_stop_focus.length ? true : false,
@@ -37,5 +38,6 @@
                 dots: bdBrandSlider.slider_dots.length ? true : false,
             });
         });
+
     }); 
 })(jQuery);

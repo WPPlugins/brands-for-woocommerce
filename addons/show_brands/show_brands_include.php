@@ -36,23 +36,42 @@ class BeRocket_brands_show_brands_class {
         add_filter( 'brfr_tabs_info_product_brand', array( $this, 'brfr_tabs_info' ) );
         add_filter( 'brfr_data_product_brand', array( $this, 'brfr_data' ) );
         add_filter( 'br_brands_options_to_update', array($this, 'options_to_update'), 90 );
+        add_filter( 'br_brands_update_version', array($this, 'update_version'), 90, 2 );
      }
 
     public function options_to_update( $options ) {
         $options['3.6']['update_options'] += array(
-            'shop_image_display' => 'shop_what_to_display_image',
-            'shop_image_css' => 'shop_display_image_css',
-            'shop_name_display' => 'shop_what_to_display_text',
-            'shop_name_css' => 'shop_display_text_css',
-            'product_image_display' => 'product_what_to_display_image',
-            'product_image_css' => 'product_display_image_css',
-            'product_name_display' => 'product_what_to_display_text',
-            'product_name_css' => 'product_display_text_css',
+            'shop_what_to_display_image' => 'shop_image_display',
+            'shop_display_image_css' => 'shop_image_css',
+            'shop_what_to_display_text' => 'shop_name_display',
+            'shop_display_text_css' => 'shop_name_css',
+            'product_what_to_display_image' => 'product_image_display',
+            'product_display_image_css' => 'product_image_css',
+            'product_what_to_display_text' => 'product_name_display',
+            'product_display_text_css' => 'product_name_css',
         );
         $options['3.6']['width_options'] += array(
-            'shop_image_width' => 'shop_display_image_width',
-            'product_image_width' => 'product_display_image_width',
+            'shop_display_image_width' => 'shop_image_width',
+            'product_display_image_width' => 'product_image_width',
         );
+        return $options;
+    }
+
+    public function update_version( $options, $previous ) {
+        $default_options = array(
+            'product_display_brand' => '1',
+            'product_display_position' => 'after_title',
+            'product_image_display' => '1',
+            'product_image_width' => '35',
+            'product_image_width_units' => '%',
+        );
+        if ( version_compare( $previous, '3.0.1', '<' ) ) {
+            foreach ( $default_options as $key => $value ) {
+                if ( !isset( $options[$key] ) ) {
+                    $options[$key] = $value;
+                }
+            }
+        }
         return $options;
     }
 
@@ -162,6 +181,8 @@ class BeRocket_brands_show_brands_class {
                         array("value" => "after_title", "text" => __( 'After Title', 'brands-for-woocommerce' )),
                         array("value" => "after_price", "text" => __( 'After Price', 'brands-for-woocommerce' )),
                         array("value" => "after_add_to_cart", "text" => __( 'After Add to cart button', 'brands-for-woocommerce' )),
+                        array("value" => "brands_tab", "text" => __( 'On the "Brands" tab', 'brands-for-woocommerce' )),
+                        array("value" => "taxonomies_list", "text" => __( 'After "Categories" and "Tags"', 'brands-for-woocommerce' )),
                     ),
                     "value"    => $this->defaults['product_display_position'],
                 ),
@@ -256,16 +277,28 @@ class BeRocket_brands_show_brands_class {
             $hooks['display_shop_post_brands'] = $shop_display_brand[$options['shop_display_position']];
         }
         
-        if( ! empty($options['product_display_brand']) ) {
-            if ( isset( $product_display_brand[$options['product_display_position']] ) ) {
-                $hooks['display_product_post_brands'] = $product_display_brand[$options['product_display_position']];
-            }
-        }
+        if ( !empty( $options['product_display_brand'] ) && !empty( $options['product_display_position'] ) ) {
+            switch ( $options['product_display_position'] ) {
+                case 'brands_tab':
+                    add_filter( 'woocommerce_product_tabs', array( $this, 'brands_product_tab' ) );
+                    break;
 
-        foreach ( $hooks as $function => $hook_data ) {
-            foreach ( $hook_data as $hook => $hook_priority ) {
-                $action( $hook, array( $this, $function ), $hook_priority );
+                case 'taxonomies_list':
+                    add_action( 'woocommerce_product_meta_end', array( $this, 'brands_product_meta_end' ) );
+                    break;
+
+                default:
+                    $hooks['display_product_post_brands'] = $product_display_brand[$options['product_display_position']];
+                    break;
             }
+       }
+
+        if ( !empty( $hooks ) ) {
+            foreach ( $hooks as $function => $hook_data ) {
+                foreach ( $hook_data as $hook => $hook_priority ) {
+                    $action( $hook, array( $this, $function ), $hook_priority );
+                }
+            }            
         }
     }
 
@@ -282,23 +315,27 @@ class BeRocket_brands_show_brands_class {
             $image_url  = get_term_meta( $term->term_id, 'brand_image_url', true );
             $tooltip = BeRocket_product_brand::get_tooltip( $term->term_id );
 
-            $align = '';    
+            $align = '';
+            $img_width = '';
             if ( !empty( $options["{$page_type}_image_align"] ) ) {
                 if ( in_array( $options["{$page_type}_image_align"], array( 'under', 'above' ) ) ) {
                     $align = 'display: block !important;';
+                    $img_width = 'width: 100%;';
                 } else if ( in_array( $options["{$page_type}_image_align"], array( 'left', 'right' ) ) ) {
                     $align = "float:{$options["{$page_type}_image_align"]};";
+                    $img_width = 'width: 50%;';
                 }
             } 
 
             $image = '';
+            $width = '';
             if ( !empty( $options["{$page_type}_image_display"] ) && !empty( $image_url ) ) {
                 $width  = empty( $options["{$page_type}_image_width"] ) ? '' : "width:{$options["{$page_type}_image_width"]}{$options["{$page_type}_image_width_units"]};";
                 $height = empty( $options["{$page_type}_image_height"] ) ? '' : "height:{$options["{$page_type}_image_height"]}{$options["{$page_type}_image_height_units"]};";
                 $fit    = empty( $options["{$page_type}_image_fit"] ) ? '' : "object-fit: {$options["{$page_type}_image_fit"]};";
                 $style  = empty( $options["{$page_type}_image_css"] ) ? '' : $options["{$page_type}_image_css"];
                 
-                $image .= "<img class='berocket_brand_post_image {$tooltip['class']}' src='$image_url' {$tooltip['data']} alt='{$term->name}' style='$width $height $fit $align $style' />";
+                $image .= "<img class='berocket_brand_post_image {$tooltip['class']}' src='$image_url' {$tooltip['data']} alt='{$term->name}' style='$img_width $height $fit $width $style' />";
             }
 
             $name = '';
@@ -313,22 +350,46 @@ class BeRocket_brands_show_brands_class {
                 $html = "$image $name";
             }
 
-            if( ! empty($options["{$page_type}_display_as_link"]) ) {
+            if( !empty( $options["{$page_type}_display_as_link"] ) ) {
                 $term_link = get_term_link( (int)$term->term_id );
-                if( is_a($term_link, 'WP_Error') ) {
+                if ( is_a( $term_link, 'WP_Error' ) ) {
                     BeRocket_error_notices::add_plugin_error(19, 'Get term link WP Error', array(
-                        'term'          => $term,
-                        'term_link'     => $term_link,
-                        'post_id'       => $post_id
+                        'term'      => $term,
+                        'term_link' => $term_link,
+                        'post_id'   => $post_id
                     ));
                 } else {
                     $html = "<a href='$term_link'>$html</a>";
                 }
             }
-            $html = "<div class='br_brand_{$page_type}_container'>$html</div>";
+            $html = "<div class='br_brand_{$page_type}_container' style='$width'>$html</div>";
 
             echo $html;
         }
+    }
+
+    public function brands_product_tab( $tabs ) {
+        $tabs['brands'] = array(
+            'title'     => __( 'Brands', 'woocommerce' ),
+            'priority'  => 50,
+            'callback'  => array( $this, 'brand_product_tab_content' ),
+        );
+        return $tabs;
+    }
+
+    public function brands_product_meta_end() {
+        global $product;
+
+        $term_ids = wp_get_post_terms( $product->get_id(), BeRocket_product_brand::$taxonomy_name, array('fields' => 'ids') );
+
+        if ( empty( $term_ids ) ) return;
+
+        echo get_the_term_list( $product->get_id(), BeRocket_product_brand::$taxonomy_name, 
+            '<span class="posted_in">' . _n( 'Brand:', 'Brands:', count( $term_ids ), 'brands-for-woocommerce' ) . ' ', ', ', '</span>' );
+    }
+
+    public function brand_product_tab_content()  {
+        $this->display_post_brands( 'product' );
     }
 
     public function display_shop_post_brands() {

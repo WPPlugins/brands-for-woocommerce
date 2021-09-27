@@ -99,8 +99,51 @@ function brfr_select_units( $property, $default = 'px', $class = '', $extra = ''
     );
 }
 
+function brfr_add_slider_script( $options, $class ) {
+    if ( !wp_script_is( 'berocket_slick' ) ) {
+        wp_enqueue_script( 'berocket_slick' );
+    }
+    if ( !wp_script_is( 'br_brands_slider' ) ) {
+        wp_enqueue_script( 'br_brands_slider' );
+        wp_localize_script( 'br_brands_slider', 'bdBrandSlider',
+            array(
+                'slider_infinite'       => $options['slider_infinite'],
+                'slider_autoplay'       => $options['slider_autoplay'],
+                'slider_autoplay_speed' => $options['slider_autoplay_speed'],
+                'slider_change_speed'   => $options['slider_change_speed'],
+                'slider_arrows'         => $options['slider_arrows'],
+                'slider_stop_focus'     => $options['slider_stop_focus'],
+                'slider_mode'           => $options['slider_mode'],
+                'slider_ease'           => $options['slider_ease'],
+                'slider_dots'           => $options['slider_dots'],
+                'slider_slides_scroll'  => $options['slider_slides_scroll'],
+                'slides_to_show'        => $options['slides_to_show'],
+            )
+        );
+    }
+    if ( !wp_style_is( 'berocket_slick' ) ) {
+        wp_enqueue_style( 'berocket_slick' );
+    }
+    if ( !wp_style_is( 'font-awesome' ) ) {
+        wp_enqueue_style( 'font-awesome' );
+    }
+
+    $dots_color = $options['slider_dots_color'];
+    $dots_darker_color = brfr_adjust_brightness( $dots_color, -0.5 );
+    $dots_shadow_color = brfr_adjust_brightness( $dots_color, -0.8 );
+    return "$class .slick-dots li.slick-active {
+            background: linear-gradient($dots_color, $dots_darker_color);
+            background: -webkit-gradient(linear, left top, left bottom, from($dots_color), to($dots_darker_color));
+            background: -o-linear-gradient($dots_color, $dots_darker_color);
+            box-shadow: inset 0 0 1px 1px $dots_shadow_color;
+            -webkit-box-shadow: inset 0 0 1px 1px $dots_shadow_color;
+        }";
+
+}
+
 function brfr_product_loop( $products, $atts ) {
-    if ( !$products ) {
+
+    if ( empty( $products ) || empty( $products->products ) ) {
         do_action('woocommerce_no_products_found');
         return;
     }
@@ -174,48 +217,6 @@ function brfr_product_loop( $products, $atts ) {
     echo "</div></div>";
 }
 
-function brfr_add_slider_script( $options, $class ) {
-    if ( !wp_script_is( 'berocket_slick' ) ) {
-        wp_enqueue_script( 'berocket_slick' );
-    }
-    if ( !wp_script_is( 'br_brands_slider' ) ) {
-        wp_enqueue_script( 'br_brands_slider' );
-        wp_localize_script( 'br_brands_slider', 'bdBrandSlider',
-            array(
-                'slider_infinite'       => $options['slider_infinite'],
-                'slider_autoplay'       => $options['slider_autoplay'],
-                'slider_autoplay_speed' => $options['slider_autoplay_speed'],
-                'slider_change_speed'   => $options['slider_change_speed'],
-                'slider_arrows'         => $options['slider_arrows'],
-                'slider_stop_focus'     => $options['slider_stop_focus'],
-                'slider_mode'           => $options['slider_mode'],
-                'slider_ease'           => $options['slider_ease'],
-                'slider_dots'           => $options['slider_dots'],
-                'slider_slides_scroll'  => $options['slider_slides_scroll'],
-                // 'slides_to_show'        => $options['slides_to_show'],
-            )
-        );
-    }
-    if ( !wp_style_is( 'berocket_slick' ) ) {
-        wp_enqueue_style( 'berocket_slick' );
-    }
-    if ( !wp_style_is( 'font-awesome' ) ) {
-        wp_enqueue_style( 'font-awesome' );
-    }
-
-    $dots_color = $options['slider_dots_color'];
-    $dots_darker_color = brfr_adjust_brightness( $dots_color, -0.5 );
-    $dots_shadow_color = brfr_adjust_brightness( $dots_color, -0.8 );
-    return "$class .slick-dots li.slick-active {
-            background: linear-gradient($dots_color, $dots_darker_color);
-            background: -webkit-gradient(linear, left top, left bottom, from($dots_color), to($dots_darker_color));
-            background: -o-linear-gradient($dots_color, $dots_darker_color);
-            box-shadow: inset 0 0 1px 1px $dots_shadow_color;
-            -webkit-box-shadow: inset 0 0 1px 1px $dots_shadow_color;
-        }";
-
-}
-
 function brfr_language_prefix() {
     $language = '';
     if( function_exists( 'qtranxf_getLanguage' ) ) {
@@ -228,4 +229,10 @@ function brfr_language_prefix() {
         $language = "_{$language}";
     }
     return $language;
+}
+
+function brfr_add_children_arrow( $term ) {
+    return empty( $term->children ) ? 
+        array( 'class' => '', 'arrow' => '' ) : 
+        array( 'class' => 'br_brand_has_children', 'arrow' => '<i class="fas fa-chevron-down br_brand_children_arrow"></i>' );
 }

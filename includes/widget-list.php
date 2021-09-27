@@ -1,5 +1,5 @@
 <?php
-class BeRocket_product_brand_widget extends BeRocket_base_brand_Widget {
+class BeRocket_product_brand_widget extends BeRocket_Brand_Base_Ordered_Widget {
 	public function __construct() {
         parent::__construct(
             "berocket_product_brand_widget", 
@@ -20,18 +20,23 @@ class BeRocket_product_brand_widget extends BeRocket_base_brand_Widget {
         $BeRocket_product_brand = BeRocket_product_brand::getInstance();
         $options = $BeRocket_product_brand->get_option();
 
-        $this->form_fields += array(
-            'slider' => array(
-                'title' => __( 'Slider', 'brands-for-woocommerce' ),
+        $this->form_fields = berocket_insert_to_array( $this->form_fields, 'featured_first',  
+            array( 'slider' => array(
+                "title" => __( 'Slider', 'brands-for-woocommerce' ),
                 'type'  => 'checkbox',
-                'class' => 'width100',
-            ),
+                'class' => 'br_brands_checkbox_block br_brand_hide_more_options',
+                'id' => "slider_hide_depending", 
+            ) )
         );
+
+        foreach ( array( 'show_expanded', 'expand_by_click' ) as $key ) {
+            $this->form_fields['hierarchy']['options'][$key]['class']   = 'slider_hide_depending';
+        }
 
         if ( $options['slider_mode'] == 'slide' ) {
             $this->form_fields += array(
                 'per_row' => array(
-                    'title' => __( 'Brands per row', 'brands-for-woocommerce' ),
+                    "title" => __( 'Brands per row', 'brands-for-woocommerce' ),
                     'type'  => 'number',
                     'attributes' => array(
                         'min' => 1,
@@ -43,47 +48,63 @@ class BeRocket_product_brand_widget extends BeRocket_base_brand_Widget {
 
         $this->form_fields += array(
             'brands_number' => array(
-                'title' => __( 'Brands in list', 'brands-for-woocommerce' ),
-                'type'  => 'number',
-                'attributes' => array(
-                    'placeholder' => __( 'All', 'brands-for-woocommerce' ),
-                    'min' => 1,
-                ),
-                'class' => 'width50',
+                "title"       => __( 'Brands in list', 'brands-for-woocommerce' ),
+                'type'        => 'number',
+                'class'       => 'width50',
+                'placeholder' => __( 'All', 'brands-for-woocommerce' ),
+                'min'         => 1,
             ),
             'padding' => array(
-                'title' => __( 'Padding, px', 'brands-for-woocommerce' ),
+                "title" => __( 'Padding, px', 'brands-for-woocommerce' ),
                 'type'  => 'number',
                 'class' => 'width50',
             ),
             'margin' => array(
-                'title' => __( 'Margin, px', 'brands-for-woocommerce' ),
+                "title" => __( 'Margin, px', 'brands-for-woocommerce' ),
                 'type'  => 'number',
                 'class' => 'width50',
             ),
             'border_width' => array(
-                'title' => __( 'Border width, px', 'brands-for-woocommerce' ),
+                "title" => __( 'Border width, px', 'brands-for-woocommerce' ),
                 'type'  => 'number',
-                'class' => 'width100 fixedlabelwidth',
+                'class' => 'width50',
             ),
             'border_color' => array(
-                'title' => __( 'Border color', 'brands-for-woocommerce' ),
+                "title" => __( 'Border color', 'brands-for-woocommerce' ),
                 'type'  => 'color',
-                'class' => 'width100 fixedlabelwidth br_brand_colorpalette',
+                'class' => 'width50 br_brand_colorpalette',
             ),
         );
     }
 
     protected function form_query( $atts ) {
         global $wpdb;
+        if ( !empty( $atts['slider'] ) && $atts['slider'] == 1 ) {
+            if ( !empty( $atts['hierarchy'] ) && in_array( $atts['hierarchy'], array( 'expanded', 'by_click' ) ) ) {
+                $atts['hierarchy'] = 'all';
+            }
+        } 
         $query = parent::form_query( $atts );
         $query['limit'] = empty( $atts['brands_number'] ) ? '' : $query['limit'] = "LIMIT {$atts['brands_number']}";
+
+        if ( !empty( $atts['category_only'] ) ) {
+            $query = $this->form_query_add_category( $query, $atts );
+        }
         return $query;
     }
 
+    protected function filter_for_category( $category, $ordered_terms ) {
+        foreach ( $ordered_terms as $index => $term ) {
+            if ( strpos( $term->category, $category ) === false ) {
+                unset( $ordered_terms[$index] );
+            }
+        }
+        return $ordered_terms;
+    }
+
     public function widget($args, $instance) {
-        $args['template'] = 'list-template';
+        $args['template'] = 'list';
         parent::widget( $args, $instance );
 	}
 }
-?>
+
