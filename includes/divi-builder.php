@@ -93,7 +93,7 @@ function berocket_apl_et_builder_ready() {
 
                 $BeRocket_product_brand = BeRocket_product_brand::getInstance();
 
-                return $BeRocket_product_brand->brands_by_name_shortcode($atts);
+                return $BeRocket_product_brand->brands_catalog_shortcode($atts);
             }
 
             protected function _add_additional_border_fields() {
