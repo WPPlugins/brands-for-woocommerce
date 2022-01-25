@@ -28,7 +28,7 @@
                 autoplaySpeed: bdBrandSlider.slider_autoplay_speed,
                 speed: bdBrandSlider.slider_change_speed,
                 infinite: bdBrandSlider.slider_infinite.length ? true : false,
-                slidesToShow: slidesToShow,
+                slidesToShow: $(this).data('columns'),
                 slidesToScroll: slidesToScroll,
                 arrows: bdBrandSlider.slider_arrows.length ? true : false,
                 pauseOnFocus: bdBrandSlider.slider_stop_focus.length ? true : false,

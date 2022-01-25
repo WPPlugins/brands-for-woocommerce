@@ -19,7 +19,7 @@ class BeRocket_Brand_Base_Ordered_Widget extends BeRocket_Brand_Base_Widget {
 	        'img_align'        => 'above',
 	        'hide_empty'       => 1,
             'hierarchy'        => 'all',
-            'category_only'    => 1,
+            'category_only'    => 0,
             'include'          => '',
             'exclude'          => '',
             'cache_key'        => '',

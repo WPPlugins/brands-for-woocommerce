@@ -19,6 +19,18 @@ if ( !empty( $atts['slider'] ) && $atts['slider'] == 1 ) {
     }
     echo ".br_brand_$widget_number .br_widget_brand_element_slider {
             width: $brand_width;
+        }
+        .widget_berocket_product_brand_widget .brcs_slider_brands_container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+        .widget_berocket_product_brand_widget .brcs_slider_brands_container .brand_slider_image a{
+            display: block;
+            text-align: center;
+        }
+        .widget_berocket_product_brand_widget .brcs_slider_brands_container .brand_slider_image a img{
+            margin: 0 auto;
         }";
     $list_style = 'list';
 }
@@ -59,6 +71,8 @@ if ( $img_align == 'left' || $img_align == 'right' ) {
     $line_height = empty( $atts['img_height'] ) ? '' : "line-height: {$atts['img_height']}{$atts['img_height_units']};";
     $display_span = 'display: inline-block;';
 }
+
+if( isset( $ordered_terms['all_terms'] ) ) $ordered_terms = $ordered_terms['all_terms'];
 
 foreach ( $ordered_terms as $id => $term ) {
     if ( !empty( $term->parent ) && $term->parent != 0 ) continue;
