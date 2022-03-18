@@ -203,15 +203,28 @@ function brfr_product_loop( $products, $atts ) {
             <div class='woocommerce br-brands-product-list columns-$columns $slider_class $hide_brands'>";
 
     // do_action( 'woocommerce_before_shop_loop' );
+
+    global $post;
+    if( isset($post) ) {
+        $_post = $post;
+    }
+
     woocommerce_product_loop_start();
     foreach ( $products->products as $product ) {
-        $post_object = get_post($product);
-        setup_postdata( $GLOBALS['post'] =& $post_object );
+        $post = get_post($product);
+        setup_postdata( $post );
         wc_get_template_part( 'content', 'product' );
     }
     wp_reset_postdata();
     if ( !empty( $old_columns ) ) wc_set_loop_prop('columns', $old_columns);
     woocommerce_product_loop_end();
+
+    if( isset($_post) ) {
+        $post = $_post;
+    } elseif( isset($post) ) {
+        unset($post);
+    }
+
     // do_action( 'woocommerce_after_shop_loop' );
 
     echo "</div></div>";

@@ -102,6 +102,10 @@ If none of the previous listed actions helps you to solve the problem, then, sub
 
 == Changelog ==
 
+= 3.7.0.3 =
+* Enhancement - compatibility version: WooCommerce 6.3
+* Fix - Incompatibility with some page builders(Elementor fix)
+
 = 3.7.0.2 =
 * Enhancement - compatibility version: Wordpress 5.9 and WooCommerce 6.1
 * Fix - Issue with page builders
