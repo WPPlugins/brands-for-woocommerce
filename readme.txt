@@ -4,8 +4,8 @@ Contributors: dholovnia, berocket
 Donate link: https://berocket.com/?utm_source=wordpress_org&utm_medium=donate&utm_campaign=product_brand
 Tags: brands, manufacturer, supplier, product brand, brands for products, woocommerce brands, woocommerce manufacturer, woocommerce supplier, wc brands, wc product brands, wc showcase brands, brand page, widget, plugin, brands plugin, brands widget, brands slider, slider with brands, showcase brands, page for brands, brands page plugin, brands images display, berocket, berocket brands for woocommerce
 Requires at least: 5.0
-Tested up to: 6.0
-Stable tag: 3.7.0.4
+Tested up to: 6.1
+Stable tag: 3.7.0.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,15 +47,11 @@ Brands for WooCommerce plugin allows you to add brands for products in your shop
 
 = Plugin Links: =
 [Demo](https://woocommerce-brands.berocket.com/shop/?utm_source=wordpress_org&utm_medium=plugin_links&utm_campaign=product_brand)
-[Demo Description](https://woocommerce-brands.berocket.com?utm_source=wordpress_org&utm_medium=plugin_links&utm_campaign=product_brand)
+[Docs](https://docs.berocket.com/plugin/woocommerce-brands?utm_source=wordpress_org&utm_medium=plugin_links&utm_campaign=product_brand)
 
 
-= &#127852; Wanna try the admin side? =
-[Admin Demo](https://berocket.com/product/woocommerce-brands?utm_source=wordpress_org&utm_medium=admin_demo&utm_campaign=product_brand#try-admin) - Get access to this plugin's admin and see how it works from the inside. Change things and watch how they work.
-
-= Premium plugin video =
+= Plugin video =
 [youtube https://youtu.be/lATsHNMWpgM]
-*Video with the free plugin version is not available at the moment, but we are working on it*
 
 = Compatibility with WooCommerce plugins =
 Brands for WooCommerce has been tested for compatibility, and is fully compatible with the following WooCommerce plugins that you can add to your site:
@@ -101,6 +97,10 @@ If none of the previous listed actions helps you to solve the problem, then, sub
 ---
 
 == Changelog ==
+
+= 3.7.0.5 =
+* Enhancement - Compatibility version: Wordpress 6.1 and WooCommerce 7.1
+* Fix - Some plugin links to match new BeRocket Site
 
 = 3.7.0.4 =
 * Enhancement - compatibility version: Wordpress 6.0 and WooCommerce 6.7

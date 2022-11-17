@@ -6,7 +6,7 @@ if( ! empty($this->plugin_version_capability) && $this->plugin_version_capabilit
     $meta_data = '?utm_source=free_plugin&utm_medium=plugins&utm_campaign='.$this->info['plugin_name'];
 }
 $dplugin_name  = $this->cc->info['full_name'];
-$dplugin_link  = 'https://berocket.com/product/' . $this->cc->values['premium_slug'] . $meta_data;
+$dplugin_link  = 'https://berocket.com/' . $this->cc->values['premium_slug'] . $meta_data;
 $dplugin_price = $this->cc->info['price'];
 $dplugin_desc  = $plugin_info['Description'];
 $options       = $this->get_option();

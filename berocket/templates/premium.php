@@ -1,17 +1,17 @@
 <?php
 $feature_list = ( empty($this->cc->feature_list) ? null : $this->cc->feature_list );
 if( ! empty($this->plugin_version_capability) && $this->plugin_version_capability > 10 ) {
-    $meta_data = '?utm_source=paid_plugin&utm_medium=plugins&utm_campaign='.$this->info['plugin_name'];
+    $meta_data = 'utm_source=paid_plugin&utm_medium=plugins&utm_campaign='.$this->info['plugin_name'];
 } else {
-    $meta_data = '?utm_source=free_plugin&utm_medium=plugins&utm_campaign='.$this->info['plugin_name'];
+    $meta_data = 'utm_source=free_plugin&utm_medium=plugins&utm_campaign='.$this->info['plugin_name'];
 }
-$dplugin_link = 'https://berocket.com/product/' . $this->cc->values['premium_slug'] . '/SAVE15' . $meta_data;
+$dplugin_link = 'https://berocket.com/' . $this->cc->values['premium_slug'] . '?' . $meta_data;
+$plugin_data = berocket_admin_notices_rate_stars::get_plugin_data($this->info['id']);
+if( $plugin_data != FALSE ) {
+    $dplugin_link = $plugin_data['url'];
+    $dplugin_link = $dplugin_link . ( strpos($dplugin_link, '?') === FALSE ? '?' : '&' ) . $meta_data;
+}
 $dplugin_lic = br_get_value_from_array($this->cc->info, 'lic_id');
-if( ! empty($dplugin_lic) ) {
-    $dplugin_lic_link = 'https://berocket.com/checkout/'.$dplugin_lic.'/promo/SAVE15' . $meta_data;
-} else {
-    $dplugin_lic_link = $dplugin_link;
-}
 if ( isset($this->plugin_version_capability) && $this->plugin_version_capability <= 5 ) {
     echo apply_filters('berocket_rate_plugin_window', '', br_get_value_from_array($this->cc->info, 'id'));
     if ( ! empty( $feature_list ) && count( $feature_list ) > 0 ) { ?>
@@ -32,12 +32,12 @@ if ( isset($this->plugin_version_capability) && $this->plugin_version_capability
                 <a class="get_premium_version" href="%link%" target="_blank">PREMIUM VERSION</a>
                 <span class="divider">OR</span>
                 <a class="buy_premium_version" href="%licence_link%" target="_blank">BUY NOW</a>
-                <span>and get <b>%discount% discount</b></span>
+                <span>and get Up to <b>%discount% discount</b></span>
             </div>
             <p class="berocket_paid_features_support">Support the plugin by purchasing paid version<br>
             This will help us release next version</p>';
 
-            $dpdiscount = '15%';
+            $dpdiscount = '60%';
             if ( isset( $start_time ) and isset( $end_time ) and isset( $discount ) and time() > $start_time && time() < $end_time and (int) $discount > 15 ) {
                 $dpdiscount = $discount;
             }
@@ -45,7 +45,7 @@ if ( isset($this->plugin_version_capability) && $this->plugin_version_capability
             $text = str_replace( '%feature_list%', $feature_text,               $text );
             $text = str_replace( '%link%',         $dplugin_link,               $text );
             $text = str_replace( '%licence%',      $dplugin_lic,                $text );
-            $text = str_replace( '%licence_link%', $dplugin_link,               $text );
+            $text = str_replace( '%licence_link%', $dplugin_link . '#buy_now',  $text );
             $text = str_replace( '%discount%',     $dpdiscount,                 $text );
             $text = str_replace( '%plugin_name%',  (empty($plugin_info['Name']) ? '' : $plugin_info['Name']),      $text );
             $text = str_replace( '%plugin_link%',  (empty($plugin_info['PluginURI']) ? '' : $plugin_info['PluginURI']), $text );

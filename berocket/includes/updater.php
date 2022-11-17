@@ -215,24 +215,26 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
             }
         }
 
+        public static function is_plugin_paid_active($plugin_id) {
+            $active_plugin      = get_option( 'berocket_key_activated_plugins' );
+            $active_site_plugin = get_site_option( 'berocket_key_activated_plugins' );
+            if ( ! is_array( $active_plugin ) ) {
+                $active_plugin = array();
+            }
+            if ( ! is_array( $active_site_plugin ) ) {
+                $active_site_plugin = array();
+            }
+            return ! empty( $active_plugin[ $plugin_id ] ) || ! empty( $active_site_plugin[ $plugin_id ] );
+        }
+
         public static function berocket_display_additional_notices( $notices ) {
             if ( ! empty( $_GET[ 'page' ] ) && $_GET[ 'page' ] == 'berocket_account' ) {
                 return $notices;
             }
-            $active_plugin      = get_option( 'berocket_key_activated_plugins' );
-            $active_site_plugin = get_site_option( 'berocket_key_activated_plugins' );
-
-            if ( ! is_array( $active_plugin ) ) {
-                $active_plugin = array();
-            }
-
-            if ( ! is_array( $active_site_plugin ) ) {
-                $active_site_plugin = array();
-            }
 
             $not_activated_notices = array();
             foreach ( self::$plugin_info as $plugin ) {
-                if ( empty( $active_plugin[ $plugin[ 'id' ] ] ) && empty( $active_site_plugin[ $plugin[ 'id' ] ] ) ) {
+                if ( ! self::is_plugin_paid_active($plugin[ 'id' ]) ) {
                     $version_capability = br_get_value_from_array($plugin, array('version_capability'), 15);
                     if ( $version_capability > 5 && ! in_array($version_capability, array(15, 3, 17)) ) {
                         $meta_data = '?utm_source=paid_plugin&utm_medium=notice&utm_campaign='.$plugin['plugin_name'];
@@ -584,7 +586,7 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
                                                     value="1"<?php if ( ! empty( $options[ 'debug_mode' ] ) )
                                     echo ' checked' ?>><?php _e('Enable debug mode', 'BeRocket_domain'); ?></label></td>
                     </tr>
-                    <tr>
+                    <tr<?php if(empty( $options[ 'account_key' ] )) { echo ' style="display:none;"';}?>>
                         <td><h3><?php _e('Account key', 'BeRocket_domain'); ?></h3></td>
                         <td><input type="text" id="berocket_account_key" name="BeRocket_account_option[account_key]"
                                    size="50"
@@ -817,34 +819,37 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
             $plugin = wp_unslash( $_REQUEST[ 'plugin' ] );
 
             if ( in_array( $plugin, self::$slugs ) ) {
-                remove_action( 'install_plugins_pre_plugin-information', 'install_plugin_information' );
-                remove_action( 'install_plugins_pre_plugin-information', 'install_plugin_information' );
 
                 $plugin_id   = array_search( $plugin, self::$slugs );
-                $plugin_info = get_transient( 'brplugin_info_' . $plugin_id );
+                $plugin_data = self::get_plugin_data($plugin_id);
+                $version_capability = br_get_value_from_array($plugin_data, array('version_capability'), 15);
+                if( self::is_plugin_paid_active($plugin_id) || ($version_capability > 5 && ! in_array($version_capability, array(15, 3, 17))) ) {
+                    remove_action( 'install_plugins_pre_plugin-information', 'install_plugin_information' );
+                    $plugin_info = get_transient( 'brplugin_info_' . $plugin_id );
 
-                if ( $plugin_info == false ) {
-                    $url      = BeRocket_update_path . 'main/update_info/' . $plugin_id;
-                    $site_url = get_site_url();
-                    $response = wp_remote_post( $url, array(
-                        'body'        => array(
-                            'url' => $site_url
-                        ),
-                        'method'      => 'POST',
-                        'timeout'     => 30,
-                        'redirection' => 5,
-                        'blocking'    => true,
-                        'sslverify'   => false
-                    ) );
+                    if ( $plugin_info == false ) {
+                        $url      = BeRocket_update_path . 'main/update_info/' . $plugin_id;
+                        $site_url = get_site_url();
+                        $response = wp_remote_post( $url, array(
+                            'body'        => array(
+                                'url' => $site_url
+                            ),
+                            'method'      => 'POST',
+                            'timeout'     => 30,
+                            'redirection' => 5,
+                            'blocking'    => true,
+                            'sslverify'   => false
+                        ) );
 
-                    if ( ! is_wp_error( $response ) ) {
-                        $plugin_info = wp_remote_retrieve_body( $response );
-                        set_transient( 'brplugin_info_' . $plugin_id, $plugin_info, 600 );
+                        if ( ! is_wp_error( $response ) ) {
+                            $plugin_info = wp_remote_retrieve_body( $response );
+                            set_transient( 'brplugin_info_' . $plugin_id, $plugin_info, 600 );
+                        }
                     }
-                }
 
-                echo $plugin_info;
-                die;
+                    echo $plugin_info;
+                    die;
+                }
             }
         }
 
@@ -857,6 +862,10 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
                 $options = get_site_option( 'BeRocket_account_option' );
             } else {
                 $options = get_option( 'BeRocket_account_option' );
+            }
+
+            if( empty($options) || ! is_array($options) ) {
+                $options = array();
             }
 
             return $options;
@@ -1085,6 +1094,17 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
                 }
             }
             return $options;
+        }
+        public static function get_plugin_data($plugin_id) {
+            $data = array();
+            if( is_array(self::$plugin_info) ) {
+                foreach(self::$plugin_info as $plugin) {
+                    if( $plugin['id'] == $plugin_id ) {
+                        return $plugin;
+                    }
+                }
+            }
+            return $data;
         }
     }
 

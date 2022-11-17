@@ -312,13 +312,34 @@
 }
 
 .br_framework_settings .paid_features h3 {
-    color: #ff5252;
+    background: linear-gradient(45deg, #b500f7 , #f22932);
+    background: -webkit-linear-gradient(45deg, #b500f7 , #f22932);
+    background-clip: border-box;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
     font-size: 2em;
     line-height: 1em;
 }
 
 .br_framework_settings .paid_features ul li {
     text-align: left;
+    font-size: 15px;
+    list-style-type: none;
+    position: relative;
+    padding-left: 10px;
+}
+.br_framework_settings .paid_features ul li:before {
+    content: '';
+    display: inline-block;
+    width: 11px;
+    height: 4px;
+    border-left: 1px solid #45991e;
+    border-bottom: 1px solid #45991e;
+    transform: rotate(-45deg);
+    position: absolute;
+    top: 5px;
+    left: -12px;
+    margin-right: 0;
 }
 
 .br_framework_settings .button:not(.not_berocket_button) {
@@ -702,7 +723,7 @@
     border: 0 none;
     min-width: 120px;
     -moz-user-select: none;
-    background: #ff5252 none repeat scroll 0 0;
+    background: linear-gradient(45deg, #d359ff , #ff7f7f);
     box-sizing: border-box;
     cursor: pointer;
     display: inline-block;
@@ -776,7 +797,7 @@
 .br_framework_settings .buy_premium_version:hover,
 .br_framework_settings .buy_premium_version:focus,
 .br_framework_settings .buy_premium_version:active {
-    background: #ff6e68 none repeat scroll 0 0;
+    background: linear-gradient(45deg, #d871fe, #fc9292);;
     color: white;
 }
 .br_framework_settings .get_premium_version:hover,
