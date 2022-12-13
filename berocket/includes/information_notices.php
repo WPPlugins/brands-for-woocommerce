@@ -239,6 +239,10 @@ if( ! class_exists( 'berocket_information_notices' ) ) {
             berocket_admin_notices::echo_jquery_functions();
         }
         public static function close_notice($notice = FALSE) {
+            if ( ! ( current_user_can( 'manage_options' ) ) ) {
+                echo __( 'Do not have access for this feature', 'BeRocket_domain' );
+                wp_die();
+            }
             if( ( $notice == FALSE || ! is_array($notice) ) && ! empty($_POST['notice']) ) {
                 $notice = sanitize_textarea_field($_POST['notice']);
             }

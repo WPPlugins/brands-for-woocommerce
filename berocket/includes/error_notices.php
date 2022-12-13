@@ -31,6 +31,10 @@ if( ! class_exists('BeRocket_error_notices') ) {
             update_option('berocket_plugin_error_'.$plugin_id, $errors, false);
         }
         public static function get_plugin_error_ajax() {
+            if ( ! ( current_user_can( 'manage_options' ) ) ) {
+                echo __( 'Do not have access for this feature', 'BeRocket_domain' );
+                wp_die();
+            }
             $plugin_id = br_get_value_from_array($_POST, 'plugin_id');
             if( empty($plugin_id) ) {
                 $plugin_id = br_get_value_from_array($_GET, 'plugin_id');

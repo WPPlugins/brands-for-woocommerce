@@ -287,6 +287,10 @@ if ( ! class_exists( 'BeRocket_updater' ) ) {
         }
 
         public static function test_key() {
+            if ( ! ( current_user_can( 'manage_options' ) ) ) {
+                echo __( 'Do not have access for this feature', 'BeRocket_domain' );
+                wp_die();
+            }
             if ( ! isset( $_POST[ 'key' ] ) || ! isset( $_POST[ 'id' ] ) ) {
                 $data = array(
                     'key_exist' => 0,

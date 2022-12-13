@@ -704,6 +704,10 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
             }
         }
         public static function close_notice($notice = FALSE) {
+            if ( ! ( current_user_can( 'manage_options' ) ) ) {
+                echo __( 'Do not have access for this feature', 'BeRocket_domain' );
+                wp_die();
+            }
             self::$subscribed = get_option('berocket_email_subscribed');
             if( ( $notice == FALSE || ! is_array($notice) ) && ! empty($_POST['notice']) ) {
                 $notice = sanitize_textarea_field($_POST['notice']);
@@ -742,6 +746,10 @@ if( ! class_exists( 'berocket_admin_notices' ) ) {
             wp_die();
         }
         public static function subscribe() {
+            if ( ! ( current_user_can( 'manage_options' ) ) ) {
+                echo __( 'Do not have access for this feature', 'BeRocket_domain' );
+                wp_die();
+            }
             if( ! empty($_POST['email']) ) {
                 $plugins = array();
                 if( ! empty($_POST['plugin']) ) {
@@ -928,6 +936,10 @@ if( ! class_exists( 'berocket_admin_notices_rate_stars' ) ) {
             update_option('berocket_admin_notices_rate_stars', $disabled);
         }
         function disable_rate_notice() {
+            if ( ! ( current_user_can( 'manage_options' ) ) ) {
+                echo __( 'Do not have access for this feature', 'BeRocket_domain' );
+                wp_die();
+            }
             $plugin = (empty($_GET['plugin']) ? (empty($_POST['plugin']) ? '' : $_POST['plugin']) : $_GET['plugin']);
             $later = (empty($_GET['later']) ? (empty($_POST['later']) ? '' : $_POST['later']) : $_GET['later']);
             $disabled = get_option('berocket_admin_notices_rate_stars');
@@ -942,6 +954,10 @@ if( ! class_exists( 'berocket_admin_notices_rate_stars' ) ) {
             wp_die();
         }
         function feature_request_send() {
+            if ( ! ( current_user_can( 'manage_options' ) ) ) {
+                echo __( 'Do not have access for this feature', 'BeRocket_domain' );
+                wp_die();
+            }
             $plugin = (empty($_GET['brfeature_plugin']) ? (empty($_POST['brfeature_plugin']) ? '' : $_POST['brfeature_plugin']) : $_GET['brfeature_plugin']);
             $email = (empty($_GET['brfeature_email']) ? (empty($_POST['brfeature_email']) ? '' : $_POST['brfeature_email']) : $_GET['brfeature_email']);
             $title = (empty($_GET['brfeature_title']) ? (empty($_POST['brfeature_title']) ? '' : $_POST['brfeature_title']) : $_GET['brfeature_title']);
