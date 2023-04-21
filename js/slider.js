@@ -21,6 +21,10 @@
         $('.br_slick_slider:not(".slick-slider"), .br_product_list_slider .products:not(".slick-slider")').each( function() {
             let self = $(this);
 
+            var thisSlidesToScroll = slidesToScroll;
+            if( thisSlidesToScroll > $(this).data('columns') ) {
+                thisSlidesToScroll = $(this).data('columns');
+            }
             $(this).slick({
                 prevArrow: '<button type="button" class="slick-prev"><i class="fa fa-chevron-left"></i></button>',
                 nextArrow: '<button type="button" class="slick-next"><i class="fa fa-chevron-right"></i></button>',
@@ -29,7 +33,7 @@
                 speed: bdBrandSlider.slider_change_speed,
                 infinite: bdBrandSlider.slider_infinite.length ? true : false,
                 slidesToShow: $(this).data('columns'),
-                slidesToScroll: slidesToScroll,
+                slidesToScroll: thisSlidesToScroll,
                 arrows: bdBrandSlider.slider_arrows.length ? true : false,
                 pauseOnFocus: bdBrandSlider.slider_stop_focus.length ? true : false,
                 pauseOnHover: bdBrandSlider.slider_stop_focus.length ? true : false,

@@ -4,8 +4,8 @@ Contributors: dholovnia, berocket
 Donate link: https://berocket.com/?utm_source=wordpress_org&utm_medium=donate&utm_campaign=product_brand
 Tags: brands, manufacturer, supplier, product brand, brands for products, woocommerce brands, woocommerce manufacturer, woocommerce supplier, wc brands, wc product brands, wc showcase brands, brand page, widget, plugin, brands plugin, brands widget, brands slider, slider with brands, showcase brands, page for brands, brands page plugin, brands images display, berocket, berocket brands for woocommerce
 Requires at least: 5.0
-Tested up to: 6.1
-Stable tag: 3.7.0.6
+Tested up to: 6.2
+Stable tag: 3.8.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,6 +25,10 @@ Brands for WooCommerce plugin allows you to add brands for products in your shop
 &#9989; Shortcode to display brand image for product page
 &#9989; Shortcode to display single brand info for single product
 &#9989; Display brand description and image on brand pages
+
+
+= Features in Version 3.8: =
+&#9989; Option to remove brands with products out of stock from the List and the Catalog 
 
 
 = Features in Version 3.7: =
@@ -98,19 +102,25 @@ If none of the previous listed actions helps you to solve the problem, then, sub
 
 == Changelog ==
 
-= 3.7.0.6 =
-* Fix - SECURITY ISSUE! Some admin AJAX functionality can be called with any logged in users.
+= 3.8.2 =
+* Enhancement - Compatibility version: Wordpress 6.2 and WooCommerce 7.6
+* Enhancement - New Divi Module with more functionality
+* Enhancement - New Shortcodes with functionality from widgets
+* Enhancement - Better compatibility with some themes
+* Fix - PHP Fatal error on some hosting
+* Fix - Slider scroll
+* Fix - Some options in widgets do not work
 
-= 3.7.0.5 =
+= 3.8.1 =
+* Fix - Widgets: Some options do not save
+* Fix - Widgets: Notice when some options not selected
+* Fix - Widgets: "Show only selected brands" work incorrect
+* Fix - Widgets: Search brands list
+* Fix - Widgets: Select multiple products
+
+= 3.8 =
 * Enhancement - Compatibility version: Wordpress 6.1 and WooCommerce 7.1
 * Fix - Some plugin links to match new BeRocket Site
-
-= 3.7.0.4 =
-* Enhancement - compatibility version: Wordpress 6.0 and WooCommerce 6.7
-
-= 3.7.0.3 =
-* Enhancement - compatibility version: WooCommerce 6.3
-* Fix - Incompatibility with some page builders(Elementor fix)
 
 = 3.7.0.2 =
 * Enhancement - compatibility version: Wordpress 5.9 and WooCommerce 6.1

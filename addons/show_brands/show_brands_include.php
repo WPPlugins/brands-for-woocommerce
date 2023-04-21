@@ -32,12 +32,16 @@ class BeRocket_brands_show_brands_class {
             'product_name_css'           => '',
         );
 
+        add_action ( 'init', array( $this, 'addon_init' ) );
+    }
+
+    public function addon_init() {
         $this->brand_icon_display();
         add_filter( 'brfr_tabs_info_product_brand', array( $this, 'brfr_tabs_info' ) );
         add_filter( 'brfr_data_product_brand', array( $this, 'brfr_data' ) );
         add_filter( 'br_brands_options_to_update', array($this, 'options_to_update'), 90 );
         add_filter( 'br_brands_update_version', array($this, 'update_version'), 90, 2 );
-     }
+    }
 
     public function options_to_update( $options ) {
         $options['3.6']['update_options'] += array(
@@ -115,6 +119,8 @@ class BeRocket_brands_show_brands_class {
                     "options"  => array(
                         array("value" => "before_all", "text" => __( 'Before all', 'brands-for-woocommerce' )),
                         array("value" => "after_image", "text" => __( 'After Image', 'brands-for-woocommerce' )),
+                        array("value" => "in_title_before", "text" => __( 'In the title line, before the title', 'brands-for-woocommerce' )),
+                        array("value" => "in_title_after", "text" => __( 'In the title line, after the title', 'brands-for-woocommerce' )),
                         array("value" => "after_title", "text" => __( 'After Title', 'brands-for-woocommerce' )),
                         array("value" => "after_price", "text" => __( 'After Price', 'brands-for-woocommerce' )),
                         array("value" => "after_add_to_cart", "text" => __( 'After Add to cart button', 'brands-for-woocommerce' )),
@@ -179,6 +185,8 @@ class BeRocket_brands_show_brands_class {
                         array("value" => "before_all", "text" => __( 'Before all', 'brands-for-woocommerce' )),
                         array("value" => "after_image", "text" => __( 'After Image', 'brands-for-woocommerce' )),
                         array("value" => "after_title", "text" => __( 'After Title', 'brands-for-woocommerce' )),
+                        array("value" => "in_title_before", "text" => __( 'In the title line, before the title', 'brands-for-woocommerce' )),
+                        array("value" => "in_title_after", "text" => __( 'In the title line, after the title', 'brands-for-woocommerce' )),
                         array("value" => "after_price", "text" => __( 'After Price', 'brands-for-woocommerce' )),
                         array("value" => "after_add_to_cart", "text" => __( 'After Add to cart button', 'brands-for-woocommerce' )),
                         array("value" => "brands_tab", "text" => __( 'On the "Brands" tab', 'brands-for-woocommerce' )),
@@ -273,8 +281,18 @@ class BeRocket_brands_show_brands_class {
             ),
         );
 
-        if( ! empty($options['shop_display_brand']) ) {
-            $hooks['display_shop_post_brands'] = $shop_display_brand[$options['shop_display_position']];
+        if( !empty( $options['shop_display_brand'] ) && !empty( $options['shop_display_position'] ) ) {
+            switch ( $options['shop_display_position'] ) {
+                case 'in_title_after':
+                case 'in_title_before':
+                    remove_action( 'woocommerce_shop_loop_item_title', 'woocommerce_template_loop_product_title' );
+                    add_action( 'woocommerce_shop_loop_item_title', array( $this, "shop_brand_{$options['shop_display_position']}" ) );
+                    break;
+
+                default:
+                    $hooks['display_shop_post_brands'] = $shop_display_brand[$options['shop_display_position']];
+                    break;
+            }
         }
         
         if ( !empty( $options['product_display_brand'] ) && !empty( $options['product_display_position'] ) ) {
@@ -285,6 +303,13 @@ class BeRocket_brands_show_brands_class {
 
                 case 'taxonomies_list':
                     add_action( 'woocommerce_product_meta_end', array( $this, 'brands_product_meta_end' ) );
+                    break;
+
+                case 'in_title_after':
+                case 'in_title_before':
+                    remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_title', 5 );
+                    add_action( 'woocommerce_single_product_summary', 
+                        array( $this, "product_brand_{$options['product_display_position']}" ), 5 );
                     break;
 
                 default:
@@ -302,6 +327,34 @@ class BeRocket_brands_show_brands_class {
         }
     }
 
+    public function shop_brand_in_title_after() {
+        $title = get_the_title();
+        $brands = $this->display_post_brands( 'shop' );
+        echo "<h2 class='woocommerce-loop-product__title'>
+            <span class='product-title'>$title</span>
+            <span class='brands_in_title'>$brands</span>
+        </h2>";
+    }
+
+    public function shop_brand_in_title_before() {
+        $title = get_the_title();
+        $brands = $this->display_post_brands( 'shop' );
+        echo "<h2 class='woocommerce-loop-product__title'>
+            <span class='brands_in_title'>$brands</span>
+            <span class='product-title'>$title</span>
+        </h2>";
+    }
+
+    public function product_brand_in_title_after() {
+        $brands = $this->display_post_brands( 'product' );
+        the_title( '<h1><span class="product-title">', "</span><span class='brands_in_title'>$brands</span></h1>" );
+    }
+
+    public function product_brand_in_title_before() {
+        $brands = $this->display_post_brands( 'product' );
+        the_title( "'<h1><span class='brands_in_title'>$brands</span><span class='product-title'>", '</span></h1>' );
+    }
+
     private function display_post_brands( $page_type ) {
         $options = $this->get_option();
         $post_id = get_the_ID();
@@ -310,7 +363,7 @@ class BeRocket_brands_show_brands_class {
             return;
         }
         if( empty( $terms ) || !is_array( $terms ) ) echo '';
-
+        $html = '';
         foreach ( $terms as $term ) {
             $image_url  = get_term_meta( $term->term_id, 'brand_image_url', true );
             $tooltip = BeRocket_product_brand::get_tooltip( $term->term_id );
@@ -345,9 +398,9 @@ class BeRocket_brands_show_brands_class {
             }
 
             if ( !empty( $options["{$page_type}_image_align"] ) && $options["{$page_type}_image_align"] == 'under' ) {
-                $html = "$name $image";
+                $brand_html = "$name $image";
             } else {
-                $html = "$image $name";
+                $brand_html = "$image $name";
             }
 
             if( !empty( $options["{$page_type}_display_as_link"] ) ) {
@@ -359,13 +412,13 @@ class BeRocket_brands_show_brands_class {
                         'post_id'   => $post_id
                     ));
                 } else {
-                    $html = "<a href='$term_link'>$html</a>";
+                    $brand_html = "<a href='$term_link'>$brand_html</a>";
                 }
             }
-            $html = "<div class='br_brand_{$page_type}_container' style='$width'>$html</div>";
+            $html .= "<div class='br_brand_{$page_type}_container' style='$width'>$brand_html</div>";
 
-            echo $html;
         }
+        return $html;
     }
 
     public function brands_product_tab( $tabs ) {
@@ -389,14 +442,14 @@ class BeRocket_brands_show_brands_class {
     }
 
     public function brand_product_tab_content()  {
-        $this->display_post_brands( 'product' );
+        echo $this->display_post_brands( 'product' );
     }
 
     public function display_shop_post_brands() {
-        $this->display_post_brands( 'shop' );
+        echo $this->display_post_brands( 'shop' );
     }
     public function display_product_post_brands() {
-        $this->display_post_brands( 'product' );
+        echo $this->display_post_brands( 'product' );
     }
     public function get_option() {
         $BeRocket_product_brand = BeRocket_product_brand::getInstance();

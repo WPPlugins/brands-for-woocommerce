@@ -104,22 +104,25 @@ function brfr_add_slider_script( $options, $class ) {
         wp_enqueue_script( 'berocket_slick' );
     }
     if ( !wp_script_is( 'br_brands_slider' ) ) {
-        wp_enqueue_script( 'br_brands_slider' );
-        wp_localize_script( 'br_brands_slider', 'bdBrandSlider',
-            array(
-                'slider_infinite'       => $options['slider_infinite'],
-                'slider_autoplay'       => $options['slider_autoplay'],
-                'slider_autoplay_speed' => $options['slider_autoplay_speed'],
-                'slider_change_speed'   => $options['slider_change_speed'],
-                'slider_arrows'         => $options['slider_arrows'],
-                'slider_stop_focus'     => $options['slider_stop_focus'],
-                'slider_mode'           => $options['slider_mode'],
-                'slider_ease'           => $options['slider_ease'],
-                'slider_dots'           => $options['slider_dots'],
-                'slider_slides_scroll'  => $options['slider_slides_scroll'],
-                'slides_to_show'        => $options['slides_to_show'],
-            )
+        $options_ready = array();
+        $options_name = array(
+            'slider_infinite'       => '1',
+            'slider_autoplay'       => '1',
+            'slider_autoplay_speed' => '5000',
+            'slider_change_speed'   => '1000',
+            'slider_arrows'         => '1',
+            'slider_stop_focus'     => '1',
+            'slider_mode'           => 'slide',
+            'slider_ease'           => 'linear',
+            'slider_dots'           => '',
+            'slider_slides_scroll'  => '3',
+            'slides_to_show'        => '',
         );
+        foreach($options_name as $option_name => $default_val) {
+            $options_ready[$option_name] = ( isset($options[$option_name]) ? $options[$option_name] : $default_val );
+        }
+        wp_enqueue_script( 'br_brands_slider' );
+        wp_localize_script( 'br_brands_slider', 'bdBrandSlider', $options_ready );
     }
     if ( !wp_style_is( 'berocket_slick' ) ) {
         wp_enqueue_style( 'berocket_slick' );
@@ -153,22 +156,6 @@ function brfr_product_loop( $products, $atts ) {
 
     if ( empty( $atts['slider'] ) ) {
         $slider_class = '';
-        echo '<nav class="woocommerce-pagination">' . paginate_links(
-            apply_filters(
-                'woocommerce_pagination_args',
-                array( // WPCS: XSS ok.
-                    // 'base'      => $base,
-                    'format'  => "?{$atts['cache_key']}=%#%",
-                    'current' => $atts['paged'],
-                    'total'   => $products->max_num_pages,
-                    'prev_text' => is_rtl() ? '&rarr;' : '&larr;',
-                    'next_text' => is_rtl() ? '&larr;' : '&rarr;',
-                    'type'      => 'list',
-                    // 'end_size'  => 3,
-                    // 'mid_size'  => 3,
-                )
-            )
-        ) . '</nav>';
 
         // wc_set_loop_prop('current_page', $atts['paged']);
         // wc_set_loop_prop('is_paginated', wc_string_to_bool(true));
@@ -193,7 +180,7 @@ function brfr_product_loop( $products, $atts ) {
         $slider_class = 'br_product_list_slider';
         $BeRocket_product_brand = BeRocket_product_brand::getInstance();
         $options = $BeRocket_product_brand->get_option();
-        // $options['slides_to_show'] = $columns; 
+        $options['slides_to_show'] = $columns;
         echo '<style>' . brfr_add_slider_script( $options, ".$slider_class" ) . '</style>';
     }
 
@@ -202,13 +189,28 @@ function brfr_product_loop( $products, $atts ) {
         "<div class='brcs_slider_brands_container' data-columns='$columns'>
             <div class='woocommerce br-brands-product-list columns-$columns $slider_class $hide_brands'>";
 
-    // do_action( 'woocommerce_before_shop_loop' );
-
-    global $post;
-    if( isset($post) ) {
-        $_post = $post;
+    if ( ! empty( $atts['hide_labels'] ) ) {
+        add_filter('berocket_apl_set_label_prevent', function () { return true; });
+    }
+    if ( empty( $atts['slider'] ) && empty( $atts['hide_pagination'] ) ) {
+        echo '<nav class="woocommerce-pagination">' . paginate_links(
+                apply_filters(
+                    'woocommerce_pagination_args',
+                    array( // WPCS: XSS ok.
+                        'format' => "?".($atts['cache_key']?$atts['cache_key']:'page')."=%#%",
+                        'current' => $atts['paged'],
+                        'total' => $products->max_num_pages,
+                        'prev_text' => is_rtl() ? '&rarr;' : '&larr;',
+                        'next_text' => is_rtl() ? '&larr;' : '&rarr;',
+                        'type' => 'list',
+                    )
+                )
+            ) . '</nav>';
     }
 
+    global $post;
+    $_post = $post;
+    
     woocommerce_product_loop_start();
     foreach ( $products->products as $product ) {
         $post = get_post($product);
@@ -219,13 +221,11 @@ function brfr_product_loop( $products, $atts ) {
     if ( !empty( $old_columns ) ) wc_set_loop_prop('columns', $old_columns);
     woocommerce_product_loop_end();
 
-    if( isset($_post) ) {
-        $post = $_post;
-    } elseif( isset($post) ) {
-        unset($post);
-    }
+    $post = $_post;
 
-    // do_action( 'woocommerce_after_shop_loop' );
+    if ( ! empty( $atts['hide_labels'] ) ) {
+        remove_filter('berocket_apl_set_label_prevent', function () { return true; });
+    }
 
     echo "</div></div>";
 }

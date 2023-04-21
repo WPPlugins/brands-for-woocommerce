@@ -224,35 +224,26 @@ div.unslider a.unslider-arrow.prev {
     transition: transform 0.5s linear;
 }
 
-
-/*.br_brand_has_children .brand_info {
-    position: relative;
+.single-product .brands_in_title {
+    font-size: 14px;
 }
 
-.br_brand_has_children .brand_info:after,
-.br_brands_children .br_brand_has_children > .br_child_brand_name:before {
-    cursor: pointer;
+.post-type-archive-product .brands_in_title {
+    font-size: 12px;
 }
 
-.br_brand_has_children .brand_info:after {
-    bottom: 0;
-    content: '';
-    content: "\25E2";
-    position: absolute;
-    right: 0;
+.br_brand_info_categories ul,
+.br_brand_info_categories li {
+    display: inline-block;
 }
 
-.br_brands_children .br_brand_has_children > .br_child_brand_name:before {
-    content: "\25bc";
+.br_brand_info_categories li {
+    margin-right: 3px;
 }
 
-.br_brand_has_children .br_child_brand_name a {
-    display: inline;
+.br_brand_info_categories li:not(:last-child):after {
+    content: ',';
 }
-
-.br_brand_has_children .brand_info:before {
-    display: block;
-}*/
 
 @media (max-width: 734px) {
     .br-brands-product-list li.product {

@@ -1,6 +1,10 @@
 <?php 
 $widget_number = $atts['cache_key'];
+error_log($atts['per_row']);
 $per_row = empty( $atts['per_row'] ) ? 3 : intval( $atts['per_row'] ); 
+if( $per_row < 1 ) {
+    $per_row = 1;
+}
 
 echo '<style>';
 if ( !empty( $atts['slider'] ) && $atts['slider'] == 1 ) {
@@ -35,8 +39,8 @@ if ( !empty( $atts['slider'] ) && $atts['slider'] == 1 ) {
     $list_style = 'list';
 }
 
-$border_style = !empty( $atts['border_color'] ) && !empty( $atts['border_width'] ) 
-    ? "border: {$atts['border_width']}px solid {$atts['border_color']} !important;" : '';
+$border_style = !empty( $atts['border_color'] ) && !empty( (int)$atts['border_width'] )
+    ? "border: " . ( (int) $atts['border_width'] ) . "px solid {$atts['border_color']} !important;" : '';
 $padding = empty( $atts['padding'] ) ? '' : "padding: {$atts['padding']}px;";
 $margin  = empty( $atts['margin'] ) ? '' : "margin: {$atts['margin']}px;";
 $hierarchy_class = empty( $atts['hierarchy'] ) ? '' : "br_brands_hierarchy_{$atts['hierarchy']}";
@@ -53,14 +57,7 @@ echo "<div class='brcs_slider_brands brcs_slider_brands_container br_brand_$widg
 
 $img_align  = $atts['img_align'];
 
-if ( empty( $atts['img_height'] ) ) {
-    $height = '';    
-    // $height = $line_height = '';    
-} else {
-    $height = "height:{$atts['img_height']}{$atts['img_height_units']};";
-    // $line_height = ( $img_align == 'left' || $img_align == 'right' ) ? "line-height: {$atts['img_height']}{$atts['img_height_units']}" : '';
-}
-
+$height = empty( $atts['img_height'] ) ? '' : "height:{$atts['img_height']}{$atts['img_height_units']};";
 $width  = empty( $atts['img_width'] ) ? '' : "width:{$atts['img_width']}{$atts['img_width_units']};";
 $fit    = $atts['img_fit'] == 'none' ? '' : "object-fit:{$atts['img_fit']};";
 
@@ -104,16 +101,3 @@ foreach ( $ordered_terms as $id => $term ) {
 }    
 
 echo '</div>';
-
-// if ( !empty($atts['img_height']) ) {
-//     $img_height = $atts['img_height'];
-//     echo 
-//         ".br_brand_$widget_number .br_widget_brand_element_slider .brand_slider_image {
-//             height: {$img_height}px;
-//             line-height: {$img_height}px;
-//         }
-//         '.br_brand_$widget_number .br_widget_brand_element_slider .brand_slider_image img {
-//             max-height: {$img_height}px;
-//         }";
-// }
-

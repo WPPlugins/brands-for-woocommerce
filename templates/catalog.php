@@ -51,6 +51,7 @@ foreach ( $keys as $index => $key ) {
         echo "<h3>$key</h3>";
     }
     foreach ( $sorted_id[$key] as $term_id ) {
+        if ( empty( $all_terms[$term_id] ) ) continue;
         $term = $all_terms[$term_id];
         if ( !empty( $term->parent ) && $term->parent != 0 ) continue;
         // if ( !empty( $category ) && strpos( $term->category, $category ) === false ) continue;
@@ -101,4 +102,3 @@ echo
             clear: both;
         }
     </style>";
-?>

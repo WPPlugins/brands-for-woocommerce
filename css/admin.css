@@ -74,6 +74,10 @@
     margin-right: 10px !important;
 }
 
+.br_brand_widget_oprions p.br_brands_checkbox_block.br_brands_first_checkbox {
+    clear:  both;
+}
+
 .br_brand_widget_oprions p.width50 {
     padding: 0 2px;
     width:  50%;
@@ -116,6 +120,10 @@
 .br_brand_widget_oprions > .br_brands_selectbox label {
     margin-right:  3px;
     white-space:  nowrap;
+}
+
+.br_brand_widget_oprions > .br_brand_autocomplete_container{
+    position: relative;
 }
 
 .br_brand_widget_oprions > .br_brands_colorbox .wp-picker-container {
@@ -363,4 +371,40 @@ input:checked + .br_toggleswitch_slider:before {
 
 .br-brands-ui-autocomplete li:hover {
     background: #EEE;
+}
+
+.br_crosssign,
+.br_crosssign_stem1,
+.br_crosssign_stem2 {
+  display: block;
+  position: absolute;
+}
+
+.br_crosssign {
+  border: 1px solid #000;
+  border-radius: 11px;
+  cursor: pointer;
+  transform: rotate(45deg);
+  width: 20px;
+  height: 20px;
+  right: 4px;
+  top: 5px;
+}
+
+.br_crosssign_stem1,
+.br_crosssign_stem2 {
+  background-color: #000;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.br_crosssign_stem1 {
+  width: 2px;
+  height: 9px;
+}
+
+.br_crosssign_stem2 {
+  width: 9px;
+  height: 2px;
 }

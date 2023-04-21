@@ -30,7 +30,10 @@ var br_savin_ajax = false;
 
     function show_depending_options( checkbox ) {
         let depending_options = checkbox.closest('.widget').find( '.' + checkbox.attr('id') );
-        if ( checkbox.find('[type="checkbox"]').prop('checked') ) {
+        let isChecked = checkbox.find('[type="checkbox"]').prop('checked');
+        let isInversed = checkbox.hasClass('br_brand_inverse');
+
+        if ( isChecked && !isInversed || !isChecked && isInversed ) {
             depending_options.show();
         } else {
             depending_options.hide();
@@ -46,11 +49,19 @@ var br_savin_ajax = false;
                 show_depending_options( $(this) );
             });
         } );
-        $(document).on('click', '.toggle-indicator, .wp-block-legacy-widget', function() {
+
+        $(document).on('click', '.toggle-indicator', function() {
             $(this).closest('.widget').find('.br_brand_show_more_options').each( function() {
                 show_depending_options( $(this) );
             });
         });
+
+        $(document).on('click', '.wp-block-legacy-widget', function() {
+            $(this).find('.br_brand_show_more_options').each( function() {
+                show_depending_options( $(this) );
+            });
+        });
+
         $(document).on('click', '.br_brand_show_more_options', function() {
             show_depending_options( $(this) );
         });
@@ -66,6 +77,11 @@ var br_savin_ajax = false;
         $(document).on('click', '.br_shortcode_title', function() {
             $(this).closest('li').find('.br_shortcode_attributes').slideToggle();
             $(this).find('i').toggleClass('arrow-rotate');
+        });
+
+        $(document).on('click', '.br_crosssign', function() {
+            $(this).closest('p.ui-widget').find('input').val('');
+            // $('.edit-widgets-header__actions .components-button.is-primary').removeAttr('disabled');
         });
 
         $(document).on('change', '.br_has_dependent_options', function() {
@@ -282,39 +298,50 @@ var br_savin_ajax = false;
         return split( term ).pop();
     }
 
-    $(document).on('keydown', ".br_brand_autocomplete", function(e){
-        let selected_brands = $(e.target).val().split(',').filter(function (el) { return el.length; });
+    $(document).on('keyup', ".br_brand_autocomplete", function(e){
+        let target = $(e.target);
+        let selected_brands = target.val().split(',').filter(function (el) { return el.length; });
+        let search = target.val().split(',');
+        search = search[search.length - 1];
 
-        $(this).autocomplete({
-            classes: {
-                "ui-autocomplete": "br-brands-ui-autocomplete"
-            },
-            source: function( request, response ) {
-                // response( $.ui.autocomplete.filter( brands, extractLast( request.term ) ) );
-                $.ajax( {
-                    type: 'GET',
-                    url: brandsHelper.ajax_url,
-                    data: {
-                        'action': 'br_get_brands',
-                    },
-                    success: function( data ) {
-                        let brands = JSON.parse(data).filter((item) => !selected_brands.includes(item));
-                        response( brands );
+        if( search.length >= 1 ) {
+            $(this).autocomplete({
+                classes: {
+                    "ui-autocomplete": "br-brands-ui-autocomplete"
+                },
+                source: function( request, response ) {
+                    // response( $.ui.autocomplete.filter( brands, extractLast( request.term ) ) );
+                    $.ajax( {
+                        type: 'GET',
+                        url: brandsHelper.ajax_url,
+                        data: {
+                            'action': target.data('callback'),
+                            'value': search,
+                        },
+                        success: function( data ) {
+                            let brands = JSON.parse(data).filter((item) => !selected_brands.includes(item));
+                            response( brands );
+                        }
+                    } );
+                },
+                focus: function() {
+                    return false;
+                },
+                select: function( event, ui ) {
+                    if ( target.data('multiselect') ) {
+                        var terms = split( this.value );
+                        terms.pop();
+                        terms.push( ui.item.value );
+                        terms.push( "" );
+                        jQuery(this).val(terms.join( "," ));
+                    } else {
+                        this.value = ui.item.value;
                     }
-                } );
-            },
-            focus: function() {
-                return false;
-            },
-            select: function( event, ui ) {
-                var terms = split( this.value );
-                terms.pop();
-                terms.push( ui.item.value );
-                terms.push( "" );
-                this.value = terms.join( "," );
-                return false;
-            }
-        });
+                    jQuery(this).trigger('change');
+                    return false;
+                }
+            });
+        }
     });
 
 
