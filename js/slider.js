@@ -1,38 +1,31 @@
-(function ($){
-    $(document).ready( function() {
-        // if ( bdBrandSlider.slider_infinite ) {
-        //     $('.brcs_slider_brands:not(".slick-slider")').on('afterChange init', function(event, slick) {
-        //         $(this).find('.slick-prev').show();
-        //         $(this).find('.slick-next').show();
-        //         if (slick.currentSlide === 0) {
-        //             $(this).find('.slick-prev').hide();
-        //         } else if($(this).find('.slick-slide').last().is('.slick-active')) {
-        //             $(this).find('.slick-next').hide();
-        //         }
-        //     });
-        // }
-
+var brBrandSliderInit;
+(function ($){ 
+    brBrandSliderInit = function (scope) {
+        const root = scope && scope.jquery ? scope : $(document);
         let slidesToScroll = parseInt( bdBrandSlider.slider_slides_scroll );
         if ( typeof slidesToScroll === 'undefined' || slidesToScroll.length == 0 ) slidesToScroll = 1;
 
-        let slidesToShow = parseInt( bdBrandSlider.slides_to_show );
-        if ( slidesToShow < slidesToScroll ) slidesToScroll = slidesToShow;
-
-        $('.br_slick_slider:not(".slick-slider"), .br_product_list_slider .products:not(".slick-slider")').each( function() {
-            let self = $(this);
-
-            var thisSlidesToScroll = slidesToScroll;
-            if( thisSlidesToScroll > $(this).data('columns') ) {
-                thisSlidesToScroll = $(this).data('columns');
+        function brBrandInitSliderElement($this, $data, slideSelector) {
+            let slidesToShow = parseInt( $data['slides_to_show'] );
+            if( slidesToShow < 1 ) {
+                slidesToShow = 1;
             }
-            $(this).slick({
+            let thisSlidesToScroll = slidesToScroll;
+            if( typeof($data['slides_to_scroll']) != 'undefined' ) {
+                thisSlidesToScroll = $data['slides_to_scroll'];
+            }
+            if( thisSlidesToScroll > slidesToShow ) {
+                thisSlidesToScroll = slidesToShow;
+            }
+            $this.slick({
+                slide: slideSelector || '',
                 prevArrow: '<button type="button" class="slick-prev"><i class="fa fa-chevron-left"></i></button>',
                 nextArrow: '<button type="button" class="slick-next"><i class="fa fa-chevron-right"></i></button>',
                 autoplay: bdBrandSlider.slider_autoplay.length ? true : false,
                 autoplaySpeed: bdBrandSlider.slider_autoplay_speed,
                 speed: bdBrandSlider.slider_change_speed,
                 infinite: bdBrandSlider.slider_infinite.length ? true : false,
-                slidesToShow: $(this).data('columns'),
+                slidesToShow: slidesToShow,
                 slidesToScroll: thisSlidesToScroll,
                 arrows: bdBrandSlider.slider_arrows.length ? true : false,
                 pauseOnFocus: bdBrandSlider.slider_stop_focus.length ? true : false,
@@ -41,7 +34,17 @@
                 cssEase: bdBrandSlider.slider_ease,
                 dots: bdBrandSlider.slider_dots.length ? true : false,
             });
+        }
+
+        root.find('.br_slick_slider:not(".slick-slider")').each( function() {
+            brBrandInitSliderElement($(this), $(this).data());
         });
 
-    }); 
+        root.find('.br_product_list_slider .products:not(".slick-slider")').each( function() {
+            brBrandInitSliderElement($(this), $(this).parents('.br_product_list_slider').first().data(), '.product');
+        });
+    }
+    $(brBrandSliderInit);
+    $( document ).on( "ajaxComplete", brBrandSliderInit );
+    document.addEventListener("br_update_et_pb_brands_products_list", brBrandSliderInit);
 })(jQuery);

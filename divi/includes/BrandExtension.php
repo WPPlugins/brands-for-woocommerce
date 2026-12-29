@@ -85,7 +85,10 @@ class BREX_BrandExtension extends DiviExtension {
 		}
 
 		if ( et_core_is_fb_enabled() && ! et_builder_bfb_enabled() ) {
+            $BeRocket_product_brand = BeRocket_product_brand::getInstance();
+            $options = $BeRocket_product_brand->get_option();
 			$this->_enqueue_backend_styles();
+            brfr_add_slider_script($options, '.br_test');
 		}
 
 		// Normalize the extension name to get actual script name. For example from 'divi-custom-modules' to `DiviCustomModules`.

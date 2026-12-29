@@ -13,35 +13,7 @@ class ET_Builder_Module_brands_list_2 extends ET_Builder_Module {
     function init() {
         $this->name       = __( 'Brands List', 'brands-for-woocommerce' );
 		$this->folder_name = 'et_pb_berocket_modules';
-
-        $this->whitelisted_fields = array(
-            'use_name',
-            'img_display',
-            'img_display',
-            'img_width',
-            'img_width_units',
-            'img_height',
-            'img_height_units',
-            'img_fit',
-            'img_align',
-            'orderby',
-            'order',
-            'count',
-            'hide_empty',
-            'out_of_stock',
-            'featured_first',
-            'slider',
-            'show_all',
-            'category_only',
-            'hierarchy',
-            'brl-brands_include',
-            'per_row',
-            'brands_number',
-            'padding',
-            'margin',
-            'border_width',
-            'border_color',
-        );
+		$this->main_css_element = '%%order_class%%';
 
         $this->fields_defaults = array(
             'use_name'              => array('on'),
@@ -81,6 +53,13 @@ class ET_Builder_Module_brands_list_2 extends ET_Builder_Module {
 					),
 				),
 			),
+			'margin_padding' => array(
+				'css' => array(
+					'padding'   => "{$this->main_css_element} .br_widget_brand_element_slider",
+					'margin'    => "{$this->main_css_element} .br_widget_brand_element_slider",
+					'important' => 'all',
+				),
+			),
 			'link_options'  => false,
 			'visibility'    => false,
 			'text'          => false,
@@ -91,7 +70,6 @@ class ET_Builder_Module_brands_list_2 extends ET_Builder_Module {
 			'box_shadow'    => false,
 			'button'        => false,
 			'filters'       => false,
-			'margin_padding'=> false,
 			'max_width'     => false,
 		);
     }

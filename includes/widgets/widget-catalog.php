@@ -5,7 +5,7 @@ if ( ! class_exists( 'BeRocket_alphabet_brand_widget' ) ) {
         public function __construct() {
             parent::__construct(
                 "berocket_alphabet_brand_widget",
-                __( "WooCommerce Brand Catalog", 'brands-for-woocommerce' ),
+                __( "BeRocket Brand Catalog", 'brands-for-woocommerce' ),
                 array( "description" => __( 'Brands grouped by name or category', 'brands-for-woocommerce' )  )
             );
 
@@ -54,7 +54,14 @@ if ( ! class_exists( 'BeRocket_alphabet_brand_widget' ) ) {
         }
 
         private function br_get_brand_by_category( $term ) {
-            return empty( $term->category ) ? array( __( 'Uncategorized', 'brands-for-woocommerce' ) ) : unserialize( $term->category );
+            if ( empty( $term->category ) || ! is_string( $term->category ) ) {
+                return array( __( 'Uncategorized', 'brands-for-woocommerce' ) );
+            }
+            $categories = @unserialize( $term->category, array( 'allowed_classes' => false ) );
+            if ( ! is_array( $categories ) ) {
+                return array( __( 'Uncategorized', 'brands-for-woocommerce' ) );
+            }
+            return array_values( array_filter( array_map( 'sanitize_text_field', $categories ) ) );
         }
 
         private function br_get_brand_by_alphabet( $term ) {
@@ -87,7 +94,6 @@ if ( ! class_exists( 'BeRocket_alphabet_brand_widget' ) ) {
             $sorted_id = array();
             foreach ( $terms as $index => $term ) {
                 if ( !empty( $term->parent ) && $term->parent != 0 ) continue;
-                $terms[$index] = $this->add_attributes( $term );
 
                 $keys = $this->$function( $term );
                 foreach ( $keys as $key ) {
@@ -100,11 +106,14 @@ if ( ! class_exists( 'BeRocket_alphabet_brand_widget' ) ) {
         }
 
         protected function filter_for_category( $category, $ordered_terms ) {
-
             foreach ( $ordered_terms['all_terms'] as $index => $term ) {
-                if ( strpos( $term->category, $category ) === false ) {
+                if ( strpos( (string) $term->category, $category ) === false ) {
                     unset( $ordered_terms['all_terms'][$index] );
-                    unset( $ordered_terms['sorted_id'][$term->name[0]][$index] );
+                    foreach ( $ordered_terms['sorted_id'] as $key => $grouped_terms ) {
+                        if ( isset( $grouped_terms[$index] ) ) {
+                            unset( $ordered_terms['sorted_id'][$key][$index] );
+                        }
+                    }
                 }
             }
 

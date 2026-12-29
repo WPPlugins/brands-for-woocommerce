@@ -2,10 +2,10 @@
 Plugin Name: Brands for WooCommerce
 Contributors: dholovnia, berocket
 Donate link: https://berocket.com/?utm_source=wordpress_org&utm_medium=donate&utm_campaign=product_brand
-Tags: brands, manufacturer, supplier, product brand, brands for products, woocommerce brands, woocommerce manufacturer, woocommerce supplier, wc brands, wc product brands, wc showcase brands, brand page, widget, plugin, brands plugin, brands widget, brands slider, slider with brands, showcase brands, page for brands, brands page plugin, brands images display, berocket, berocket brands for woocommerce
+Tags: brands, woocommerce, product brands, taxonomy, widget
 Requires at least: 5.0
-Tested up to: 6.2
-Stable tag: 3.8.2
+Tested up to: 7.2
+Stable tag: 3.11
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,6 +77,10 @@ Important: First of all, you have to download and activate the WooCommerce plugi
 = Configuration =
 Brands for WooCommerce will add a new sub-menu item called "Brands" in the "WooCommerce" menu. There you will be able to access the plugin settings page.
 
+In the CSS tab, enable "Grayscale brand logos" to show logos in black and white on the storefront. Hover over a logo or focus its link with the keyboard to see its original colors.
+
+The brand list under BeRocket > Brands > All Brands shows each brand's current logo in the Thumbnail column.
+
 
 == Frequently Asked Questions ==
 
@@ -101,6 +105,142 @@ If none of the previous listed actions helps you to solve the problem, then, sub
 ---
 
 == Changelog ==
+
+= 3.11 =
+* Feature - Use WooCommerce brands or the BeRocket taxonomy and preview a one-way sync of brand details and product assignments.
+* Feature - Add native brand widgets for Elementor and blocks for the WordPress editor.
+* Fix - Keep non-product elements out of the brand product slider.
+* Enhancement - Reorganize brand settings and the All Brands link in the new BeRocket settings interface.
+* Security - Check permissions for settings transfers and validate imported data before applying changes.
+* Fix - Preserve encoded URLs when replacing links during settings import.
+
+= 3.10 =
+* Feature - Added an optional grayscale brand logo preset that restores original colors on hover or keyboard focus.
+* Feature - Added a Thumbnail column to the admin brand list.
+* Enhancement - Grouped legacy shortcode help under a collapsible Deprecated Shortcodes section.
+* Fix - Prevented the order field controls from overlapping brand order numbers.
+* Enhancement - Aligned thumbnail and banner previews with their upload and remove buttons.
+* Feature - Added brand display positions for WooCommerce Product Collection and single-product blocks, with tooltip updates after block navigation.
+* Enhancement - Updated BeRocket Framework to 3.1.5 with optional premium product links and restored import/export regression coverage.
+
+= 3.9 =
+* Feature - Added a Gutenberg block for the brand catalog.
+* Enhancement - Added or improved settings import/export and backup restoration.
+* Enhancement - Updated BeRocket Framework to 3.1.3 with CDN release metadata, reduced updater API traffic, isolated invalid catalog records, improved banner tracking, and an SVG account icon.
+* Enhancement - Updated compatibility declarations for WordPress 7.1.3 and WooCommerce 11.2.1.
+
+= 3.8.9 =
+* Enhancement - Updated BeRocket framework.
+* Security - Hardened framework validation and output handling.
+
+= 3.8.8.1 =
+* Security - Harden shortcode and widget attribute validation and output escaping
+* Security - Sanitize and escape brand tooltip and term metadata
+* Security - Add nonce and capability checks for brand order, cache and permalink actions
+* Security - Harden Brands List query parameter handling
+* Fix - Preserve legacy shortcode, template, cache and unlimited-products behavior after security hardening
+
+= 3.8.8 =
+* Enhancement - Harden locked features validation
+* Enhancement - Small speed improvement
+* Enhancement - Harden Global settings validation
+* Fix - Global settings, some options were not editable
+* Fix - PHP warnings in new framework submodule
+
+= 3.8.7.1 =
+* Enhancement - Compatibility version: Wordpress 7.0
+* Enhancement - New position for brands
+* Enhancement - Divi 5 migration
+* Enhancement - Add option to setup slides to scroll
+* Enhancement - use page content when brand ID not set
+* Fix - Brands widget names
+* Fix - Brand display in title(disable link)
+* Fix - Related settings
+* Fix - Styles issues with WordPress 7
+
+= 3.8.7 =
+* Enhancement - Compatibility version: WooCommerce 10.7
+* Fix - Plugins notice mark on BeRocket element
+* Fix - Brands order functionality
+
+= 3.8.6.9 =
+* Enhancement - Compatibility version: Wordpress 6.9.4 and WooCommerce 10.6.2
+* Fix - PHP warning in admin area
+
+= 3.8.6.8 =
+* Enhancement - Compatibility with other BeRocket plugins
+* Fix - Updater PHP error
+* Fix - Query for mariaDB
+* Fix - Widget errors
+* Fix - Slider script
+* Fix - Order brands functionality
+
+= 3.8.6.7 =
+* Fix - Issue with shortcodes and widgets for MariaDB database
+
+= 3.8.6.6 =
+* Fix - Issue with shortcodes and widgets
+
+= 3.8.6.5 =
+* Enhancement - Compatibility version: Wordpress 6.9.3 and WooCommerce 10.6
+* Fix - Catalog hidden products remove
+* Fix - Style for brand slider
+
+= 3.8.6.4 =
+* Enhancement - Compatibility version: Wordpress 6.9
+* Fix - SQL vulnerability in shortcodes
+
+= 3.8.6.3 =
+* Enhancement - Compatibility version: WooCommerce 10.3
+* Fix - New plugin framework
+
+= 3.8.6.2 =
+* Enhancement - Compatibility version: WooCommerce 10.1
+* Fix - Import/export with new WooCommerce
+* Fix - Error on activation
+
+= 3.8.6.1 =
+* Enhancement - Compatibility version: WooCommerce 10.0
+
+= 3.8.6 =
+* Enhancement - Compatibility version: WooCommerce 9.5
+* Fix - Change CDN links for elements
+
+= 3.8.5 =
+* Enhancement - Compatibility version: Wordpress 6.7 and WooCommerce 9.4
+* Fix - Translation init errors with WordPress 6.7
+
+= 3.8.4 =
+* Enhancement - Compatibility version: WooCommerce 9.3
+* Enhancement - WooCommerce requirements
+* Fix - Plugin update to premium PHP error
+
+= 3.8.3 =
+* Enhancement - Compatibility version: Wordpress 6.6 and WooCommerce 9.1
+* Fix - New plugin framework
+
+= 3.8.2.4 =
+* Enhancement - Compatibility version: Wordpress 6.4 and WooCommerce 8.4
+* Fix - Brands order for admin area
+* Fix - Some issue with settings update
+* Fix - New plugin framework
+
+= 3.8.2.3 =
+* Fix - CRITICAL Security fix
+* Enhancement - add shortcode [brb_prod_binfo]
+* Fix - deprecated Divi module
+* Fix - new Divi module
+
+
+= 3.8.2.2 =
+* Fix - Move deprecated functionality
+* Fix - Sanitize most options in widgets and shortcodes
+* Fix - Display brands in title
+* Fix - Save brands related products
+
+= 3.8.2.1 =
+* Fix - Fatal error for not replaced files with FTP update
+* Fix - Deprecated add-on issues
 
 = 3.8.2 =
 * Enhancement - Compatibility version: Wordpress 6.2 and WooCommerce 7.6

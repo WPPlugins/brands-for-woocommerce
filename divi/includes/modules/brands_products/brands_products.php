@@ -13,18 +13,7 @@ class ET_Builder_Module_brands_products_list extends ET_Builder_Module {
     function init() {
         $this->name       = __( 'Brands Products', 'brands-for-woocommerce' );
 		$this->folder_name = 'et_pb_berocket_modules';
-
-        $this->whitelisted_fields = array(
-            'per_page',
-            'columns',
-            'orderby',
-            'order',
-            'slider',
-            'hide_brands',
-            'hide_pagination',
-            'hide_labels',
-            'brands',
-        );
+		$this->main_css_element = '%%order_class%%';
 
         $this->fields_defaults = array(
             'per_page'          => array('', 'add_default_setting'),

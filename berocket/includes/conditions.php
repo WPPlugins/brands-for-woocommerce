@@ -42,6 +42,13 @@ if( ! class_exists('BeRocket_conditions') ) {
             if( ! isset($value) || ! is_array($value) ) {
                 $value = array();
             }
+            if ( ! isset( $additional['ui_version'] ) && is_callable( array( 'BeRocket_Framework', 'post_editor_settings_plugin' ) ) ) {
+                $plugin = BeRocket_Framework::post_editor_settings_plugin();
+                if ( $plugin ) {
+                    $additional['ui_version'] = $plugin->settings_ui_version();
+                }
+            }
+            $global_class = empty($additional['global_class']) ? '' : $additional['global_class'];
             ob_start();
             include(plugin_dir_path( __DIR__ ) . "templates/conditions.php");
             $html = ob_get_clean();
@@ -104,6 +111,65 @@ if( ! class_exists('BeRocket_conditions') ) {
                 'condition_page_woo_search' => array('func' => 'check_condition_page_woo_search', 'type' => 'woo_search', 'name' => __('Product Search', 'BeRocket_domain')),
                 'condition_page_woo_category' => array('func' => 'check_condition_page_woo_category', 'type' => 'woo_category', 'name' => __('Product Category', 'BeRocket_domain')),
             );
+        }
+        public static function get_import_export_schema($context = array()) {
+            $schema = array(
+                'product' => array(
+                    'product' => array(
+                        'export_type' => 'post',
+                        'post_type'   => array('product', 'product_variation'),
+                        'multiple'    => true,
+                        'on_missing'  => 'remove',
+                    ),
+                    'additional_product' => array(
+                        'export_type' => 'post',
+                        'post_type'   => array('product', 'product_variation'),
+                        'multiple'    => true,
+                        'on_missing'  => 'remove',
+                    ),
+                ),
+                'category' => array(
+                    'category' => array(
+                        'export_type' => 'taxonomy',
+                        'taxonomy'    => 'product_cat',
+                        'multiple'    => 'auto',
+                        'passthrough' => array(''),
+                        'on_missing'  => 'remove',
+                    ),
+                ),
+                'woo_category' => array(
+                    'inherit' => 'category',
+                ),
+                'shippingclass' => array(
+                    'term' => array(
+                        'export_type' => 'taxonomy',
+                        'taxonomy'    => 'product_shipping_class',
+                        'passthrough' => array(''),
+                        'on_missing'  => 'remove',
+                    ),
+                ),
+                'attribute' => array(
+                    'values' => array(
+                        'export_type'    => 'taxonomy',
+                        'taxonomy_by_key' => true,
+                        'passthrough'    => array(''),
+                        'on_missing'     => 'remove',
+                    ),
+                ),
+                'woo_attribute' => array(
+                    'inherit' => 'attribute',
+                ),
+                'page_id' => array(
+                    'pages' => array(
+                        'export_type' => 'post',
+                        'post_type'   => 'page',
+                        'multiple'    => true,
+                        'passthrough' => array('shop', 'category', 'product', 'tags', 'taxonomies'),
+                        'on_missing'  => 'remove',
+                    ),
+                ),
+            );
+            return apply_filters('berocket_conditions_import_export_schema', $schema, $context);
         }
         public static function get_condition($condition) {
             $conditions = static::get_conditions_product();
@@ -228,7 +294,7 @@ if( ! class_exists('BeRocket_conditions') ) {
         public static function condition_product_rating($html, $name, $options) {
             $def_options = array('has_rating' => '', 'is_example' => false);
             $options = array_merge($def_options, $options);
-            $html .= __('Has Rating:', 'BeRocket_domain');
+            $html .= '<label>' . __('Has Rating:', 'BeRocket_domain') . '</label>';
             $html .= '<select '.(empty($options['is_example']) ? '' : 'data-').'name="' . $name . '[has_rating]">';
             $html .= '<option value=""' . ($options['has_rating'] == '' ? ' selected' : '') . '>' . __('Yes', 'BeRocket_domain') . '</option>';
             $html .= '<option value="no"' . ($options['has_rating'] == 'no' ? ' selected' : '') . '>' . __('No', 'BeRocket_domain') . '</option>';
@@ -244,8 +310,8 @@ if( ! class_exists('BeRocket_conditions') ) {
             }
             $options['price'] = array_merge($def_options['price'], $options['price']);
             $html .= static::supcondition($name, $options);
-            $html .= __('From:', 'BeRocket_domain') . '<input class="price_from" type="number" min="0" '.(empty($options['is_example']) ? '' : 'data-').'name="' . $name . '[price][from]" value="' . $options['price']['from'] . '">' .
-                     __('To:', 'BeRocket_domain')   . '<input class="price_to"   type="number" min="1" '.(empty($options['is_example']) ? '' : 'data-').'name="' . $name . '[price][to]"   value="' . $options['price']['to']   . '">';
+            $html .= '<label>' . __('From:', 'BeRocket_domain') . '</label><input class="price_from" type="number" min="0" '.(empty($options['is_example']) ? '' : 'data-').'name="' . $name . '[price][from]" value="' . $options['price']['from'] . '">' .
+                     '<label>' . __('To:', 'BeRocket_domain')   . '</label><input class="price_to"   type="number" min="1" '.(empty($options['is_example']) ? '' : 'data-').'name="' . $name . '[price][to]"   value="' . $options['price']['to']   . '">';
             $tax_type = array(
                 'product_price' => __('Product price', 'BeRocket_domain'),
                 'with_tax' => __('With tax', 'BeRocket_domain'),
@@ -396,7 +462,7 @@ if( ! class_exists('BeRocket_conditions') ) {
                 $options = array_merge($def_options, $options);
                 $html .= static::supcondition($name, $options);
                 $html .= '<label><input type="checkbox" '.(empty($options['is_example']) ? '' : 'data-').'name="' . $name . '[subcats]" value="1"' . (empty($options['subcats']) ? '' : ' checked') . '>' . __('Include subcategories', 'BeRocket_domain') . '</label>';
-                $html .= '<div style="max-height:150px;overflow:auto;border:1px solid #ccc;padding: 5px;">';
+                $html .= '<div style="max-height:150px;overflow:auto;border:1px solid #dcdfe3;padding: 5px;">';
                 $html .= self::extra_func_display_category_hierarchical($product_categories, $name, $options);
                 $html .= '</div>';
             }
@@ -450,7 +516,7 @@ if( ! class_exists('BeRocket_conditions') ) {
             $def_options = array('age' => '1', 'is_example' => false);
             $options = array_merge($def_options, $options);
             $html .= br_supcondition_equal($name, $options, array('equal_less' => true, 'equal_more' => true));
-            $html .= '<input type="number" min="0" '.(empty($options['is_example']) ? '' : 'data-').'name="' . $name . '[age]" value="' . $options['age'] . '">' . __('day(s)', 'BeRocket_domain');
+            $html .= '<input type="number" min="0" '.(empty($options['is_example']) ? '' : 'data-').'name="' . $name . '[age]" value="' . $options['age'] . '"><label>' . __('day(s)', 'BeRocket_domain') . '</label>';
             return $html;
         }
 
@@ -462,8 +528,8 @@ if( ! class_exists('BeRocket_conditions') ) {
             }
             $options['price'] = array_merge($def_options['saleprice'], $options['saleprice']);
             $html .= br_supcondition_equal($name, $options);
-            $html .= __('From:', 'BeRocket_domain') . '<input class="price_from" type="number" min="0" '.(empty($options['is_example']) ? '' : 'data-').'name="' . $name . '[saleprice][from]" value="' . $options['saleprice']['from'] . '">' .
-                     __('To:', 'BeRocket_domain')   . '<input class="price_to"   type="number" min="1" '.(empty($options['is_example']) ? '' : 'data-').'name="' . $name . '[saleprice][to]"   value="' . $options['saleprice']['to']   . '">';
+            $html .= '<label>' . __('From:', 'BeRocket_domain') . '</label><input class="price_from" type="number" min="0" '.(empty($options['is_example']) ? '' : 'data-').'name="' . $name . '[saleprice][from]" value="' . $options['saleprice']['from'] . '">' .
+                     '<label>' . __('To:', 'BeRocket_domain')   . '</label><input class="price_to"   type="number" min="1" '.(empty($options['is_example']) ? '' : 'data-').'name="' . $name . '[saleprice][to]"   value="' . $options['saleprice']['to']   . '">';
             return $html;
         }
 
@@ -475,8 +541,8 @@ if( ! class_exists('BeRocket_conditions') ) {
             }
             $options['price'] = array_merge($def_options['regularprice'], $options['regularprice']);
             $html .= br_supcondition_equal($name, $options);
-            $html .= __('From:', 'BeRocket_domain') . '<input class="price_from" type="number" min="0" '.(empty($options['is_example']) ? '' : 'data-').'name="' . $name . '[regularprice][from]" value="' . $options['regularprice']['from'] . '">' .
-                     __('To:', 'BeRocket_domain')   . '<input class="price_to"   type="number" min="1" '.(empty($options['is_example']) ? '' : 'data-').'name="' . $name . '[regularprice][to]"   value="' . $options['regularprice']['to']   . '">';
+            $html .= '<label>' . __('From:', 'BeRocket_domain') . '</label><input class="price_from" type="number" min="0" '.(empty($options['is_example']) ? '' : 'data-').'name="' . $name . '[regularprice][from]" value="' . $options['regularprice']['from'] . '">' .
+                     '<label>' . __('To:', 'BeRocket_domain')   . '</label><input class="price_to"   type="number" min="1" '.(empty($options['is_example']) ? '' : 'data-').'name="' . $name . '[regularprice][to]"   value="' . $options['regularprice']['to']   . '">';
             return $html;
         }
 
@@ -484,7 +550,7 @@ if( ! class_exists('BeRocket_conditions') ) {
             $def_options = array('stockquantity' => '1', 'backorder' => 'any', 'is_example' => false);
             $options = array_merge($def_options, $options);
             $html .= br_supcondition_equal($name, $options, array('equal_less' => true, 'equal_more' => true));
-            $html .= __('Products in stock', 'BeRocket_domain');
+            $html .= '<label>'.__('Products in stock', 'BeRocket_domain').'</label>';
             $html .= '<input type="number" min="0" '.(empty($options['is_example']) ? '' : 'data-').'name="' . $name . '[stockquantity]" value="' . $options['stockquantity'] . '">';
             $html .= '<label>'.__('Backorder allowed', 'BeRocket_domain').' <select name="' . $name . '[backorder]">
                 <option value="any"' . ($options['backorder'] == 'any' ? ' selected' : '') . '>' . __('Any', 'BeRocket_domain') . '</option>
@@ -775,25 +841,37 @@ if( ! class_exists('BeRocket_conditions') ) {
         public static function check_condition_product_stockquantity($show, $condition, $additional) {
             $product = $additional['product'];
             if( method_exists($product, 'get_type') && $product->get_type() == 'variable' ) {
-                $variations = $product->get_available_variations();
-                $product_stock = 0;
+                $variations = $product->get_available_variations('objects');
+                $product_stock = null;
+                $parent_stock_counted = false;
                 foreach($variations as $variation){
-                    $variation_id = $variation['variation_id'];
-                    $variation_obj = new WC_Product_variation($variation_id);
-                    $product_stock += intval($variation_obj->get_stock_quantity('edit'));
+                    $manage_stock = $variation->get_manage_stock();
+                    if( ! $manage_stock ) {
+                        return false;
+                    }
+                    if( $manage_stock === 'parent' && $parent_stock_counted ) {
+                        continue;
+                    }
+                    $stock_quantity = $variation->get_stock_quantity();
+                    if( $stock_quantity === null ) {
+                        return false;
+                    }
+                    $product_stock += $stock_quantity;
+                    if( $manage_stock === 'parent' ) {
+                        $parent_stock_counted = true;
+                    }
                 }
             } else {
                 if( method_exists($product, 'get_manage_stock') && ! $product->get_manage_stock() ) {
-                    if( $condition == 'equal_more' ) {
-                        return true;
-                    } else {
-                        return false;
-                    }
+                    return false;
                 } elseif( method_exists($product, 'get_stock_quantity') ) {
-                    $product_stock = $product->get_stock_quantity('edit');
+                    $product_stock = $product->get_stock_quantity();
                 } else {
                     $product_stock = $product->stock;
                 }
+            }
+            if( $product_stock === null ) {
+                return false;
             }
             $backorder = true;
             if( ! empty($condition['backorder']) && $condition['backorder'] != 'any' ) {
@@ -815,7 +893,7 @@ if( ! class_exists('BeRocket_conditions') ) {
             $options = array_merge($def_options, $options);
             $html .= br_supcondition_equal($name, $options);
             $pages = get_pages();
-            $html .= '<div style="max-height:150px;overflow:auto;border:1px solid #ccc;padding: 5px;">';
+            $html .= '<div style="max-height:150px;overflow:auto;border:1px solid #dcdfe3;padding: 5px;">';
             $woo_pages = array(
                 'shop' => '[SHOP PAGE]',
                 'product' => '[PRODUCT PAGE]',
